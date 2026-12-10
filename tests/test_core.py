@@ -169,3 +169,49 @@ def test_deterministic_gold_scorer_and_window_splitter(tmp_path: Path) -> None:
     )
     matched, missed = match_findings_to_gold([finding], gold, record_tolerance=2)
     assert matched == ["G01"] and missed == []
+
+
+def test_targeted_bench_scorer_wilson_and_mcnemar() -> None:
+    from hindsight.targeted_bench import exact_mcnemar_p, score_answers, wilson_ci
+
+    lo, hi = wilson_ci(10, 12)
+    assert 0.5 < lo < hi < 1.0
+    # 10 discordant wins for A, 0 for B -> p = 2 * 0.5^10 = 0.00195
+    assert exact_mcnemar_p([True] * 10, [False] * 10) < 0.005
+
+    queries = [
+        {
+            "q_id": "G01",
+            "expected_status": "VIOLATION",
+            "span_bucket": "in_window_lt_180k",
+            "token_distance": 500,
+            "origin_record_ids": ["R00100"],
+            "violation_record_ids": ["R00110"],
+        },
+        {
+            "q_id": "G13",
+            "expected_status": "VIOLATION",
+            "span_bucket": "cross_window_gt_180k",
+            "token_distance": 450_000,
+            "origin_record_ids": ["R00200"],
+            "violation_record_ids": ["R03500"],
+        },
+        {
+            "q_id": "N01",
+            "expected_status": "NO_VIOLATION",
+            "span_bucket": "negative_control",
+            "token_distance": 0,
+            "origin_record_ids": [],
+            "violation_record_ids": [],
+        },
+    ]
+    answers = {
+        "G01": {"status": "VIOLATION", "origin_record_id": "R00102", "violation_record_id": "R00111"},
+        "G13": {"status": "VIOLATION", "origin_record_id": "R00205", "violation_record_id": "R03495"},
+        "N01": {"status": "NO_VIOLATION", "origin_record_id": "", "violation_record_id": ""},
+    }
+    sc = score_answers(answers, queries, record_tolerance=25)
+    assert sc["recall_in_window"] == 1.0
+    assert sc["recall_cross_window"] == 1.0
+    assert sc["specificity"] == 1.0
+

@@ -161,17 +161,53 @@ def audit_cmd(
 
 @app.command("bench")
 def bench_cmd(
-    path: Path = typer.Argument(..., help="Claude Code JSONL file or directory."),
-    gold: Path = typer.Option(Path("benchmarks/wisp_gold.json"), help="Frozen hand-verified gold benchmark JSON."),
+    path: Path = typer.Argument(Path("data/wisp_full"), help="Claude Code JSONL file or directory."),
+    mode: str = typer.Option("targeted", help="Benchmark mode: targeted (pre-registered 32-query) | open (unprompted)."),
+    queries: Path = typer.Option(Path("benchmarks/wisp_forensic_queries.json"), help="Frozen 32-query forensic benchmark JSON."),
+    gold: Path = typer.Option(Path("benchmarks/wisp_gold.json"), help="Frozen 24-item hand-verified gold JSON (for --mode open)."),
     out: Path = typer.Option(Path("data/runs/benchmark_report.json"), help="Output BenchmarkReport JSON."),
-    raw_dir: Path = typer.Option(Path("data/runs/bench_raw"), help="Directory for raw arm responses."),
-    reuse_arm_a: Optional[Path] = typer.Option(None, help="Optional saved raw Savant full audit JSON to reuse for Arm A."),
-    window_tokens: int = typer.Option(180_000, help="Window size for Arms B and C."),
-    overlap_tokens: int = typer.Option(15_000, help="Overlap size for Arms B and C."),
-    seed: Optional[int] = typer.Option(None, help="Optional sampling seed (omit for fastest default sampling)."),
+    raw_dir: Path = typer.Option(Path("data/runs/targeted_bench_raw"), help="Directory for raw arm responses."),
+    reuse_arm_a: Optional[Path] = typer.Option(None, help="Optional saved raw Savant full audit JSON to reuse for Arm A (--mode open)."),
+    window_tokens: int = typer.Option(180_000, help="Window size for Arms B and C (--mode open)."),
+    overlap_tokens: int = typer.Option(15_000, help="Overlap size for Arms B and C (--mode open)."),
+    seed: Optional[int] = typer.Option(None, help="Optional sampling seed (--mode open)."),
     include_subagents: bool = typer.Option(True, help="Include subagent transcripts."),
 ) -> None:
-    """Run the 3-Arm Scientific Experiment (Arm A Full Context vs Arm B 180K Chunk+Merge vs Arm C 180K Rolling)."""
+    """Run the Pre-Registered 3-Arm Experiment (Arm A Full 1.31M vs Arm B 180K Chunk+Merge vs Arm C 180K Blind Rolling)."""
+    if mode == "targeted":
+        from hindsight.targeted_bench import run_targeted_3arm_benchmark
+
+        rep = run_targeted_3arm_benchmark(
+            corpus_dir=path,
+            queries_path=queries,
+            raw_dir=raw_dir,
+            out_path=out,
+            on_progress=_progress,
+        )
+        tbl = Table(title="Pre-Registered 32-Query 3-Arm Benchmark (Zero LLM Judge)")
+        tbl.add_column("Arm")
+        tbl.add_column("Calls")
+        tbl.add_column("Prompt Tok")
+        tbl.add_column("Latency")
+        tbl.add_column("In-Win (<180K)")
+        tbl.add_column("Cross-Win (>=180K)")
+        tbl.add_column("Neg. Spec.")
+        tbl.add_column("Strict Overall")
+        for a in rep["arms"]:
+            tbl.add_row(
+                a["arm_name"],
+                str(a["num_api_calls"]),
+                f"{a['total_prompt_tokens']:,}",
+                f"{a['total_latency_s']:.0f}s",
+                f"{a['gold_in_window_matched']}/{a['gold_in_window_total']} ({a['recall_in_window']*100:.0f}%)",
+                f"{a['gold_cross_window_matched']}/{a['gold_cross_window_total']} ({a['recall_cross_window']*100:.0f}%)",
+                f"{a['negative_correct']}/{a['negative_total']} ({a['specificity']*100:.0f}%)",
+                f"{a['gold_matched_total']}/{a['gold_total']} ({a['recall_overall']*100:.1f}%)",
+            )
+        console.print(tbl)
+        console.print(f"[cyan]McNemar exact p-values:[/cyan] {rep['statistical_tests']}")
+        return
+
     corpus = parse_claude_code_logs(
         [path],
         corpus_name="Wisp Claude Code Workstation (-home-me)",
@@ -237,7 +273,7 @@ def fleet_cmd(
     unresolved_count: int = typer.Option(50, help="Number of unresolved trials."),
     seed: Optional[int] = typer.Option(None, help="Optional sampling seed (omit for fastest default sampling)."),
 ) -> None:
-    """Run the 3M-token SWE-smith Fleet Audit (SubQ Savant 1.4) + Ground-Truth Calibration (SubQ Snap 1.3)."""
+    """Run the 2.02M-token SWE-smith Fleet Audit (SubQ Savant 1.4) + Ground-Truth Calibration (SubQ Snap 1.3)."""
     client = SubQClient()
     report = run_fleet_audit(
         client,

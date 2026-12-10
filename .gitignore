@@ -1,6 +1,6 @@
 # Local downloaded public datasets & raw API runs (never commit raw transcripts or secrets!)
-data/
-runs/
+/data/
+/runs/
 .env
 .env.*
 *.log

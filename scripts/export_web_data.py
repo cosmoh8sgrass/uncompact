@@ -28,7 +28,10 @@ def _sanitize_recursive(obj: Any, redactor: LocalRedactor) -> Any:
 def export_all() -> None:
     web_data = Path("web/src/data")
     web_data.mkdir(parents=True, exist_ok=True)
-    redactor = LocalRedactor(enabled=True, extra_literal_terms=["marksverdhei", "marksverdhai"])
+    redactor = LocalRedactor(
+        enabled=True,
+        extra_literal_terms=["marksverdhei", "marksverdhai", "Markus"],
+    )
 
     # 1. Audit report (strip full summary_text; keep only safe short preview)
     audit_src = Path("data/runs/wisp_audit.json")

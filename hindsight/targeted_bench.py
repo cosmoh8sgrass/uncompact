@@ -463,7 +463,7 @@ def run_targeted_3arm_benchmark(
             _pack_arm(
                 "arm_a_full",
                 "Arm A · Full 1.31M Context",
-                "Full uncompacted 1.31M-token log via SubQ Savant 1.4 (2 cached 16-query passes over identical full file).",
+                "Full uncompacted 1.31M-token log via SubQ Savant 1.4 (2 full-context 16-query passes over identical uploaded file).",
                 usages_a,
                 sc_a,
             ),

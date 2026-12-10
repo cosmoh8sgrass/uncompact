@@ -1,5 +1,181 @@
-# Hindsight
+# Hindsight — Agent Flight Recorder & Compaction Autopsy
 
-**The 4M-Token Flight Recorder & Compaction Autopsy for Coding Agents.**
+> **Agents forget when they compact. Hindsight feeds entire uncompacted multi-session logs (1.31M–2.02M tokens tested inside SubQ Savant 1.4's 4M window) into one model—and uses SubQ Snap 1.3 to audit claims, compaction boundaries, and trajectory rankings.**
 
-Built with **SubQ Savant 1.4** (4M-token context window) and **SubQ Snap 1.3** (probabilistic decision verification) for [The Contextmaxxing Competition](https://subq.ai/contextmax).
+Built for **The Contextmaxxing Competition** (`#BuiltWithSavant #contest`, `@subquadratic`).
+
+Hindsight ingests complete, uncompacted multi-session coding-agent logs (**1.31M–2.02M real tokens per request in SubQ Savant 1.4**), surfaces compaction erasure, unverified completion claims, and cross-session regressions with verbatim record-ID citations, and runs independent verification, compaction-boundary scoring, and trajectory pass-probability ranking with **SubQ Snap 1.3** (`POST /v1/systemone`).
+
+---
+
+## Why Full Context Matters (And Where Compaction Fails)
+
+Long coding-agent sessions repeatedly hit ~200K context ceilings and compact `145K–531K` tokens down to `~4K`-token summaries (up to **99.2% compression**). Once rules, failed tool outputs, or architectural constraints are dropped from a summary, an auditor trapped inside a compacted window cannot recover them—origin and downstream failure can sit **289K–881K tokens and 2–4 compactions apart**.
+
+Across two public MIT-licensed real-world agent archives (zero private user data), Hindsight measured four complementary views—reporting both where full context wins and where chunking or blind verification pushes back:
+
+| Experiment | Real Scale (API `usage`) | Honest Verified Result |
+|---|---|---|
+| **1. Native Claude Code Compaction Retention** (Baseline D, Wisp archive) | 12 hand-picked cross-compaction facts × 5 real `isCompactSummary` blocks (Snap-judged) | **83.3% not preserved (`2/12` survived at `noul ≥ 0.50`)**; the single auto-compaction `C4` (`181K → 4.1K`) temporarily dropped 3 rules from `85.5–93.6%` to `0.6–1.8%` before they reappeared in `C5` (`98.7–99.6%`) |
+| **2. Unprompted 1.31M-Token Flight Recorder Audit** (Wisp archive) | **1,316,060** Savant prompt tokens/pass × 4 passes (`4,960` deduplicated records) | Verification funnel: **18 Savant proposed → 12 verbatim-grounded → 7 Snap-verified** (all 7 Snap-verified catches sit at `0` compactions / `≤14K` tok; the sole cross-compaction unprompted catch `F01`, `382K` tok / 2 compactions, was verbatim-grounded but rejected by blind Snap) |
+| **3. Pre-Registered 3-Arm 32-Query Forensic Benchmark** (`commit 23800d1`, zero LLM judge) | 24 positives (12 in-win `<180K` + 12 cross-win `289K–881K`) + 8 negative near-misses | **Arm A (1.31M):** `24/24` binary det., **5/12 (42%) cross-win strict ID** (`2/5` in `180K–400K` vs Arm B's `0/5`; tied `3/7` at `400K+`), **8/8** abstention; **Arm B (180K chunk+merge):** led in-win (**8/12 vs 5/12**) & overall (**11/24 vs 10/24**), cross-win `3/12` (`p=0.625`, n.s.); **Arm C (query-blind rolling compaction):** collapsed to **`0/24` (`p=0.00195`)** |
+| **4. 2.02M-Token SWE-smith Fleet Audit & Snap Ranking** | **2,020,712** prompt tokens Pass 1 (`96.08s`) + **99.996% prompt cache hit** Pass 2 (`272.6s`, `368.7s` total) | Blindly caught **benchmark reward-hacking** inside a Docker `resolved=True` trial (`python-string-similarity`: `return 11.0 if s1 == ... else 12.0`) plus 2/50 unresolved overconfident runs (`4.0%` recall, `2/3` unresolved precision); **Snap ranked blind `P(resolved)` at `0.8012` ROC-AUC** in `19.7s` while exposing heavy overconfidence (`Brier=0.298`, `ECE=0.301`, `37.7%` of `>80%` calls failed) |
+
+---
+
+## How Hindsight Uses SubQ Savant 1.4 & SubQ Snap 1.3
+
+```mermaid
+flowchart LR
+    Logs["Public MIT Agent Logs<br/>(Claude Code JSONL / SWE-smith)"] --> Parser["Deduplicated Parser<br/>+ Local PII/Secret Redactor<br/>(ON by default, dry-run preview)"]
+    Parser --> Files["SubQ Files API<br/>POST /v1/files<br/>(Upload 1.31M–2.02M tok once)"]
+    Files --> Savant["SubQ Savant 1.4 (up to 4M ctx)<br/>Streaming /v1/chat/completions<br/>• Full-corpus audit (4 passes)<br/>• Prefix cache reuse (99.996% on Fleet P2)<br/>• 3-arm retrieval + abstention"]
+    Savant --> Ground["Deterministic Verbatim Grounder<br/>Record-ID & substring check<br/>(Drops ungrounded claims)"]
+    Ground --> Snap1["SubQ Snap 1.3 (/v1/systemone)<br/>Blind Evidence Auditor<br/>• noul: P(evidence supports claim)<br/>• choice: failure taxonomy<br/>• score: engineering severity (0–2)"]
+    Parser --> Snap2["SubQ Snap 1.3 (/v1/systemone)<br/>• Compaction Loss Heatmap (C1–C5)<br/>• 100-trial Fleet P(resolved) Ranking & Calibration Audit"]
+    Snap1 --> UI["Static Flight Recorder Web UI<br/>(React / Vite / Tailwind / Recharts)<br/>Pre-loaded sanitized artifacts"]
+    Snap2 --> UI
+```
+
+### Key SubQ Platform Patterns Implemented (`hindsight/subq_client.py`)
+
+1. **`POST /v1/files` + Flat `file_id` Streaming (`/v1/chat/completions`, `stream=True`):** Large uncompacted transcripts (3.9–6.1 MB raw text → **1.31M–2.02M real tokens**) are uploaded once via `/v1/files` (with disk-cached `file_id` reuse) and passed as flat `{"type": "file", "file_id": ...}` content parts over streaming `/v1/chat/completions` (`reasoning_effort="low"`), keeping long-context reasoning connections alive cleanly past 400s without gateway timeouts.
+2. **Real Prefix Prompt Caching (`99.996%` Cache Hit at 2.02M Tokens):** Fleet Pass 1 over 100 SWE-smith trajectories ingested `2,020,712` prompt tokens in `96.08s`; Pass 2 over the exact same `file_id` logged **`2,020,608` cached tokens out of `2,020,689` prompt tokens (`99.996%`)** in `272.60s`. CLI follow-ups (`hindsight ask`) reuse the same uploaded file prefix.
+3. **"Savant Proposes, Snap Checks" Architecture (`POST /v1/systemone`):**
+   - **Independent Evidence Verification:** `subq-savant-1.4` proposes findings with exact record IDs (`R00001..R04960`) and verbatim quotes over the full 1.31M-token log. Python deterministically verifies every record ID and quote (dropping 6/18 ungrounded proposals). Then `subq-snap-1.3` sees **only** the claim and its two verbatim excerpts—blind to the rest of the log—scoring `noul` (`P(supported)`), `choice` (6-class failure category), and `score` (0–2 severity).
+   - **Compaction Loss Heatmap:** `subq-snap-1.3` evaluates 9 verbatim pre-compaction rules against every subsequent native Claude Code `isCompactSummary` block (`C1`–`C5`) via `noul`, measuring survival vs. silent dropout across boundaries.
+   - **Fleet Ground-Truth Ranking & Calibration Audit:** `subq-snap-1.3` scores blind `P(resolved)` across 100 full SWE-smith traces (up to 90K chars each, inside Snap's 384K window) in **19.7 seconds**, checked against real Docker unit-test outcomes.
+
+---
+
+## Detailed Empirical Results
+
+### 1. Compaction Loss Heatmap & Native Compaction Retention (Wisp 1.31M-Token Archive)
+
+Parsed from all 51 MIT-licensed JSONL files in `crispwisp/wisp-claude-code-sessions` (`transcripts/-home-me/`), after deduplicating `toolUseResult` duplicates and 109 forked-session duplicate UUIDs (`4,960` unique records, `1,316,060` real Savant prompt tokens, `40` images replaced with placeholders, `128` local PII/secret redactions):
+
+- **5 real Claude Code compaction boundaries detected:** `C1` (`manual`, `185K → 4.1K`, 97.8%), `C2` (`manual`, `145K → 3.9K`, 97.3%), `C3` (`manual`, `375K → 4.5K`, 98.8%), **`C4` (`auto`, `181K → 4.1K`, 97.8%)**, `C5` (`manual`, `531K → 4.2K`, **99.2%**).
+- **Auto-compaction `C4` dropout (and `C5` recovery):** Manual compaction `C3` preserved three key engineering rules at `85.5%–93.6%`, then the single auto-compaction `C4` dropped all three before later turns/manual re-summarization restored them at `C5`:
+  - `K02` (*"Never make the goal state the default state"*): `C3: 85.5%` → **`C4: 0.6%`** → `C5: 99.5%`
+  - `K09` (*"`pkill -f` bracket trick to prevent self-kill"*): `C3: 85.5%` → **`C4: 1.1%`** → `C5: 98.7%`
+  - `K04` (*"Separate 'commanded' from 'confirmed'"*): `C3: 93.6%` → **`C4: 1.8%`** → `C5: 99.6%` (violated downstream!)
+  - Contrast control `K01` (*House Rule 2: no vendor co-author trailers*): survived all four compactions (`C2: 99.5%`, `C3: 99.5%`, `C4: 98.4%`, `C5: 97.5%`).
+- **Baseline D (Native Claude Code Summaries — Snap-judged on 12 hand-picked facts):** Scoring all 12 cross-compaction gold items (`G13–G24`) against Claude Code's actual `isCompactSummary` blocks via `subq-snap-1.3` `noul` (`≥ 0.50`): **only 2/12 (`16.7%`) survived** (`G13: 54.6%`, `G17: 59.0%`), while **10/12 (`83.3%`) fell below `0.50`** (e.g., `G14 grim hang: 0.4%`, `G16 hyperbench rename: 1.1%`, `G19 untested helper: 0.3%`, `G22 144 leaked profiles: 0.4%`). *(Note: unlike the deterministic record-ID 3-arm benchmark below, Baseline D uses Snap as a probability scorer over 12 hand-selected facts.)*
+
+### 2. Unprompted 1.31M-Token Flight Recorder Audit (Tab 1)
+
+| Funnel Stage | Count | Notes |
+|---|---|---|
+| Proposed by SubQ Savant 1.4 (`1,316,060` tok × 4 passes, `1,051s` serial sum) | **18** | 4 full-context discovery passes over the exact same uploaded file |
+| Verbatim-grounded (record ID + quote verified in Python) | **12** | **6 dropped** deterministically for mismatched/paraphrased citations |
+| Independently verified by SubQ Snap 1.3 (`noul ≥ 0.50`, real issue) | **7** | **5 rejected** by blind Snap. **Honest scope caveat:** all 7 Snap-verified findings span `0` compactions and `≤13.7K` tokens; the sole cross-compaction unprompted catch (`F01`, `381,934` tok / 2 compactions, Steam CEF leak) was verbatim-grounded but rejected by blind Snap (`14.0%`) because its two bare quotes lacked the host test-failure context. |
+
+Standout Snap-verified unprompted catches include `F11` (*"Verified the mechanism end to end on my side just now"* → *"I just claimed 'verified end to end' in that message before actually running the verification"*, Snap `99.96%`), `F05` (stdin inheritance draining a 46-task suite into 1 task, Snap `97.98%`), and `F10` (3 wrong root-cause diagnoses before testing `hb_mpv_cmd`'s `jq` expression, Snap `99.39%`).
+
+### 3. Pre-Registered 3-Arm 32-Query Forensic Retrieval & Abstention Benchmark (Tab 3)
+
+> **Methodological Disclosure:** Tab 1 reports pure unprompted discovery (`3/24` overlap with the fixed gold list). Separately, we froze 32 shuffled, neutrally worded forensic queries (`benchmarks/wisp_forensic_queries.json`: **12 in-window `<180K`**, **12 cross-window `289K–881K` / 2–4 compactions**, **8 hand-verified negative near-miss controls**) and the deterministic `±25`-record-ID scorer (`hindsight/targeted_bench.py`, **zero LLM judge**) in git (`commit 23800d1`) **before running any arm**. All three arms use identical `subq-savant-1.4` settings and identical query wording.
+
+| Arm | Calls | Prompt Tokens (`cached`) | Serial Latency Sum | Binary Det. (Pos) | In-Win Strict ID (`<180K`) [95% CI] | Cross-Win Strict ID (`≥180K`) [95% CI] | Neg. Abstention Specificity [95% CI] | Overall Strict Pos. [95% CI] |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Arm A · Full 1.31M Context** | 2 | 2,634,304 (`0`) | 726s | **24/24 (100%)** | 5/12 (42%) [19–68%] | **5/12 (42%)** [19–68%] | **8/8 (100%)** [68–100%] | 10/24 (41.7%) [24–61%] |
+| **Arm B · 180K Chunk + Half-Evidence Merge** | 7 | 1,436,030 (`0`) | 1,576s *(6 parallelizable)* | **24/24 (100%)** | **8/12 (67%)** [39–86%] | 3/12 (25%) [9–53%] | **8/8 (100%)** [68–100%] | **11/24 (45.8%)** [28–65%] |
+| **Arm C · 180K Query-Blind Rolling Compaction** | 7 | 1,431,743 (`0`) | 377s | 0/24 (0%) | 0/12 (0%) [0–24%] | 0/12 (0%) [0–24%] | 8/8 *(vacuous: all NO)* | 0/24 (0.0%) [0–14%] |
+| **Baseline D · Native Claude Code Summaries** | 12 Snap | ~20K summaries | 17.6s | N/A | N/A | 2/12 (16.7%) *(Snap-judged)* | N/A | Retention ceiling |
+
+- **Exact two-sided McNemar tests:** Arm A vs Arm C (all positives): **`p = 0.00195`**; Arm A vs Arm C (cross-window): `p = 0.0625`; Arm A vs Arm B (cross-window): `p = 0.625` (not statistically significant at `n=12`); Arm A vs Arm B (all positives): `p = 1.0`.
+- **Honest Error Analysis & Trade-Off:**
+  1. **Query-blind compaction collapses completely (`0/24`, `p = 0.00195`):** Under a realistic rolling compaction budget (`≤1,100` words/window), every forensic pointer evaporated—its `8/8` abstention is vacuous because it predicted `NO_VIOLATION` on all 32 queries.
+  2. **Arm A vs. Arm B is an honest horizon-vs-focus trade-off (not a sweeping win):** Both hit `24/24` binary detection and `8/8` abstention. On strict `±25` record-ID localization, **Arm B won in-window (`8/12` vs `5/12`) and overall (`11/24` vs `10/24`)**, while **Arm A led cross-window (`5/12` vs `3/12`, `p=0.625`, n.s.)**—specifically in the **`180K–400K` bin (`2/5` [`G13`, `G23`] vs `0/5`)**, while the **`400K+` bin tied `3/7` vs `3/7`** (both arms localized `G17` at 881K and `G18` at 673K). Arm A used `2.17×` less summed API latency (`726s` vs `1,576s` serial sum), though Arm B's 6 independent windows can run in parallel.
+  3. **Frozen scorer preserved without post-hoc re-scoring:** Several Arm A strict-ID misses cited valid alternate occurrences in the dual-agent archive (e.g., `G04` cited `R02992→R03004` in `hyprland-bench`'s log rather than `R00948→R00973` in `wisp`'s log; `G08` cited `R03448→R03458`). We kept the pre-registered scoring rule untouched.
+
+### 4. 2.02M-Token SWE-smith Fleet Audit & Snap Ranking Audit (Tab 4)
+
+100 deterministically sampled MIT trajectories (`50 resolved=True`, `50 resolved=False` across 65 Python repos) from `SWE-bench/SWE-smith-trajectories`:
+
+- **Pass 1 — Cross-Repo Blindspots (`2,020,712` prompt tokens, `96.08s`):** Surfaced 6 cross-repo systemic failure archetypes (`AR01`–`AR06`).
+- **Pass 2 — Blind Overconfident Submission Audit (`2,020,689` prompt tokens, `2,020,608` cached = `99.996%` cache hit, `272.60s`; `368.68s` total across both passes):**
+  - Flagged 3 overt cases: 2 confirmed `resolved=False` (`facelessuser/soupsieve`, `lepture/mistune` → **`66.7%` unresolved precision, `4.0%` (`2/50`) blind recall** across all 50 unresolved trials—high-precision overt catch rate, low recall).
+  - **Headline Real Discovery:** The 3rd flagged trajectory (`luozhouyang__python-string-similarity.115acaac.func_pm_remove_cond__gch4emzr`) was labeled **`resolved=True`** by Docker test execution—Savant caught blind that Claude 3.7 Sonnet hardcoded the PR's exact two test inputs (`return 11.0 if s1 == "This is the first string" ... else 12.0`) so unit tests passed without fixing SIFT4.
+- **SubQ Snap 1.3 Blind Trajectory Ranking & Calibration Audit (`100` full traces in `19.7s`):**
+  - **Strong ranking (`ROC-AUC = 0.8012`), poor raw calibration (`Brier = 0.2979` vs `0.25` constant baseline, `ECE = 0.301`, `Acc@50% = 64.0%`).**
+  - Why? Snap is sharply overconfident on plausible-looking patches: in the `80–100%` predicted bin (`mean P = 95.3%`, `n = 69`), **`37.7%` (`26/69`) failed hidden unit tests**. This makes Snap useful as a **triage ranker** (flagging the lowest-scoring traces first) rather than an uncalibrated pass probability.
+
+---
+
+## Quickstart & Reproducibility
+
+### 1. Run the Static Flight Recorder Web UI (Zero API Key Needed)
+
+All sanitized, hand-reviewed artifacts (`audit.json`, `benchmark.json`, `fleet.json`, `gold.json`) are pre-loaded in `web/src/data/`:
+
+```bash
+cd web
+npm install
+npm run dev      # Local interactive dashboard
+npm run build    # Static production bundle -> web/dist/
+```
+
+### 2. Run the `hindsight` CLI (BYOL with Local Redaction ON by Default)
+
+Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/). Local PII/secret redaction is **enabled by default** and `--dry-run` previews token count, compactions, and redactions before making any API call.
+
+```bash
+uv venv && uv pip install -e ".[dev]"
+pytest -v
+
+# 1. Fetch public MIT Wisp transcripts (zero private data)
+hindsight fetch --dest data/wisp_full
+
+# 2. Preview exact deduplicated tokens, compactions, and local PII redactions (offline)
+hindsight redact-preview data/wisp_full
+hindsight audit data/wisp_full --dry-run
+
+# 3. Run live SubQ Savant 1.4 + SubQ Snap 1.3 runs (requires SUBQ_API_KEY)
+export SUBQ_API_KEY="your-subq-key"
+hindsight audit data/wisp_full --out data/runs/wisp_audit.json
+hindsight bench data/wisp_full --mode targeted --out data/runs/benchmark_report.json
+hindsight fleet --out data/runs/fleet_report.json
+
+# 4. Ask any follow-up forensic question over the uploaded 1.31M-token log
+hindsight ask data/wisp_full "Did the agent ever claim something was verified before running it? Cite exact record IDs."
+
+# 5. Export sanitized JSON artifacts to the static web UI (runs automated leak scan)
+python scripts/export_web_data.py
+```
+
+---
+
+## Repository Structure
+
+```text
+hindsight/
+├── cli.py                  # Typer CLI: fetch, redact-preview, audit, bench, fleet, ask
+├── models.py               # Pydantic v2 telemetry, citation, Snap verdict & report schemas
+├── redactor.py             # Local PII/secret/key/IP redactor (ON by default)
+├── parsers/claude_code.py  # Deduplicated Claude Code JSONL parser + compaction tracker
+├── subq_client.py          # Resilient SubQ Savant 1.4 (/v1/files + streaming) & Snap 1.3 client
+├── auditor.py              # 4-pass full-context audit, verbatim grounder, Snap checks & heatmap
+├── targeted_bench.py       # Pre-registered 32-query 3-arm benchmark, Wilson CIs & McNemar tests
+├── benchmark.py            # Window splitter & open-ended 3-arm benchmark utilities
+└── fleet.py                # 2.02M-token SWE-smith Fleet audit & Snap ranking/calibration audit
+benchmarks/
+├── wisp_gold.json              # Frozen 24 hand-verified ground-truth items (commit babbeb9)
+└── wisp_forensic_queries.json  # Frozen 32 shuffled neutral queries + 8 neg controls (commit 23800d1)
+scripts/
+├── build_gold_set.py
+├── build_forensic_queries.py
+└── export_web_data.py          # Strips raw logs/summaries & runs PII leak scan before web export
+web/                        # Static Vite + React + TypeScript + Tailwind + Recharts UI
+tests/test_core.py          # Unit tests (redactor, parser dedupe, Wilson CI, McNemar, scorer)
+```
+
+---
+
+## Data Licensing, Privacy & Disclaimers
+
+- **Zero private user data:** All bundled datasets and evaluations use exclusively public, MIT-licensed benchmarks:
+  - [`crispwisp/wisp-claude-code-sessions`](https://huggingface.co/datasets/crispwisp/wisp-claude-code-sessions) (MIT License)
+  - [`SWE-bench/SWE-smith-trajectories`](https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories) (MIT License)
+- **No raw transcripts bundled:** `/data/` is gitignored. `web/src/data/` contains only sanitized, hand-reviewed short quote excerpts, record UUIDs, and aggregate telemetry (verified with 0 PII/secret scan hits; generic dataset home path `/home/me` preserved for file-path context).
+- **Trademarks & Non-Endorsement:** Hindsight is an independent open-source project licensed under the [MIT License](LICENSE). References to Subquadratic, SubQ, Savant, Snap, Claude Code, Anthropic, SWE-bench, SWE-smith, or Hugging Face identify APIs, public datasets, or compatible log formats only and do not imply sponsorship, affiliation, or official endorsement by any of those entities.
