@@ -10,7 +10,7 @@ from typing import Any
 
 import httpx
 
-from hindsight.models import ApiUsageRecord
+from uncompact.models import ApiUsageRecord
 
 
 DEFAULT_BASE_URL = "https://api.subq.ai/v1"

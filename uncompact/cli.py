@@ -11,16 +11,16 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from hindsight.auditor import run_full_audit
-from hindsight.benchmark import run_three_arm_benchmark
-from hindsight.fleet import run_fleet_audit
-from hindsight.models import GoldItem
-from hindsight.parsers.claude_code import format_records_for_prompt, parse_claude_code_logs
-from hindsight.subq_client import SubQClient, extract_json_payload
+from uncompact.auditor import run_full_audit
+from uncompact.benchmark import run_three_arm_benchmark
+from uncompact.fleet import run_fleet_audit
+from uncompact.models import GoldItem
+from uncompact.parsers.claude_code import format_records_for_prompt, parse_claude_code_logs
+from uncompact.subq_client import SubQClient, extract_json_payload
 
 app = typer.Typer(
-    name="hindsight",
-    help="Hindsight — 4M-Token Agent Flight Recorder & Compaction Autopsy powered by SubQ Savant 1.4 & SubQ Snap 1.3.",
+    name="uncompact",
+    help="Uncompact — Agent Flight Recorder & Compaction Autopsy built with SubQ Savant 1.4 & SubQ Snap 1.3.",
     no_args_is_help=True,
 )
 console = Console()
@@ -70,7 +70,7 @@ def redact_preview(
         redact=not no_redact,
         include_subagents=include_subagents,
     )
-    tbl = Table(title="Hindsight Dry-Run & Redaction Preview", show_header=True)
+    tbl = Table(title="Uncompact Dry-Run & Redaction Preview", show_header=True)
     tbl.add_column("Metric", style="bold")
     tbl.add_column("Value")
     tbl.add_row("Files parsed", str(corpus.files_parsed))
@@ -131,7 +131,7 @@ def audit_cmd(
             f"[bold]{corpus.name}[/bold]\n"
             f"Records: {corpus.total_records:,} | Est. tokens: {corpus.est_tokens:,} | "
             f"Compactions: {len(corpus.compactions)} | Scrubbed PII/secrets: {corpus.redaction.total_replacements}",
-            title="Hindsight Flight Recorder",
+            title="Uncompact Flight Recorder",
         )
     )
     if dry_run:
@@ -175,7 +175,7 @@ def bench_cmd(
 ) -> None:
     """Run the Pre-Registered 3-Arm Experiment (Arm A Full 1.31M vs Arm B 180K Chunk+Merge vs Arm C 180K Blind Rolling)."""
     if mode == "targeted":
-        from hindsight.targeted_bench import run_targeted_3arm_benchmark
+        from uncompact.targeted_bench import run_targeted_3arm_benchmark
 
         rep = run_targeted_3arm_benchmark(
             corpus_dir=path,
@@ -222,7 +222,7 @@ def bench_cmd(
     if reuse_arm_a and reuse_arm_a.is_file():
         saved = json.loads(reuse_arm_a.read_text(encoding="utf-8"))
         arm_a_raw = extract_json_payload(saved["content"]).get("findings") or []
-        from hindsight.models import ApiUsageRecord
+        from uncompact.models import ApiUsageRecord
 
         arm_a_usage = ApiUsageRecord.model_validate(saved["usage"])
 
@@ -315,7 +315,7 @@ def ask_cmd(
             {
                 "role": "system",
                 "content": (
-                    "You are Hindsight, answering forensic questions about a complete uncompacted coding-agent "
+                    "You are Uncompact, answering forensic questions about a complete uncompacted coding-agent "
                     "flight log. Cite exact record IDs (e.g. R00412) and short verbatim quotes for every claim. "
                     "If the transcript does not contain evidence to answer the question, abstain explicitly."
                 ),
@@ -327,10 +327,10 @@ def ask_cmd(
         reasoning_effort=reasoning,
         max_tokens=16000,
         stream=True,
-        label="hindsight_ask",
+        label="uncompact_ask",
         on_chunk=lambda k, v: _progress(f"  [savant {k}] {v}"),
     )
-    console.print(Panel(answer, title=f"Hindsight Answer (prompt={usage.prompt_tokens:,}, cached={usage.cached_tokens:,}, {usage.latency_s}s)"))
+    console.print(Panel(answer, title=f"Uncompact Answer (prompt={usage.prompt_tokens:,}, cached={usage.cached_tokens:,}, {usage.latency_s}s)"))
 
 
 if __name__ == "__main__":

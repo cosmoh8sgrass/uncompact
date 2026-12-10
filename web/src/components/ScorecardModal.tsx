@@ -50,7 +50,7 @@ export const ScorecardModal: React.FC<Props> = ({ open, onClose, audit, benchmar
               </div>
               <div>
                 <div className="font-mono text-xs font-bold uppercase tracking-widest text-[#ff5a1f]">
-                  HINDSIGHT // FLIGHT RECORDER AUTOPSY
+                  UNCOMPACT // FLIGHT RECORDER AUTOPSY
                 </div>
                 <h2 className="text-xl font-bold text-white">
                   Agents forget when they compact. Savant reads the whole black box.

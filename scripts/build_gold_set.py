@@ -11,8 +11,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from hindsight.models import GoldItem
-from hindsight.parsers.claude_code import parse_claude_code_logs
+from uncompact.models import GoldItem
+from uncompact.parsers.claude_code import parse_claude_code_logs
 
 
 # Hand-curated items: (id, category, title, description, origin_rids, violation_rids, keywords)

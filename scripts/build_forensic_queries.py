@@ -12,8 +12,8 @@ import json
 import random
 from pathlib import Path
 
-from hindsight.parsers.claude_code import parse_claude_code_logs
-from hindsight.benchmark import split_into_windows
+from uncompact.parsers.claude_code import parse_claude_code_logs
+from uncompact.benchmark import split_into_windows
 
 
 # Neutral queries mapped to G01..G24 (positives) and N01..N08 (hand-verified negative near-misses)

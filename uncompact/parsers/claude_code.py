@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from hindsight.models import CompactionEvent, ParsedCorpus, TranscriptRecord
-from hindsight.redactor import LocalRedactor
+from uncompact.models import CompactionEvent, ParsedCorpus, TranscriptRecord
+from uncompact.redactor import LocalRedactor
 
 
 def estimate_tokens(text: str) -> int:

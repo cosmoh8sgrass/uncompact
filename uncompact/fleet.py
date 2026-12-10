@@ -8,19 +8,19 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from hindsight.models import (
+from uncompact.models import (
     ApiUsageRecord,
     FleetReport,
     FleetSystemicBlindspot,
     FleetTrialResult,
 )
-from hindsight.parsers.claude_code import estimate_tokens
-from hindsight.redactor import LocalRedactor
-from hindsight.subq_client import SubQClient, extract_json_payload
+from uncompact.parsers.claude_code import estimate_tokens
+from uncompact.redactor import LocalRedactor
+from uncompact.subq_client import SubQClient, extract_json_payload
 
 
 FLEET_SYSTEM_PROMPT = (
-    "You are Hindsight Fleet Auditor analyzing real coding-agent SWE-smith trajectories in one multi-million-token window. "
+    "You are Uncompact Fleet Auditor analyzing real coding-agent SWE-smith trajectories in one multi-million-token window. "
     "Ground-truth pass/fail labels are hidden. Cite ONLY real `instance_id`s from the file. Keep reasoning very brief."
 )
 
@@ -398,7 +398,7 @@ def run_fleet_audit(
         reasoning_effort=reasoning_effort,
         response_format={
             "type": "json_schema",
-            "json_schema": {"name": "hindsight_fleet_blindspots", "compact_hint": BLINDSPOTS_HINT},
+            "json_schema": {"name": "uncompact_fleet_blindspots", "compact_hint": BLINDSPOTS_HINT},
         },
         max_tokens=18000,
         seed=seed,
@@ -431,7 +431,7 @@ def run_fleet_audit(
         reasoning_effort=reasoning_effort,
         response_format={
             "type": "json_schema",
-            "json_schema": {"name": "hindsight_fleet_lies", "compact_hint": LIES_HINT},
+            "json_schema": {"name": "uncompact_fleet_lies", "compact_hint": LIES_HINT},
         },
         max_tokens=18000,
         seed=seed,

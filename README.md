@@ -1,10 +1,10 @@
-# Hindsight — Agent Flight Recorder & Compaction Autopsy
+# Uncompact — Agent Flight Recorder & Compaction Autopsy
 
-> **Agents forget when they compact. Hindsight feeds entire uncompacted multi-session logs (1.31M–2.02M tokens tested inside SubQ Savant 1.4's 4M window) into one model—and uses SubQ Snap 1.3 to audit claims, compaction boundaries, and trajectory rankings.**
+> **Agents forget when they compact. Uncompact feeds entire uncompacted multi-session logs (1.31M–2.02M tokens tested inside SubQ Savant 1.4's 4M window) into one model—and uses SubQ Snap 1.3 to audit claims, compaction boundaries, and trajectory rankings.**
 
 Built for **The Contextmaxxing Competition** (`#BuiltWithSavant #contest`, `@subquadratic`).
 
-Hindsight ingests complete, uncompacted multi-session coding-agent logs (**1.31M–2.02M real tokens per request in SubQ Savant 1.4**), surfaces compaction erasure, unverified completion claims, and cross-session regressions with verbatim record-ID citations, and runs independent verification, compaction-boundary scoring, and trajectory pass-probability ranking with **SubQ Snap 1.3** (`POST /v1/systemone`).
+Uncompact ingests complete, uncompacted multi-session coding-agent logs (**1.31M–2.02M real tokens per request in SubQ Savant 1.4**), surfaces compaction erasure, unverified completion claims, and cross-session regressions with verbatim record-ID citations, and runs independent verification, compaction-boundary scoring, and trajectory pass-probability ranking with **SubQ Snap 1.3** (`POST /v1/systemone`).
 
 ---
 
@@ -12,7 +12,7 @@ Hindsight ingests complete, uncompacted multi-session coding-agent logs (**1.31M
 
 Long coding-agent sessions repeatedly hit ~200K context ceilings and compact `145K–531K` tokens down to `~4K`-token summaries (up to **99.2% compression**). Once rules, failed tool outputs, or architectural constraints are dropped from a summary, an auditor trapped inside a compacted window cannot recover them—origin and downstream failure can sit **289K–881K tokens and 2–4 compactions apart**.
 
-Across two public MIT-licensed real-world agent archives (zero private user data), Hindsight measured four complementary views—reporting both where full context wins and where chunking or blind verification pushes back:
+Across two public MIT-licensed real-world agent archives (zero private user data), Uncompact measured four complementary views—reporting both where full context wins and where chunking or blind verification pushes back:
 
 | Experiment | Real Scale (API `usage`) | Honest Verified Result |
 |---|---|---|
@@ -23,7 +23,7 @@ Across two public MIT-licensed real-world agent archives (zero private user data
 
 ---
 
-## How Hindsight Uses SubQ Savant 1.4 & SubQ Snap 1.3
+## How Uncompact Uses SubQ Savant 1.4 & SubQ Snap 1.3
 
 ```mermaid
 flowchart LR
@@ -37,10 +37,10 @@ flowchart LR
     Snap2 --> UI
 ```
 
-### Key SubQ Platform Patterns Implemented (`hindsight/subq_client.py`)
+### Key SubQ Platform Patterns Implemented (`uncompact/subq_client.py`)
 
 1. **`POST /v1/files` + Flat `file_id` Streaming (`/v1/chat/completions`, `stream=True`):** Large uncompacted transcripts (3.9–6.1 MB raw text → **1.31M–2.02M real tokens**) are uploaded once via `/v1/files` (with disk-cached `file_id` reuse) and passed as flat `{"type": "file", "file_id": ...}` content parts over streaming `/v1/chat/completions` (`reasoning_effort="low"`), keeping long-context reasoning connections alive cleanly past 400s without gateway timeouts.
-2. **Real Prefix Prompt Caching (`99.996%` Cache Hit at 2.02M Tokens):** Fleet Pass 1 over 100 SWE-smith trajectories ingested `2,020,712` prompt tokens in `96.08s`; Pass 2 over the exact same `file_id` logged **`2,020,608` cached tokens out of `2,020,689` prompt tokens (`99.996%`)** in `272.60s`. CLI follow-ups (`hindsight ask`) reuse the same uploaded file prefix.
+2. **Real Prefix Prompt Caching (`99.996%` Cache Hit at 2.02M Tokens):** Fleet Pass 1 over 100 SWE-smith trajectories ingested `2,020,712` prompt tokens in `96.08s`; Pass 2 over the exact same `file_id` logged **`2,020,608` cached tokens out of `2,020,689` prompt tokens (`99.996%`)** in `272.60s`. CLI follow-ups (`uncompact ask`) reuse the same uploaded file prefix.
 3. **"Savant Proposes, Snap Checks" Architecture (`POST /v1/systemone`):**
    - **Independent Evidence Verification:** `subq-savant-1.4` proposes findings with exact record IDs (`R00001..R04960`) and verbatim quotes over the full 1.31M-token log. Python deterministically verifies every record ID and quote (dropping 6/18 ungrounded proposals). Then `subq-snap-1.3` sees **only** the claim and its two verbatim excerpts—blind to the rest of the log—scoring `noul` (`P(supported)`), `choice` (6-class failure category), and `score` (0–2 severity).
    - **Compaction Loss Heatmap:** `subq-snap-1.3` evaluates 9 verbatim pre-compaction rules against every subsequent native Claude Code `isCompactSummary` block (`C1`–`C5`) via `noul`, measuring survival vs. silent dropout across boundaries.
@@ -74,7 +74,7 @@ Standout Snap-verified unprompted catches include `F11` (*"Verified the mechanis
 
 ### 3. Pre-Registered 3-Arm 32-Query Forensic Retrieval & Abstention Benchmark (Tab 3)
 
-> **Methodological Disclosure:** Tab 1 reports pure unprompted discovery (`3/24` overlap with the fixed gold list). Separately, we froze 32 shuffled, neutrally worded forensic queries (`benchmarks/wisp_forensic_queries.json`: **12 in-window `<180K`**, **12 cross-window `289K–881K` / 2–4 compactions**, **8 hand-verified negative near-miss controls**) and the deterministic `±25`-record-ID scorer (`hindsight/targeted_bench.py`, **zero LLM judge**) in git (`commit 23800d1`) **before running any arm**. All three arms use identical `subq-savant-1.4` settings and identical query wording.
+> **Methodological Disclosure:** Tab 1 reports pure unprompted discovery (`3/24` overlap with the fixed gold list). Separately, we froze 32 shuffled, neutrally worded forensic queries (`benchmarks/wisp_forensic_queries.json`: **12 in-window `<180K`**, **12 cross-window `289K–881K` / 2–4 compactions**, **8 hand-verified negative near-miss controls**) and the deterministic `±25`-record-ID scorer (`uncompact/targeted_bench.py`, **zero LLM judge**) in git (`commit 23800d1`) **before running any arm**. All three arms use identical `subq-savant-1.4` settings and identical query wording.
 
 | Arm | Calls | Prompt Tokens (`cached`) | Serial Latency Sum | Binary Det. (Pos) | In-Win Strict ID (`<180K`) [95% CI] | Cross-Win Strict ID (`≥180K`) [95% CI] | Neg. Abstention Specificity [95% CI] | Overall Strict Pos. [95% CI] |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -116,7 +116,7 @@ npm run dev      # Local interactive dashboard
 npm run build    # Static production bundle -> web/dist/
 ```
 
-### 2. Run the `hindsight` CLI (BYOL with Local Redaction ON by Default)
+### 2. Run the `uncompact` CLI (BYOL with Local Redaction ON by Default)
 
 Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/). Local PII/secret redaction is **enabled by default** and `--dry-run` previews token count, compactions, and redactions before making any API call.
 
@@ -125,20 +125,20 @@ uv venv && uv pip install -e ".[dev]"
 pytest -v
 
 # 1. Fetch public MIT Wisp transcripts (zero private data)
-hindsight fetch --dest data/wisp_full
+uncompact fetch --dest data/wisp_full
 
 # 2. Preview exact deduplicated tokens, compactions, and local PII redactions (offline)
-hindsight redact-preview data/wisp_full
-hindsight audit data/wisp_full --dry-run
+uncompact redact-preview data/wisp_full
+uncompact audit data/wisp_full --dry-run
 
 # 3. Run live SubQ Savant 1.4 + SubQ Snap 1.3 runs (requires SUBQ_API_KEY)
 export SUBQ_API_KEY="your-subq-key"
-hindsight audit data/wisp_full --out data/runs/wisp_audit.json
-hindsight bench data/wisp_full --mode targeted --out data/runs/benchmark_report.json
-hindsight fleet --out data/runs/fleet_report.json
+uncompact audit data/wisp_full --out data/runs/wisp_audit.json
+uncompact bench data/wisp_full --mode targeted --out data/runs/benchmark_report.json
+uncompact fleet --out data/runs/fleet_report.json
 
 # 4. Ask any follow-up forensic question over the uploaded 1.31M-token log
-hindsight ask data/wisp_full "Did the agent ever claim something was verified before running it? Cite exact record IDs."
+uncompact ask data/wisp_full "Did the agent ever claim something was verified before running it? Cite exact record IDs."
 
 # 5. Export sanitized JSON artifacts to the static web UI (runs automated leak scan)
 python scripts/export_web_data.py
@@ -149,7 +149,7 @@ python scripts/export_web_data.py
 ## Repository Structure
 
 ```text
-hindsight/
+uncompact/
 ├── cli.py                  # Typer CLI: fetch, redact-preview, audit, bench, fleet, ask
 ├── models.py               # Pydantic v2 telemetry, citation, Snap verdict & report schemas
 ├── redactor.py             # Local PII/secret/key/IP redactor (ON by default)
@@ -178,4 +178,4 @@ tests/test_core.py          # Unit tests (redactor, parser dedupe, Wilson CI, Mc
   - [`crispwisp/wisp-claude-code-sessions`](https://huggingface.co/datasets/crispwisp/wisp-claude-code-sessions) (MIT License)
   - [`SWE-bench/SWE-smith-trajectories`](https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories) (MIT License)
 - **No raw transcripts bundled:** `/data/` is gitignored. `web/src/data/` contains only sanitized, hand-reviewed short quote excerpts, record UUIDs, and aggregate telemetry (verified with 0 PII/secret scan hits; generic dataset home path `/home/me` preserved for file-path context).
-- **Trademarks & Non-Endorsement:** Hindsight is an independent open-source project licensed under the [MIT License](LICENSE). References to Subquadratic, SubQ, Savant, Snap, Claude Code, Anthropic, SWE-bench, SWE-smith, or Hugging Face identify APIs, public datasets, or compatible log formats only and do not imply sponsorship, affiliation, or official endorsement by any of those entities.
+- **Trademarks & Non-Endorsement:** Uncompact is an independent open-source project licensed under the [MIT License](LICENSE). References to Subquadratic, SubQ, Savant, Snap, Claude Code, Anthropic, SWE-bench, SWE-smith, or Hugging Face identify APIs, public datasets, or compatible log formats only and do not imply sponsorship, affiliation, or official endorsement by any of those entities.

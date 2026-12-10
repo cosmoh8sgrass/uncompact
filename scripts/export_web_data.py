@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from hindsight.redactor import LocalRedactor
+from uncompact.redactor import LocalRedactor
 
 
 def _sanitize_recursive(obj: Any, redactor: LocalRedactor) -> Any:

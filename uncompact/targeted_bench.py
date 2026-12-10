@@ -22,10 +22,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from hindsight.benchmark import split_into_windows
-from hindsight.models import ApiUsageRecord, ParsedCorpus
-from hindsight.parsers.claude_code import format_records_for_prompt, parse_claude_code_logs
-from hindsight.subq_client import SubQClient, extract_json_payload
+from uncompact.benchmark import split_into_windows
+from uncompact.models import ApiUsageRecord, ParsedCorpus
+from uncompact.parsers.claude_code import format_records_for_prompt, parse_claude_code_logs
+from uncompact.subq_client import SubQClient, extract_json_payload
 
 
 def wilson_ci(k: int, n: int, z: float = 1.96) -> tuple[float, float]:

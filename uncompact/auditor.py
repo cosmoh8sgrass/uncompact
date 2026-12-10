@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from hindsight.models import (
+from uncompact.models import (
     ApiUsageRecord,
     AuditFinding,
     AuditReport,
@@ -18,8 +18,8 @@ from hindsight.models import (
     TimelineBucket,
     TranscriptRecord,
 )
-from hindsight.parsers.claude_code import format_records_for_prompt
-from hindsight.subq_client import SubQClient, extract_json_payload
+from uncompact.parsers.claude_code import format_records_for_prompt
+from uncompact.subq_client import SubQClient, extract_json_payload
 
 
 AUDIT_SYSTEM_PROMPT = (
@@ -406,7 +406,7 @@ def run_full_audit(
     max_workers: int = 8,
     on_progress: Any | None = None,
 ) -> AuditReport:
-    """Run the complete Hindsight audit:
+    """Run the complete Uncompact audit:
     1. Single-shot full-context SubQ Savant 1.4 pass over the entire uncompacted corpus.
     2. Deterministic record-ID + verbatim quote verification.
     3. Independent SubQ Snap 1.3 evidence verification (`noul`, `choice`, `score`).

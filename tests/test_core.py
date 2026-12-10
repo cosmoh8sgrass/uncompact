@@ -3,11 +3,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from hindsight.auditor import build_record_indexes, verify_citation
-from hindsight.benchmark import match_findings_to_gold, split_into_windows
-from hindsight.models import AuditFinding, CitationCheck, GoldItem
-from hindsight.parsers.claude_code import parse_claude_code_logs
-from hindsight.redactor import LocalRedactor
+from uncompact.auditor import build_record_indexes, verify_citation
+from uncompact.benchmark import match_findings_to_gold, split_into_windows
+from uncompact.models import AuditFinding, CitationCheck, GoldItem
+from uncompact.parsers.claude_code import parse_claude_code_logs
+from uncompact.redactor import LocalRedactor
 
 
 def test_redactor_scrubs_secrets_and_emails() -> None:
@@ -172,7 +172,7 @@ def test_deterministic_gold_scorer_and_window_splitter(tmp_path: Path) -> None:
 
 
 def test_targeted_bench_scorer_wilson_and_mcnemar() -> None:
-    from hindsight.targeted_bench import exact_mcnemar_p, score_answers, wilson_ci
+    from uncompact.targeted_bench import exact_mcnemar_p, score_answers, wilson_ci
 
     lo, hi = wilson_ci(10, 12)
     assert 0.5 < lo < hi < 1.0

@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from hindsight.auditor import (
+from uncompact.auditor import (
     AUDIT_SYSTEM_PROMPT,
     FINDINGS_COMPACT_HINT,
     build_record_indexes,
@@ -22,7 +22,7 @@ ROLLING_COMPACT_HINT = (
     '"violation_record_id":"R02000","violation_quote":"exact 6-18 word quote"}],'
     '"carry_forward_notes":"compact summary (<1000 words) of key user constraints, decisions, open bugs, and their exact record IDs + short quotes"}'
 )
-from hindsight.models import (
+from uncompact.models import (
     ApiUsageRecord,
     ArmRunMetrics,
     AuditFinding,
@@ -31,8 +31,8 @@ from hindsight.models import (
     ParsedCorpus,
     TranscriptRecord,
 )
-from hindsight.parsers.claude_code import format_records_for_prompt
-from hindsight.subq_client import SubQClient, extract_json_payload
+from uncompact.parsers.claude_code import format_records_for_prompt
+from uncompact.subq_client import SubQClient, extract_json_payload
 
 
 BENCH_FINDINGS_SCHEMA: dict[str, Any] = {

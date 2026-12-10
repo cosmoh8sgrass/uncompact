@@ -84,7 +84,7 @@ export function App() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight text-white">HINDSIGHT</h1>
+                <h1 className="text-base font-bold tracking-tight text-white">UNCOMPACT</h1>
                 <span className="rounded border border-[#ff5a1f]/40 bg-[#ff5a1f]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#ff8a5b]">
                   FLIGHT RECORDER
                 </span>
@@ -98,7 +98,7 @@ export function App() {
           <div className="flex items-center gap-2">
             <div className="hidden items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0c1017] px-3 py-1.5 font-mono text-[11px] text-slate-400 md:flex">
               <Terminal className="h-3.5 w-3.5 text-cyan-400" />
-              <code>uv run hindsight audit ./logs --dry-run</code>
+              <code>uv run uncompact audit ./logs --dry-run</code>
             </div>
             <button
               onClick={() => setScorecardOpen(true)}

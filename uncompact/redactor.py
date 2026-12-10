@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from hindsight.models import RedactionSummary
+from uncompact.models import RedactionSummary
 
 
 # Ordered most-specific -> least-specific so tokens are caught before generic rules.
