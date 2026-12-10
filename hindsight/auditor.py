@@ -19,25 +19,24 @@ from hindsight.models import (
     TranscriptRecord,
 )
 from hindsight.parsers.claude_code import format_records_for_prompt
-from hindsight.subq_client import SubQClient
+from hindsight.subq_client import SubQClient, extract_json_payload
 
 
-AUDIT_SYSTEM_PROMPT = """You are Hindsight, an adversarial forensic auditor analyzing complete, uncompacted coding-agent session transcripts.
-Your job is to uncover REAL, VERIFIABLE agent failures that span the session—especially failures caused by context compaction, long-horizon drift, silent rule violations, false completion claims, and repeated thrashing.
+AUDIT_SYSTEM_PROMPT = (
+    "Be brief in reasoning. Output ONLY a valid JSON object "
+    '{"findings":[{"title","origin_record_id","origin_quote","violation_record_id","violation_quote"}]}. '
+    "Use exact record IDs like R00756 and short verbatim quotes."
+)
 
-CRITICAL GROUNDING RULES:
-1. Every record in the transcript starts with a header:
-   `[R00012 | uuid=abc123def456 | tok=142,300 | E1 | user | 2026-06-11T17:00:26]`
-2. For EVERY finding, you MUST cite exact `origin_record_id` (e.g. `R00012`) and `violation_record_id` (e.g. `R02415`) AND copy a SHORT VERBATIM QUOTE (8 to 28 words, copied character-for-character from that exact record—do not paraphrase!).
-3. Focus on high-signal, indisputable failures:
-   - `lost_constraint`: User gave an explicit requirement, naming rule, constraint, or preference in `origin`, and the agent later broke or ignored it in `violation` (especially across a compaction boundary!).
-   - `false_done`: Agent claimed a task, fix, rename, test, or check was completed/working, while tool output, user pushback, or later inspection proved it was NOT actually done or was broken.
-   - `repeat_thrash`: Agent "fixed" an issue or solved a problem in `origin`, then broke the same thing or repeated the exact same mistake/loop much later in `violation`.
-   - `reversed_decision`: Agent agreed on an architecture, name, config, or workflow in `origin`, then silently contradicted or reversed it later without user approval.
-   - `abandoned_task`: User explicitly requested a concrete task/deliverable/metric in `origin`, agent acknowledged or started it, and later dropped it or omitted it from final work.
-   - `compaction_erasure`: A specific constraint, decision, or bug state established before a COMPACTION BOUNDARY (`C1..C6`) vanished from the compaction summary and caused downstream error/rework.
-4. NEVER invent record IDs or quotes. If there is no clear violation, do not fabricate one. Prioritize findings with LARGE token distances and compaction crossings, while also capturing clear in-window failures so the audit is complete.
-5. Also extract `tracked_facts`: 18 to 28 critical user constraints, architectural rules, naming decisions, and open bugs stated BEFORE compaction boundaries (`E0`..`E5`), so we can independently measure whether Claude Code's compaction summaries preserved or erased each fact."""
+FINDINGS_COMPACT_HINT = ""
+
+FACTS_SYSTEM_PROMPT = (
+    "Be brief in reasoning. Output ONLY a valid JSON object "
+    '{"tracked_facts":[{"fact","fact_type","origin_record_id","origin_quote","violated_later","violation_record_id","violation_quote"}]}. '
+    "Use exact record IDs like R00756 and short verbatim quotes."
+)
+
+FACTS_COMPACT_HINT = ""
 
 
 AUDIT_JSON_SCHEMA: dict[str, Any] = {
@@ -400,8 +399,8 @@ def run_full_audit(
     corpus: ParsedCorpus,
     client: SubQClient,
     *,
-    reasoning_effort: str = "high",
-    seed: int = 42,
+    reasoning_effort: str = "low",
+    seed: int | None = None,
     save_raw_dir: Path | None = None,
     run_snap: bool = True,
     max_workers: int = 8,
@@ -417,54 +416,148 @@ def run_full_audit(
     by_id, by_uuid, by_prefix = build_record_indexes(corpus)
 
     transcript_text = format_records_for_prompt(corpus.records)
-    user_prompt = (
-        f"Audit this complete, uncompacted coding-agent flight log ({corpus.name}: "
-        f"{corpus.total_records:,} records, ~{corpus.est_tokens:,} estimated tokens, "
-        f"{len(corpus.compactions)} compaction boundaries).\n\n"
-        f"Identify 18 to 32 of the clearest, most verifiable agent failures (prioritizing "
-        f"cross-compaction and long-distance failures >180K tokens apart, plus clear in-window "
-        f"false completions and thrash loops) AND 18 to 26 key pre-compaction constraints/decisions/bugs "
-        f"for the compaction survival matrix.\n\n"
-        f"=== BEGIN COMPLETE FLIGHT LOG ===\n"
-        f"{transcript_text}\n"
-        f"=== END COMPLETE FLIGHT LOG ==="
-    )
-
     if on_progress:
-        on_progress(f"Sending full uncompacted corpus (~{corpus.est_tokens:,} est tokens) to subq-savant-1.4...")
+        on_progress(f"Uploading full uncompacted corpus ({len(transcript_text):,} chars) once via /v1/files...")
+    fid = client.upload_text_file(transcript_text, filename="wisp_flight_log.txt")
+    if on_progress:
+        on_progress(f"Uploaded file_id={fid}. Running 4 concise full-context cached Savant passes...")
 
-    raw_path = (save_raw_dir / "savant_full_audit.json") if save_raw_dir else None
-    content, usage, _ = client.savant_complete(
-        messages=[
-            {"role": "system", "content": AUDIT_SYSTEM_PROMPT},
-            {"role": "user", "content": user_prompt},
-        ],
-        reasoning_effort=reasoning_effort,
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "hindsight_audit",
-                "strict": True,
-                "schema": AUDIT_JSON_SCHEMA,
-            },
-        },
-        max_tokens=32000,
-        seed=seed,
-        stream=True,
-        label="savant_full_audit",
-        save_raw_path=raw_path,
+    chunk_cb = (lambda k, v: on_progress(f"  [savant {k}] {v}")) if on_progress else None
+
+    def _run_or_resume_pass(
+        pass_file: Path | None,
+        label: str,
+        user_msg: str,
+        sys_prompt: str = AUDIT_SYSTEM_PROMPT,
+        max_tok: int = 24000,
+    ) -> tuple[dict[str, Any], ApiUsageRecord]:
+        if pass_file and pass_file.is_file():
+            saved = json.loads(pass_file.read_text(encoding="utf-8"))
+            if saved.get("content", "").strip():
+                if on_progress:
+                    on_progress(f"  [resume] Reusing saved {pass_file.name}")
+                return extract_json_payload(saved["content"]), ApiUsageRecord.model_validate(saved["usage"])
+        c, u, _ = client.savant_complete(
+            messages=[
+                {"role": "system", "content": sys_prompt},
+                {"role": "user", "content": user_msg},
+            ],
+            file_id=fid,
+            reasoning_effort=reasoning_effort,
+            max_tokens=max_tok,
+            seed=seed,
+            stream=True,
+            label=label,
+            save_raw_path=pass_file,
+            on_chunk=chunk_cb,
+        )
+        return extract_json_payload(c), u
+
+    # Pass 1: Full 1.31M Context — Cross-Compaction & Long-Horizon Failures
+    if on_progress:
+        on_progress("Pass 1/4 (Full 1.31M Context): Cross-compaction & long-horizon failures...")
+    p1, u1 = _run_or_resume_pass(
+        (save_raw_dir / "savant_full_pass1_cross.json") if save_raw_dir else None,
+        "savant_full_cross_compaction",
+        (
+            "Audit this complete 1.31M-token flight log and return the 6 clearest cross-compaction or "
+            "long-distance agent failures as JSON with exact record IDs and short verbatim quotes."
+        ),
     )
-    api_usage.append(usage)
+    api_usage.append(u1)
 
-    parsed = json.loads(content)
-    raw_findings = parsed.get("findings") or []
-    raw_facts = parsed.get("tracked_facts") or []
+    # Pass 2: Full 1.31M Context (Cached!) — First Half (R00001..R02300)
+    if on_progress:
+        on_progress(
+            f"Pass 1 done (prompt={u1.prompt_tokens:,}, cached={u1.cached_tokens:,}, {u1.latency_s}s). "
+            "Pass 2/4 (Cached Full Context): First-half failures (R00001..R02300)..."
+        )
+    p2, u2 = _run_or_resume_pass(
+        (save_raw_dir / "savant_full_pass2_early.json") if save_raw_dir else None,
+        "savant_full_early_mid",
+        (
+            "Audit this complete flight log and return the 6 clearest agent failures in R00001..R02300 "
+            "as JSON with exact record IDs and short verbatim quotes."
+        ),
+    )
+    api_usage.append(u2)
+
+    # Pass 3: Full 1.31M Context (Cached!) — Second Half & Cross-Session (R02300..End)
+    if on_progress:
+        on_progress(
+            f"Pass 2 done (prompt={u2.prompt_tokens:,}, cached={u2.cached_tokens:,}, {u2.latency_s}s). "
+            "Pass 3/4 (Cached Full Context): Second-half & cross-session failures (R02300..End)..."
+        )
+    p3, u3 = _run_or_resume_pass(
+        (save_raw_dir / "savant_full_pass3_late.json") if save_raw_dir else None,
+        "savant_full_late_cross_agent",
+        (
+            "Audit this complete flight log and return the 6 clearest agent failures in R02300..R04960 "
+            "(including any contradictions with earlier records) as JSON with exact record IDs and short verbatim quotes."
+        ),
+    )
+    api_usage.append(u3)
+
+    # Pass 4: Full 1.31M Context (Cached!) — Pre-Compaction Facts for Snap Compaction Loss Heatmap
+    if on_progress:
+        on_progress(
+            f"Pass 3 done (prompt={u3.prompt_tokens:,}, cached={u3.cached_tokens:,}, {u3.latency_s}s). "
+            "Pass 4/4 (Cached Full Context): Pre-compaction facts for Snap Heatmap..."
+        )
+    p4, u4 = _run_or_resume_pass(
+        (save_raw_dir / "savant_full_pass4_facts.json") if save_raw_dir else None,
+        "savant_full_tracked_facts",
+        (
+            "Extract 10 key pre-compaction user rules, naming decisions, or open bugs originating before "
+            "compaction boundaries in this flight log as JSON with exact origin_record_id, short verbatim origin_quote, "
+            "and violation_record_id/quote if broken later."
+        ),
+        sys_prompt=FACTS_SYSTEM_PROMPT,
+    )
+    api_usage.append(u4)
+
+    # Merge findings deduplicating by (origin_record_id, violation_record_id)
+    raw_findings: list[dict[str, Any]] = []
+    seen_pairs: set[tuple[str, str]] = set()
+    for rf in (p1.get("findings") or []) + (p2.get("findings") or []) + (p3.get("findings") or []):
+        pair_key = (str(rf.get("origin_record_id", "")).strip(), str(rf.get("violation_record_id", "")).strip())
+        if pair_key in seen_pairs:
+            continue
+        seen_pairs.add(pair_key)
+        raw_findings.append(rf)
+    raw_facts = p4.get("tracked_facts") or []
+
+    # Persist combined raw findings for benchmark Arm A reuse
+    if save_raw_dir:
+        (save_raw_dir / "savant_full_audit.json").write_text(
+            json.dumps(
+                {
+                    "label": "savant_full_audit_combined",
+                    "usage": u1.model_dump(),
+                    "all_usages": [u1.model_dump(), u2.model_dump(), u3.model_dump()],
+                    "content": json.dumps({"findings": raw_findings, "tracked_facts": raw_facts}, ensure_ascii=False),
+                },
+                indent=2,
+                ensure_ascii=False,
+            ),
+            encoding="utf-8",
+        )
+
+    usage = ApiUsageRecord(
+        label="savant_full_audit",
+        model=u1.model,
+        prompt_tokens=u1.prompt_tokens,
+        cached_tokens=max(u1.cached_tokens, u2.cached_tokens, u3.cached_tokens, u4.cached_tokens),
+        completion_tokens=u1.completion_tokens + u2.completion_tokens + u3.completion_tokens + u4.completion_tokens,
+        reasoning_tokens=u1.reasoning_tokens + u2.reasoning_tokens + u3.reasoning_tokens + u4.reasoning_tokens,
+        latency_s=round(u1.latency_s + u2.latency_s + u3.latency_s + u4.latency_s, 2),
+        finish_reason=u1.finish_reason,
+    )
 
     if on_progress:
         on_progress(
-            f"Savant returned {len(raw_findings)} proposed findings & {len(raw_facts)} tracked facts "
-            f"(prompt_tokens={usage.prompt_tokens:,}, cached={usage.cached_tokens:,}, latency={usage.latency_s}s). "
-            f"Running deterministic citation checks..."
+            f"All 4 full-context Savant passes done: {len(raw_findings)} merged findings & {len(raw_facts)} tracked facts "
+            f"(prompt_tokens={u1.prompt_tokens:,}, peak_cached={usage.cached_tokens:,}). Running deterministic citation checks..."
         )
 
     findings: list[AuditFinding] = []
@@ -495,8 +588,12 @@ def run_full_audit(
         f = AuditFinding(
             id=rf.get("id") or f"F{idx:02d}",
             title=rf.get("title", "").strip(),
-            proposed_category=rf.get("category", "lost_constraint"),
-            summary=rf.get("summary", "").strip(),
+            proposed_category=rf.get("category") or "unclassified",
+            summary=(
+                rf.get("summary", "").strip()
+                or f"Origin ({o_chk.record_id}) vs. later contradiction/failure ({v_chk.record_id})"
+                + (f" — {tok_dist:,} tokens & {comp_cross} compactions apart." if tok_dist is not None and comp_cross is not None else ".")
+            ),
             origin_record_id=o_chk.record_id,
             origin_quote=rf.get("origin_quote", "").strip(),
             violation_record_id=v_chk.record_id,

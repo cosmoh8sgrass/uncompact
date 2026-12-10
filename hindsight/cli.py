@@ -16,7 +16,7 @@ from hindsight.benchmark import run_three_arm_benchmark
 from hindsight.fleet import run_fleet_audit
 from hindsight.models import GoldItem
 from hindsight.parsers.claude_code import format_records_for_prompt, parse_claude_code_logs
-from hindsight.subq_client import SubQClient
+from hindsight.subq_client import SubQClient, extract_json_payload
 
 app = typer.Typer(
     name="hindsight",
@@ -28,6 +28,8 @@ console = Console()
 
 def _progress(msg: str) -> None:
     console.print(f"[cyan]▸[/cyan] {msg}")
+    import sys
+    sys.stdout.flush()
 
 
 @app.command("fetch")
@@ -109,8 +111,8 @@ def audit_cmd(
     out: Path = typer.Option(Path("data/runs/audit_report.json"), help="Output AuditReport JSON path."),
     raw_dir: Path = typer.Option(Path("data/runs/raw"), help="Directory to persist raw streaming Savant responses."),
     name: str = typer.Option("Wisp Claude Code Workstation (-home-me)", help="Display name for the corpus."),
-    reasoning: str = typer.Option("high", help="Savant reasoning effort: low | high | max."),
-    seed: int = typer.Option(42, help="Sampling seed."),
+    reasoning: str = typer.Option("low", help="Savant reasoning effort: low | high | max."),
+    seed: Optional[int] = typer.Option(None, help="Optional sampling seed (omit for fastest default sampling)."),
     include_subagents: bool = typer.Option(True, help="Include subagent transcripts."),
     no_snap: bool = typer.Option(False, help="Skip SubQ Snap verification & compaction heatmap."),
     dry_run: bool = typer.Option(False, help="Only parse, redact, and print token/cost preview without calling API."),
@@ -166,7 +168,7 @@ def bench_cmd(
     reuse_arm_a: Optional[Path] = typer.Option(None, help="Optional saved raw Savant full audit JSON to reuse for Arm A."),
     window_tokens: int = typer.Option(180_000, help="Window size for Arms B and C."),
     overlap_tokens: int = typer.Option(15_000, help="Overlap size for Arms B and C."),
-    seed: int = typer.Option(42, help="Sampling seed."),
+    seed: Optional[int] = typer.Option(None, help="Optional sampling seed (omit for fastest default sampling)."),
     include_subagents: bool = typer.Option(True, help="Include subagent transcripts."),
 ) -> None:
     """Run the 3-Arm Scientific Experiment (Arm A Full Context vs Arm B 180K Chunk+Merge vs Arm C 180K Rolling)."""
@@ -183,7 +185,7 @@ def bench_cmd(
     arm_a_usage = None
     if reuse_arm_a and reuse_arm_a.is_file():
         saved = json.loads(reuse_arm_a.read_text(encoding="utf-8"))
-        arm_a_raw = json.loads(saved["content"]).get("findings") or []
+        arm_a_raw = extract_json_payload(saved["content"]).get("findings") or []
         from hindsight.models import ApiUsageRecord
 
         arm_a_usage = ApiUsageRecord.model_validate(saved["usage"])
@@ -233,7 +235,7 @@ def fleet_cmd(
     raw_dir: Path = typer.Option(Path("data/runs/fleet_raw"), help="Directory for raw Savant fleet response."),
     resolved_count: int = typer.Option(50, help="Number of resolved trials."),
     unresolved_count: int = typer.Option(50, help="Number of unresolved trials."),
-    seed: int = typer.Option(42, help="Sampling seed."),
+    seed: Optional[int] = typer.Option(None, help="Optional sampling seed (omit for fastest default sampling)."),
 ) -> None:
     """Run the 3M-token SWE-smith Fleet Audit (SubQ Savant 1.4) + Ground-Truth Calibration (SubQ Snap 1.3)."""
     client = SubQClient()
@@ -282,13 +284,15 @@ def ask_cmd(
                     "If the transcript does not contain evidence to answer the question, abstain explicitly."
                 ),
             },
-            {"role": "user", "content": f"=== COMPLETE FLIGHT LOG ===\n{transcript}\n=== END FLIGHT LOG ==="},
             {"role": "user", "content": question},
         ],
+        file_text=transcript,
+        file_name="flight_log.txt",
         reasoning_effort=reasoning,
-        max_tokens=8000,
+        max_tokens=16000,
         stream=True,
         label="hindsight_ask",
+        on_chunk=lambda k, v: _progress(f"  [savant {k}] {v}"),
     )
     console.print(Panel(answer, title=f"Hindsight Answer (prompt={usage.prompt_tokens:,}, cached={usage.cached_tokens:,}, {usage.latency_s}s)"))
 

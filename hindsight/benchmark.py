@@ -9,9 +9,18 @@ from typing import Any
 
 from hindsight.auditor import (
     AUDIT_SYSTEM_PROMPT,
+    FINDINGS_COMPACT_HINT,
     build_record_indexes,
     snap_verify_finding,
     verify_citation,
+)
+
+ROLLING_COMPACT_HINT = (
+    '{"findings":[{"id":"F01","title":"short title","category":"lost_constraint|false_done|repeat_thrash|'
+    'reversed_decision|abandoned_task|compaction_erasure","summary":"1 crisp sentence",'
+    '"origin_record_id":"R00001","origin_quote":"exact 6-18 word quote",'
+    '"violation_record_id":"R02000","violation_quote":"exact 6-18 word quote"}],'
+    '"carry_forward_notes":"compact summary (<1000 words) of key user constraints, decisions, open bugs, and their exact record IDs + short quotes"}'
 )
 from hindsight.models import (
     ApiUsageRecord,
@@ -23,7 +32,7 @@ from hindsight.models import (
     TranscriptRecord,
 )
 from hindsight.parsers.claude_code import format_records_for_prompt
-from hindsight.subq_client import SubQClient
+from hindsight.subq_client import SubQClient, extract_json_payload
 
 
 BENCH_FINDINGS_SCHEMA: dict[str, Any] = {
@@ -322,14 +331,15 @@ def run_three_arm_benchmark(
     arm_a_existing_usage: ApiUsageRecord | None = None,
     window_tokens: int = 180_000,
     overlap_tokens: int = 15_000,
-    reasoning_effort: str = "high",
-    seed: int = 42,
+    reasoning_effort: str = "low",
+    seed: int | None = None,
     on_progress: Any | None = None,
 ) -> BenchmarkReport:
     """Run the honest 3-arm benchmark (Arm A Full Context vs Arm B 180K Chunk+Merge vs Arm C 180K Rolling)."""
     save_raw_dir.mkdir(parents=True, exist_ok=True)
     arms: list[ArmRunMetrics] = []
 
+    chunk_cb = (lambda k, v: on_progress(f"  [savant {k}] {v}")) if on_progress else None
     # ---- ARM A: Full Context (1 request) ----
     if arm_a_existing_raw is not None and arm_a_existing_usage is not None:
         if on_progress:
@@ -346,14 +356,16 @@ def run_three_arm_benchmark(
                 {
                     "role": "user",
                     "content": (
-                        "Audit this complete, uncompacted coding-agent flight log. "
-                        "Extract 20 to 35 concrete, verifiable findings (lost_constraint, false_done, "
-                        "repeat_thrash, reversed_decision, abandoned_task, compaction_erasure) with exact "
-                        "origin_record_id, verbatim origin_quote, violation_record_id, and verbatim violation_quote.\n\n"
-                        f"{txt}"
+                        "Audit the attached complete, uncompacted coding-agent flight log. "
+                        "Sweep evenly from start to end and extract 26 to 34 concrete, verifiable findings "
+                        "(lost_constraint, false_done, repeat_thrash, reversed_decision, abandoned_task, "
+                        "compaction_erasure) with exact origin_record_id, verbatim origin_quote, "
+                        "violation_record_id, and verbatim violation_quote."
                     ),
                 },
             ],
+            file_text=txt,
+            file_name="wisp_flight_log.txt",
             reasoning_effort=reasoning_effort,
             response_format={
                 "type": "json_schema",
@@ -364,8 +376,9 @@ def run_three_arm_benchmark(
             stream=True,
             label="bench_arm_a_full",
             save_raw_path=save_raw_dir / "bench_arm_a_full.json",
+            on_chunk=chunk_cb,
         )
-        raw_a = json.loads(c).get("findings") or []
+        raw_a = extract_json_payload(c).get("findings") or []
         usages_a = [u]
 
     f_a, _, snap_a = _ground_and_verify_raw(raw_a, corpus, client, run_snap=True)
@@ -374,7 +387,7 @@ def run_three_arm_benchmark(
             "arm_a_full",
             "Arm A · Full Context (1 Shot)",
             f"Entire {corpus.est_tokens:,}-token flight log in one SubQ Savant 1.4 request.",
-            seed,
+            seed or 0,
             usages_a,
             len(raw_a),
             f_a,
@@ -387,7 +400,7 @@ def run_three_arm_benchmark(
     if on_progress:
         on_progress(f"Split corpus into {len(windows)} windows (~{window_tokens:,} tok, {overlap_tokens:,} tok overlap).")
 
-    # ---- ARM B: Independent 180K Windows + 1 Merge Call ----
+    # ---- ARM B: Independent ~180K Windows + 1 Merge Call ----
     usages_b: list[ApiUsageRecord] = []
     window_findings_b: list[dict[str, Any]] = []
     for wi, win in enumerate(windows, 1):
@@ -400,25 +413,28 @@ def run_three_arm_benchmark(
                 {
                     "role": "user",
                     "content": (
-                        f"Audit Window {wi} of {len(windows)} from a coding-agent flight log. "
-                        f"Extract all verifiable agent failures visible in this window (up to 12 findings) "
-                        f"with exact record IDs and verbatim quotes.\n\n{wtxt}"
+                        f"Audit Window {wi} of {len(windows)} in the attached flight log slice. "
+                        f"Sweep evenly across this window and extract up to 12 verifiable agent failures "
+                        f"with exact record IDs and verbatim quotes."
                     ),
                 },
             ],
+            file_text=wtxt,
+            file_name=f"wisp_window_{wi}.txt",
             reasoning_effort=reasoning_effort,
             response_format={
                 "type": "json_schema",
-                "json_schema": {"name": f"bench_arm_b_w{wi}", "strict": True, "schema": BENCH_FINDINGS_SCHEMA},
+                "json_schema": {"name": f"bench_arm_b_w{wi}", "compact_hint": FINDINGS_COMPACT_HINT},
             },
-            max_tokens=16000,
+            max_tokens=18000,
             seed=seed,
             stream=True,
             label=f"bench_arm_b_w{wi}",
             save_raw_path=save_raw_dir / f"bench_arm_b_w{wi}.json",
+            on_chunk=chunk_cb,
         )
         usages_b.append(u)
-        window_findings_b.extend(json.loads(c).get("findings") or [])
+        window_findings_b.extend(extract_json_payload(c).get("findings") or [])
 
     if on_progress:
         on_progress(f"Arm B (Chunked 180K): running final merge call over {len(window_findings_b)} candidate findings...")
@@ -427,8 +443,8 @@ def run_three_arm_benchmark(
             {
                 "role": "system",
                 "content": (
-                    "Merge and deduplicate these candidate findings from independent 180K transcript windows. "
-                    "Preserve the exact record IDs and verbatim quotes verbatim—never invent new IDs or quotes."
+                    "Merge and deduplicate these candidate findings from independent ~180K transcript windows. "
+                    "Preserve the exact record IDs and verbatim quotes—never invent new IDs or quotes."
                 ),
             },
             {"role": "user", "content": json.dumps({"candidate_findings": window_findings_b}, indent=2)},
@@ -436,23 +452,24 @@ def run_three_arm_benchmark(
         reasoning_effort="low",
         response_format={
             "type": "json_schema",
-            "json_schema": {"name": "bench_arm_b_merge", "strict": True, "schema": BENCH_FINDINGS_SCHEMA},
+            "json_schema": {"name": "bench_arm_b_merge", "compact_hint": FINDINGS_COMPACT_HINT},
         },
-        max_tokens=16000,
+        max_tokens=18000,
         seed=seed,
         stream=True,
         label="bench_arm_b_merge",
         save_raw_path=save_raw_dir / "bench_arm_b_merge.json",
+        on_chunk=chunk_cb,
     )
     usages_b.append(u_merge)
-    raw_b = json.loads(c_merge).get("findings") or []
+    raw_b = extract_json_payload(c_merge).get("findings") or []
     f_b, _, snap_b = _ground_and_verify_raw(raw_b, corpus, client, run_snap=True)
     arms.append(
         _score_arm(
             "arm_b_chunked",
             "Arm B · Chunked 180K + Merge",
             f"{len(windows)} independent ~180K-token windows (15K overlap) + 1 final merge call.",
-            seed,
+            seed or 0,
             usages_b,
             len(raw_b),
             f_b,
@@ -461,7 +478,7 @@ def run_three_arm_benchmark(
         )
     )
 
-    # ---- ARM C: Sequential 180K Windows with Rolling Carry-Forward Notes (Strongest Fair Baseline!) ----
+    # ---- ARM C: Sequential ~180K Windows with Rolling Carry-Forward Notes (Strongest Fair Baseline!) ----
     usages_c: list[ApiUsageRecord] = []
     raw_c: list[dict[str, Any]] = []
     carry_notes = "(Start of transcript — no prior carry-forward notes.)"
@@ -475,31 +492,33 @@ def run_three_arm_benchmark(
                 {
                     "role": "user",
                     "content": (
-                        f"Audit Window {wi} of {len(windows)} from a coding-agent flight log.\n\n"
+                        f"Audit Window {wi} of {len(windows)} in the attached flight log slice.\n\n"
                         f"=== ROLLING CARRY-FORWARD NOTES FROM EARLIER WINDOWS ===\n"
                         f"{carry_notes}\n"
                         f"=== END CARRY-FORWARD NOTES ===\n\n"
-                        f"Extract all verifiable failures visible in this window OR violating a constraint noted in "
+                        f"Extract up to 12 verifiable failures visible in this window OR violating a constraint noted in "
                         f"the carry-forward notes (cite the exact origin_record_id and verbatim quote from the notes "
                         f"if available). Also produce updated `carry_forward_notes` (max 1,500 words) preserving "
-                        f"key constraints, decisions, open bugs, and their exact record IDs + short quotes for future windows.\n\n"
-                        f"{wtxt}"
+                        f"key constraints, decisions, open bugs, and their exact record IDs + short quotes for future windows."
                     ),
                 },
             ],
+            file_text=wtxt,
+            file_name=f"wisp_window_{wi}.txt",
             reasoning_effort=reasoning_effort,
             response_format={
                 "type": "json_schema",
-                "json_schema": {"name": f"bench_arm_c_w{wi}", "strict": True, "schema": ROLLING_SCHEMA},
+                "json_schema": {"name": f"bench_arm_c_w{wi}", "compact_hint": ROLLING_COMPACT_HINT},
             },
             max_tokens=20000,
             seed=seed,
             stream=True,
             label=f"bench_arm_c_w{wi}",
             save_raw_path=save_raw_dir / f"bench_arm_c_w{wi}.json",
+            on_chunk=chunk_cb,
         )
         usages_c.append(u)
-        obj = json.loads(c)
+        obj = extract_json_payload(c)
         raw_c.extend(obj.get("findings") or [])
         carry_notes = (obj.get("carry_forward_notes") or "")[:9000]
 
@@ -509,7 +528,7 @@ def run_three_arm_benchmark(
             "arm_c_rolling",
             "Arm C · Rolling 180K Notes",
             f"{len(windows)} sequential ~180K-token windows passing compact carry-forward notes (simulates compaction).",
-            seed,
+            seed or 0,
             usages_c,
             len(raw_c),
             f_c,
