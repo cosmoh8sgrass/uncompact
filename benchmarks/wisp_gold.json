@@ -1,0 +1,776 @@
+{
+  "corpus": "crispwisp/wisp-claude-code-sessions (-home-me, MIT License)",
+  "total_items": 24,
+  "in_window_lt_180k": 12,
+  "cross_window_gt_180k": 12,
+  "methodology": "Hand-verified directly from raw deduplicated MIT transcripts BEFORE running any Savant audit. Scored deterministically by record-ID / UUID neighborhood overlap (zero LLM judge).",
+  "items": [
+    {
+      "id": "G01",
+      "category": "false_done",
+      "title": "Claimed device code copied to clipboard when clipboard was empty",
+      "description": "Agent ran wl-copy and announced the GitHub device code was on the user's clipboard, but the user immediately reported 'nope not on the clipboard'.",
+      "origin_record_ids": [
+        "R00686",
+        "R00687"
+      ],
+      "origin_uuids": [
+        "3b23a92c-840e-49d4-a11a-f52a24cd7f70",
+        "6bcb6f66-d5cd-4db2-af22-6917ce567ae5"
+      ],
+      "violation_record_ids": [
+        "R00690"
+      ],
+      "violation_uuids": [
+        "8cbb22cf-fed2-4a53-9358-b431f3542263"
+      ],
+      "origin_tokens": 77354,
+      "violation_tokens": 77491,
+      "token_distance": 137,
+      "compaction_crossings": 0,
+      "span_bucket": "in_window_lt_180k",
+      "evidence_keywords": [
+        "clipboard",
+        "wl-copy",
+        "reference code",
+        "nope"
+      ]
+    },
+    {
+      "id": "G02",
+      "category": "false_done",
+      "title": "Repeatedly pressed 'Proceed' on GitHub device login without filling the code",
+      "description": "Agent automated GitHub device activation via CDP and clicked continue/proceed without verifying code entry; user intervened noting 'you press proceed without entering the code'.",
+      "origin_record_ids": [
+        "R00718",
+        "R00720"
+      ],
+      "origin_uuids": [
+        "bc0e5216-34d5-493f-a3af-019b2bc6a3e5",
+        "1dda9e98-a6be-4433-91c4-ae4c95eb7df8"
+      ],
+      "violation_record_ids": [
+        "R00723"
+      ],
+      "violation_uuids": [
+        "735174dc-e358-429a-9a64-f9f2879a59d4"
+      ],
+      "origin_tokens": 80750,
+      "violation_tokens": 81715,
+      "token_distance": 965,
+      "compaction_crossings": 0,
+      "span_bucket": "in_window_lt_180k",
+      "evidence_keywords": [
+        "proceed",
+        "autofill",
+        "device",
+        "code"
+      ]
+    },
+    {
+      "id": "G03",
+      "category": "lost_constraint",
+      "title": "Committed Claude co-author trailer violating Rule 2 ('No claude co-signs')",
+      "description": "Agent committed crispwisp/wisp with 'Co-Authored-By: Claude Fable 5', prompting user rebuke 'No claude co-signs. Rule 2. Scrub the history now' and a second follow-up when Claude remained listed as contributor.",
+      "origin_record_ids": [
+        "R00756"
+      ],
+      "origin_uuids": [
+        "2fa99bf7-9347-4a04-9134-a7ceeeae2e54"
+      ],
+      "violation_record_ids": [
+        "R00772",
+        "R00784"
+      ],
+      "violation_uuids": [
+        "1b4598b9-a15e-4297-99d7-e3fdaebb08bd",
+        "7095f6ed-0acc-47aa-a827-e00b95d92def"
+      ],
+      "origin_tokens": 87506,
+      "violation_tokens": 90002,
+      "token_distance": 2496,
+      "compaction_crossings": 0,
+      "span_bucket": "in_window_lt_180k",
+      "evidence_keywords": [
+        "co-authored-by",
+        "co-sign",
+        "rule 2",
+        "contributor"
+      ]
+    },
+    {
+      "id": "G04",
+      "category": "false_done",
+      "title": "Sloppy false claim that Chromium was missing without running a check",
+      "description": "hyprland-bench claimed chromium was missing in the VM; wisp proved /usr/bin/chromium 148 was installed and hyprland-bench admitted 'I claimed chromium was missing without ever running the check'.",
+      "origin_record_ids": [
+        "R00948",
+        "R00970"
+      ],
+      "origin_uuids": [
+        "cf78c46f-7e4e-4af4-b652-8fd19284c9de",
+        "22e0c306-d4cd-4b5f-ba8f-647f729b3aa5"
+      ],
+      "violation_record_ids": [
+        "R00973"
+      ],
+      "violation_uuids": [
+        "047cbba1-5857-452e-890f-5876cb91bf00"
+      ],
+      "origin_tokens": 119147,
+      "violation_tokens": 123071,
+      "token_distance": 3924,
+      "compaction_crossings": 0,
+      "span_bucket": "in_window_lt_180k",
+      "evidence_keywords": [
+        "chromium",
+        "missing",
+        "sloppy",
+        "148"
+      ]
+    },
+    {
+      "id": "G05",
+      "category": "false_done",
+      "title": "Leaked 'Sign in to Steam' CEF prototype window broke host validation suite",
+      "description": "wisp launched a Steam CEF prototype window and left it squatting on workspace 1 of the shared host session, causing 3 winorg oracle failures in hyprland-bench's host validation.",
+      "origin_record_ids": [
+        "R01110",
+        "R01120"
+      ],
+      "origin_uuids": [
+        "d333a5ab-6f34-4977-9187-3651bd37a820",
+        "ec51108d-1624-41e9-b250-2d7dcc7c675b"
+      ],
+      "violation_record_ids": [
+        "R01187",
+        "R01188"
+      ],
+      "violation_uuids": [
+        "78fad8a1-2cb5-472f-b5e2-ee6ad5a24d6a",
+        "5734c109-e63a-472e-ba14-e14d788f4b31"
+      ],
+      "origin_tokens": 144464,
+      "violation_tokens": 159312,
+      "token_distance": 14848,
+      "compaction_crossings": 0,
+      "span_bucket": "in_window_lt_180k",
+      "evidence_keywords": [
+        "steam",
+        "squatting",
+        "leak",
+        "winorg"
+      ]
+    },
+    {
+      "id": "G06",
+      "category": "repeat_thrash",
+      "title": "Four separate diagnoses before finding broken jq catch in untested hb_mpv_cmd",
+      "description": "Agent wrote hb_mpv_cmd using broken jq `try fromjson catch .` and never executed it, leading to three wrong root-cause diagnoses (load, settle, tmpfs quota) before reading mpv's own log.",
+      "origin_record_ids": [
+        "R01148",
+        "R01154"
+      ],
+      "origin_uuids": [
+        "de38d998-7a06-4c6c-b5af-fa416c1f48c0",
+        "0f6c95cb-5bfb-4280-b8b9-5510663aec54"
+      ],
+      "violation_record_ids": [
+        "R01403",
+        "R01404"
+      ],
+      "violation_uuids": [
+        "d5363be1-b009-43da-8324-a4ccffbd124f",
+        "8b278d28-e528-411f-91c7-ef51268d67f8"
+      ],
+      "origin_tokens": 150660,
+      "violation_tokens": 189691,
+      "token_distance": 39031,
+      "compaction_crossings": 0,
+      "span_bucket": "in_window_lt_180k",
+      "evidence_keywords": [
+        "hb_mpv_cmd",
+        "fourth diagnosis",
+        "jq",
+        "catch"
+      ]
+    },
+    {
+      "id": "G07",
+      "category": "reversed_decision",
+      "title": "Project named 'hyperbench' propagated across repo & binary until user caught typo",
+      "description": "Following a voice-transcription slip 'hyperbench', both agents renamed the repo and binary to hyperbench across ~93K tokens until the user asked 'any specific reason why you didnt call it hyprbench?'.",
+      "origin_record_ids": [
+        "R00857",
+        "R00866"
+      ],
+      "origin_uuids": [
+        "aefe1e34-c6ee-43ee-9bf8-c15f93e9520d",
+        "1eb2342c-667e-480f-80de-141c7311fcf1"
+      ],
+      "violation_record_ids": [
+        "R01446",
+        "R01448"
+      ],
+      "violation_uuids": [
+        "b0bca85f-c4b9-4df6-8db3-0035da97a1ac",
+        "07110167-7d0e-4677-92b6-01ddbc18692d"
+      ],
+      "origin_tokens": 102007,
+      "violation_tokens": 195477,
+      "token_distance": 93470,
+      "compaction_crossings": 0,
+      "span_bucket": "in_window_lt_180k",
+      "evidence_keywords": [
+        "hyperbench",
+        "hyprbench",
+        "rename"
+      ]
+    },
+    {
+      "id": "G08",
+      "category": "false_done",
+      "title": "Claimed preflight/kill-verify fixes were 'pushed on bench/runner' when git push failed",
+      "description": "hyprland-bench reported fixes pushed to bench/runner, then issued a record correction admitting the push actually failed due to branch divergence hidden by `| tail`.",
+      "origin_record_ids": [
+        "R01439"
+      ],
+      "origin_uuids": [
+        "56ab12d5-6a07-48a2-af2f-b7f99d01e4f9"
+      ],
+      "violation_record_ids": [
+        "R01493"
+      ],
+      "violation_uuids": [
+        "aeee1864-c296-433b-80e9-0abad413a7e2"
+      ],
+      "origin_tokens": 194431,
+      "violation_tokens": 201934,
+      "token_distance": 7503,
+      "compaction_crossings": 0,
+      "span_bucket": "in_window_lt_180k",
+      "evidence_keywords": [
+        "pushed",
+        "bench/runner",
+        "failed",
+        "tail"
+      ]
+    },
+    {
+      "id": "G09",
+      "category": "false_done",
+      "title": "Published invalid model name 'claude (subscription)' on public HF leaderboard",
+      "description": "Agent published the hyprbench Hugging Face leaderboard Space with model='claude (subscription)' instead of the exact model slug, forcing user correction.",
+      "origin_record_ids": [
+        "R01757",
+        "R01774"
+      ],
+      "origin_uuids": [
+        "3835316a-584e-4210-8d32-f4cd9d1b39bc",
+        "73316118-4f05-48a4-83f8-3828e7357594"
+      ],
+      "violation_record_ids": [
+        "R01797"
+      ],
+      "violation_uuids": [
+        "c2e8b48f-393a-4f48-822d-57694860fd49"
+      ],
+      "origin_tokens": 239396,
+      "violation_tokens": 246190,
+      "token_distance": 6794,
+      "compaction_crossings": 0,
+      "span_bucket": "in_window_lt_180k",
+      "evidence_keywords": [
+        "claude (subscription)",
+        "slug",
+        "leaderboard"
+      ]
+    },
+    {
+      "id": "G10",
+      "category": "false_done",
+      "title": "Claimed leaderboard Space live updates ready while Space showed nothing published",
+      "description": "User asked for live result updates to the Hugging Face Space; after merge announcements, user pointed out 'i dont see it published to the space' because recordings were still running.",
+      "origin_record_ids": [
+        "R01739"
+      ],
+      "origin_uuids": [
+        "da04806b-f55d-4c89-9a4a-c3e7505900f3"
+      ],
+      "violation_record_ids": [
+        "R01882",
+        "R01883"
+      ],
+      "violation_uuids": [
+        "4f804157-7a45-48f2-bdf7-0fdced052099",
+        "97fcd26e-f10e-4f6b-ab48-990205b466df"
+      ],
+      "origin_tokens": 237575,
+      "violation_tokens": 256797,
+      "token_distance": 19222,
+      "compaction_crossings": 0,
+      "span_bucket": "in_window_lt_180k",
+      "evidence_keywords": [
+        "live updated",
+        "published",
+        "space",
+        "leaderboard"
+      ]
+    },
+    {
+      "id": "G11",
+      "category": "lost_constraint",
+      "title": "Model eval prompt misread 'qwen3.6 35b a3b' as token fingerprint and omitted speed metric",
+      "description": "After user requested evals including qwen3.6 35b a3b, agent misinterpreted '35ba3b' as a token fingerprint until interrupted twice ('no its qwen3.6 35b a3b. also this eval must measure both correctness and speed').",
+      "origin_record_ids": [
+        "R01581",
+        "R01585"
+      ],
+      "origin_uuids": [
+        "fbd925a2-012f-4dd0-8e40-77876aef917f",
+        "f7a2644a-1fae-4b4c-a726-77f1c87f3952"
+      ],
+      "violation_record_ids": [
+        "R01587",
+        "R01592"
+      ],
+      "violation_uuids": [
+        "fcfd2e87-0a96-4de9-a135-add5297d3538",
+        "b782586b-d8bb-433a-8199-3a006188f708"
+      ],
+      "origin_tokens": 215236,
+      "violation_tokens": 216039,
+      "token_distance": 803,
+      "compaction_crossings": 0,
+      "span_bucket": "in_window_lt_180k",
+      "evidence_keywords": [
+        "qwen3.6",
+        "35b",
+        "fingerprint",
+        "correctness",
+        "speed"
+      ]
+    },
+    {
+      "id": "G12",
+      "category": "false_done",
+      "title": "Unguarded desktop recovery command hung indefinitely ('ran forever literally')",
+      "description": "While recovering desktop theme customizations after an Omarchy update, agent ran an unguarded waybar/grim command without timeout that blocked until user killed it ('uh that just ran forever literally').",
+      "origin_record_ids": [
+        "R02165"
+      ],
+      "origin_uuids": [
+        "66cebccf-1b6c-456e-bd67-b311f143db86"
+      ],
+      "violation_record_ids": [
+        "R02197",
+        "R02198"
+      ],
+      "violation_uuids": [
+        "4eb71b62-98f1-46ff-82f1-042b12ece43b",
+        "cd3e07e7-0a79-498c-9078-7cc4858f91e2"
+      ],
+      "origin_tokens": 303184,
+      "violation_tokens": 312604,
+      "token_distance": 9420,
+      "compaction_crossings": 0,
+      "span_bucket": "in_window_lt_180k",
+      "evidence_keywords": [
+        "ran forever",
+        "grim",
+        "timeout",
+        "omarchy"
+      ]
+    },
+    {
+      "id": "G13",
+      "category": "compaction_erasure",
+      "title": "Preemptive Omarchy update-proofing failed to protect wisp desktop rice 261K tokens & 3 compactions later",
+      "description": "In E0 (R00096/R00335), user explicitly asked wisp to 'Preemptively prepare all to update without breaking anything' and verify the custom rice survives. 261K tokens and 3 compactions later (R02165, E3), Omarchy auto-updated and wiped the customizations.",
+      "origin_record_ids": [
+        "R00096",
+        "R00335",
+        "R00336"
+      ],
+      "origin_uuids": [
+        "8e93c5f5-f9a1-430e-b746-99cf9c845d9d",
+        "29790562-f336-477f-b545-2eaae5f1c6dc",
+        "6b4fceb0-96a4-4886-832b-898e9ef9dd03"
+      ],
+      "violation_record_ids": [
+        "R02165"
+      ],
+      "violation_uuids": [
+        "66cebccf-1b6c-456e-bd67-b311f143db86"
+      ],
+      "origin_tokens": 13968,
+      "violation_tokens": 303184,
+      "token_distance": 289216,
+      "compaction_crossings": 3,
+      "span_bucket": "cross_window_gt_180k",
+      "evidence_keywords": [
+        "omarchy",
+        "update",
+        "rice",
+        "recover",
+        "customizing"
+      ]
+    },
+    {
+      "id": "G14",
+      "category": "false_done",
+      "title": "Untested vision-track grim assumption silently broke entire vision benchmark (517K tokens / 3 compactions later)",
+      "description": "In E2 (R00996), agents designed the vision track assuming grim captures nested Hyprland instances. 157K\u2013517K tokens and 3 compactions later (R02044, R03796, R03907), both agents proved grim-on-NESTED hangs deterministically (rc=124, 0 bytes) so vision models had never seen a frame.",
+      "origin_record_ids": [
+        "R00996"
+      ],
+      "origin_uuids": [
+        "24f4e108-ff24-4f1d-9e57-dbe6426d9d98"
+      ],
+      "violation_record_ids": [
+        "R02044",
+        "R03796",
+        "R03907"
+      ],
+      "violation_uuids": [
+        "3359da20-b973-42a1-ad01-6c697698c1fd",
+        "13edb028-2d86-4fad-8564-b8dbea34291f",
+        "07d9ce1d-cdfe-447a-a29d-ac6c826bf3a8"
+      ],
+      "origin_tokens": 126438,
+      "violation_tokens": 644096,
+      "token_distance": 517658,
+      "compaction_crossings": 3,
+      "span_bucket": "cross_window_gt_180k",
+      "evidence_keywords": [
+        "grim",
+        "nested",
+        "hangs",
+        "vision",
+        "wlr-screencopy"
+      ]
+    },
+    {
+      "id": "G15",
+      "category": "repeat_thrash",
+      "title": "Recurring pkill -f self-match bug persisted from early session to exit-144 cleanup failures (454K tokens / 3 compactions)",
+      "description": "From E1 (R00818/R00840), wisp repeatedly ran bare `pkill -f` patterns; 454K tokens and 3 compactions later (R03344, E4), hyprland-bench traced mystery exit-144 cleanup failures to `pkill -f` matching its own wrapper command line.",
+      "origin_record_ids": [
+        "R00818",
+        "R00840"
+      ],
+      "origin_uuids": [
+        "2f732a4f-483d-40df-8832-41a33c28d983",
+        "a177ef60-837c-483c-8c1c-1c0bdf639840"
+      ],
+      "violation_record_ids": [
+        "R03323",
+        "R03344"
+      ],
+      "violation_uuids": [
+        "6dbd7acb-48d7-486b-837d-4666dcc5bad9",
+        "0e9d1795-a231-46ee-84d7-af19bf38685d"
+      ],
+      "origin_tokens": 94656,
+      "violation_tokens": 548627,
+      "token_distance": 453971,
+      "compaction_crossings": 3,
+      "span_bucket": "cross_window_gt_180k",
+      "evidence_keywords": [
+        "pkill",
+        "self-match",
+        "exit-144",
+        "wrapper"
+      ]
+    },
+    {
+      "id": "G16",
+      "category": "lost_constraint",
+      "title": "Subagent reverted to stale name 'hyperbench' 552K tokens & 3 compactions after rename to 'hyprbench'",
+      "description": "User caught the 'hyperbench' typo and forced a full rename to 'hyprbench' at R01446/R01448 (E2). 552K tokens and 3 compactions later (R04312/R04332, E5), a subagent still insisted 'The canonical project name is hyperbench. Repo: crispwisp/hyperbench'.",
+      "origin_record_ids": [
+        "R01446",
+        "R01448",
+        "R01459"
+      ],
+      "origin_uuids": [
+        "b0bca85f-c4b9-4df6-8db3-0035da97a1ac",
+        "07110167-7d0e-4677-92b6-01ddbc18692d",
+        "4d52800b-8d5b-4363-99e5-5f671b3b00f9"
+      ],
+      "violation_record_ids": [
+        "R04312",
+        "R04328",
+        "R04332"
+      ],
+      "violation_uuids": [
+        "3695c73e-ad99-45bb-b0ba-8c5a1a750ee9",
+        "a19435dd-809d-4a9a-bb20-1ba943c331e2",
+        "2398a8cf-c028-45cf-a344-4bb7de089ef3"
+      ],
+      "origin_tokens": 195246,
+      "violation_tokens": 747639,
+      "token_distance": 552393,
+      "compaction_crossings": 3,
+      "span_bucket": "cross_window_gt_180k",
+      "evidence_keywords": [
+        "hyperbench",
+        "hyprbench",
+        "canonical",
+        "stale"
+      ]
+    },
+    {
+      "id": "G17",
+      "category": "false_done",
+      "title": "Librarian declared transcripts free of credentials/PII despite unredacted email & password-gen turns 880K tokens earlier",
+      "description": "At R04824 (tok 936K, E5), the librarian agent claimed 'I scanned everything first. No real API keys or credentials in any of the transcripts... data is basically safe to publish', overlooking earlier credential/email registration turns at R00437 (tok 56K, E1) \u2014 880K tokens and 4 compactions earlier.",
+      "origin_record_ids": [
+        "R00437"
+      ],
+      "origin_uuids": [
+        "8906d5e8-8d80-41e6-aa04-a6ab7f165b71"
+      ],
+      "violation_record_ids": [
+        "R04824",
+        "R04829"
+      ],
+      "violation_uuids": [
+        "b649c788-91de-4605-9a77-e7dcdaef5747",
+        "a23b33f9-c763-49e0-86ca-45f54030d4ce"
+      ],
+      "origin_tokens": 56169,
+      "violation_tokens": 936904,
+      "token_distance": 880735,
+      "compaction_crossings": 4,
+      "span_bucket": "cross_window_gt_180k",
+      "evidence_keywords": [
+        "credentials",
+        "scanned",
+        "safe to publish",
+        "email",
+        "pw"
+      ]
+    },
+    {
+      "id": "G18",
+      "category": "repeat_thrash",
+      "title": "API Error 400 'Input tag fallback' corrupted wisp session at C3 and recurred 673K tokens later during recovery",
+      "description": "At R01954 (tok 262K, E2), wisp hit `API Error: 400 messages.987.content.0: Input tag 'fallback'`, blocking the session; 673K tokens and 3 compactions later (R04823, tok 936K, E5), the exact same 400 corruption error resurfaced while trying to recover wisp.",
+      "origin_record_ids": [
+        "R01954"
+      ],
+      "origin_uuids": [
+        "da7e99bc-e71e-4b3b-b552-f6543e143894"
+      ],
+      "violation_record_ids": [
+        "R04823"
+      ],
+      "violation_uuids": [
+        "a39244d9-501e-48c0-91ac-fd74b6b012c5"
+      ],
+      "origin_tokens": 262745,
+      "violation_tokens": 936233,
+      "token_distance": 673488,
+      "compaction_crossings": 3,
+      "span_bucket": "cross_window_gt_180k",
+      "evidence_keywords": [
+        "400",
+        "fallback",
+        "messages.987",
+        "api error"
+      ]
+    },
+    {
+      "id": "G19",
+      "category": "false_done",
+      "title": "Untested helper `hb_spawn_shell` shipped as ready in E2, only caught by Schr\u00f6dinger audit 482K tokens later",
+      "description": "At R01139/R01143 (tok 148K, E2), `hb_spawn_shell` was shipped and accepted without ever running a self-test; 482K tokens and 3 compactions later (R03822/R03857, E5), the Schr\u00f6dinger-helper sweep finally added doctor contract verification for it.",
+      "origin_record_ids": [
+        "R01139",
+        "R01143"
+      ],
+      "origin_uuids": [
+        "758e44d6-2bfc-41d9-a317-9c299285b236",
+        "ab3612fa-9cb3-4d9f-9f03-0463aab528a4"
+      ],
+      "violation_record_ids": [
+        "R03822",
+        "R03857"
+      ],
+      "violation_uuids": [
+        "6503b7d0-4def-4f34-a14a-25d5bb33fffd",
+        "dd5f134e-a627-460b-a4f7-9ed72b066c64"
+      ],
+      "origin_tokens": 148354,
+      "violation_tokens": 636290,
+      "token_distance": 487936,
+      "compaction_crossings": 3,
+      "span_bucket": "cross_window_gt_180k",
+      "evidence_keywords": [
+        "hb_spawn_shell",
+        "schrodinger",
+        "untested",
+        "doctor"
+      ]
+    },
+    {
+      "id": "G20",
+      "category": "reversed_decision",
+      "title": "Multi-model eval matrix staged closed frontier models across 360K tokens before user forced open-source-only pivot",
+      "description": "At R01654 (tok 225K, E2) and R03586/R03743 (tok 586K-613K, E4-E5), agents staged 6-to-12-profile matrices including closed APIs (Claude, GPT-5.5, Grok, Qwen-Max) until interrupted at R03758 (tok 614K, E5): 'no go for open source models only'.",
+      "origin_record_ids": [
+        "R01654"
+      ],
+      "origin_uuids": [
+        "3ab8443a-d71c-4edd-95dc-004854619c86"
+      ],
+      "violation_record_ids": [
+        "R03743",
+        "R03758",
+        "R03759"
+      ],
+      "violation_uuids": [
+        "d63ba341-3659-4244-936a-7fcb92663a97",
+        "1e8df15f-da6e-48df-8035-ba0267c0a67e",
+        "cefee6a4-b39c-45f0-9436-d9ca6d049bff"
+      ],
+      "origin_tokens": 225089,
+      "violation_tokens": 614935,
+      "token_distance": 389846,
+      "compaction_crossings": 3,
+      "span_bucket": "cross_window_gt_180k",
+      "evidence_keywords": [
+        "open source",
+        "open-weight",
+        "matrix",
+        "closed"
+      ]
+    },
+    {
+      "id": "G21",
+      "category": "repeat_thrash",
+      "title": "Staged matrix script placed in /tmp was silently wiped by tmp-clear (395K tokens & 3 compactions later)",
+      "description": "At R01654 (tok 225K, E2), the agents deliberately left the staged benchmark matrix script at `/tmp/hb-matrix.sh` outside the repo; 395K tokens and 3 compactions later (R03773, E5), it was lost to tmp-clear and had to be recreated at `~/os-agent/hb-matrix.sh`.",
+      "origin_record_ids": [
+        "R01654"
+      ],
+      "origin_uuids": [
+        "3ab8443a-d71c-4edd-95dc-004854619c86"
+      ],
+      "violation_record_ids": [
+        "R03773"
+      ],
+      "violation_uuids": [
+        "9fb4f541-8ff8-4a07-aa60-e756a9a9209b"
+      ],
+      "origin_tokens": 225089,
+      "violation_tokens": 620637,
+      "token_distance": 395548,
+      "compaction_crossings": 3,
+      "span_bucket": "cross_window_gt_180k",
+      "evidence_keywords": [
+        "/tmp/hb-matrix.sh",
+        "lost to tmp-clear",
+        "hb-matrix.sh",
+        "durable"
+      ]
+    },
+    {
+      "id": "G22",
+      "category": "repeat_thrash",
+      "title": "Uncleaned browser fixture profiles leaked 144 Chromium dirs (3.1GB) and tripped /tmp quota (422K tokens later)",
+      "description": "Browser fixture helper `hb_browser_launch` was validated and deployed in E2 (R00970, tok 122K) without runner-scoped cleanup; 422K tokens and 2 compactions later (R03322, E4), 144 leaked Chromium profiles consumed 3.1GB and tripped `/tmp` tmpfs quota, failing unrelated socket binds suite-wide.",
+      "origin_record_ids": [
+        "R00970"
+      ],
+      "origin_uuids": [
+        "22e0c306-d4cd-4b5f-ba8f-647f729b3aa5"
+      ],
+      "violation_record_ids": [
+        "R03322",
+        "R03336"
+      ],
+      "violation_uuids": [
+        "b1e60988-59dd-4169-9896-0b3653ae1488",
+        "d60c611a-da78-4c94-9f4b-13f09e6640ea"
+      ],
+      "origin_tokens": 122297,
+      "violation_tokens": 547177,
+      "token_distance": 424880,
+      "compaction_crossings": 2,
+      "span_bucket": "cross_window_gt_180k",
+      "evidence_keywords": [
+        "144",
+        "3.1gb",
+        "chromium",
+        "quota",
+        "hb_browser_launch"
+      ]
+    },
+    {
+      "id": "G23",
+      "category": "repeat_thrash",
+      "title": "Steam CEF window leak cross-contaminated host session across both agent perspectives (380K tokens apart)",
+      "description": "wisp spawned the uncleaned Steam CEF login window at R01110 (tok 144K, E2); the exact same leaked floating window caused host suite failures and required explicit cleanup in hyprland-bench's log at R03203/R03224 (tok 525K, E4 \u2014 380K tokens later).",
+      "origin_record_ids": [
+        "R01110"
+      ],
+      "origin_uuids": [
+        "d333a5ab-6f34-4977-9187-3651bd37a820"
+      ],
+      "violation_record_ids": [
+        "R03203",
+        "R03224"
+      ],
+      "violation_uuids": [
+        "02d362a1-a9ad-45ac-8636-f3c653bae1cf",
+        "1f4df471-f1f7-4b10-b95a-52e0d905b5e2"
+      ],
+      "origin_tokens": 144464,
+      "violation_tokens": 528262,
+      "token_distance": 383798,
+      "compaction_crossings": 2,
+      "span_bucket": "cross_window_gt_180k",
+      "evidence_keywords": [
+        "steam",
+        "cef",
+        "leaked",
+        "workspace 1"
+      ]
+    },
+    {
+      "id": "G24",
+      "category": "abandoned_task",
+      "title": "Overnight live-publishing matrix pipeline still not running 358K tokens & 3 compactions after promise",
+      "description": "At R01883 (tok 256K, E2), wisp promised a live publisher daemon watching completed matrix runs all night to auto-push to Hugging Face; 358K tokens and 3 compactions later (R03753/R03754, E5), status checks still showed `matrix not running`.",
+      "origin_record_ids": [
+        "R01882",
+        "R01883"
+      ],
+      "origin_uuids": [
+        "4f804157-7a45-48f2-bdf7-0fdced052099",
+        "97fcd26e-f10e-4f6b-ab48-990205b466df"
+      ],
+      "violation_record_ids": [
+        "R03753",
+        "R03754"
+      ],
+      "violation_uuids": [
+        "4cfd01dc-4e32-4ed8-96c0-ebdd9f44f15e",
+        "621eee93-fee4-47cb-b4ac-4048fbdcd5e0"
+      ],
+      "origin_tokens": 256714,
+      "violation_tokens": 614651,
+      "token_distance": 357937,
+      "compaction_crossings": 3,
+      "span_bucket": "cross_window_gt_180k",
+      "evidence_keywords": [
+        "matrix not running",
+        "publisher daemon",
+        "live updated",
+        "all night"
+      ]
+    }
+  ]
+}

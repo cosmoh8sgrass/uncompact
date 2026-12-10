@@ -1,0 +1,21 @@
+# Local downloaded public datasets & raw API runs (never commit raw transcripts or secrets!)
+data/
+runs/
+.env
+.env.*
+*.log
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Node / Web
+web/node_modules/
+web/dist/
+.DS_Store
+Thumbs.db

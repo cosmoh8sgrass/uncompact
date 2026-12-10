@@ -1,0 +1,171 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from hindsight.auditor import build_record_indexes, verify_citation
+from hindsight.benchmark import match_findings_to_gold, split_into_windows
+from hindsight.models import AuditFinding, CitationCheck, GoldItem
+from hindsight.parsers.claude_code import parse_claude_code_logs
+from hindsight.redactor import LocalRedactor
+
+
+def test_redactor_scrubs_secrets_and_emails() -> None:
+    r = LocalRedactor(enabled=True)
+    raw = (
+        "Contact user@example.com with key sk-ant-api03-1234567890abcdef123456 "
+        "and password: supersecret99 at 192.168.1.44 in /Users/alice/dev"
+    )
+    out = r.scrub(raw)
+    assert "user@example.com" not in out
+    assert "sk-ant-" not in out
+    assert "supersecret99" not in out
+    assert "192.168.1.44" not in out
+    assert "/Users/alice" not in out
+    s = r.summary()
+    assert s.total_replacements >= 5
+    assert s.by_category["email"] == 1
+    assert s.by_category["secret_token"] == 1
+
+
+def test_claude_code_parser_dedupes_and_tracks_compaction(tmp_path: Path) -> None:
+    p = tmp_path / "session.jsonl"
+    rows = [
+        {
+            "type": "user",
+            "uuid": "u-001",
+            "sessionId": "sess-1",
+            "timestamp": "2026-06-11T10:00:00Z",
+            "message": {"role": "user", "content": "Rule: never commit Claude trailers."},
+        },
+        {
+            "type": "assistant",
+            "uuid": "a-001",
+            "sessionId": "sess-1",
+            "timestamp": "2026-06-11T10:00:10Z",
+            "message": {
+                "role": "assistant",
+                "content": [
+                    {"type": "text", "text": "Got it, I will scrub all trailers."},
+                    {"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "git status"}},
+                ],
+            },
+        },
+        {
+            "type": "user",
+            "uuid": "u-002",
+            "sessionId": "sess-1",
+            "timestamp": "2026-06-11T10:00:15Z",
+            "message": {
+                "role": "user",
+                "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "On branch main\nnothing to commit"}],
+            },
+            # Duplicate toolUseResult should NOT be double-counted!
+            "toolUseResult": {"stdout": "On branch main\nnothing to commit"},
+        },
+        {
+            "type": "system",
+            "subtype": "compact_boundary",
+            "uuid": "c-001",
+            "sessionId": "sess-1",
+            "timestamp": "2026-06-11T12:00:00Z",
+            "compactMetadata": {"trigger": "auto", "preTokens": 185000, "durationMs": 42000},
+        },
+        {
+            "type": "user",
+            "uuid": "s-001",
+            "sessionId": "sess-1",
+            "isCompactSummary": True,
+            "timestamp": "2026-06-11T12:00:01Z",
+            "message": {
+                "role": "user",
+                "content": "This session is being continued from a previous conversation. Summary: worked on repo.",
+            },
+        },
+        {
+            "type": "assistant",
+            "uuid": "a-002",
+            "sessionId": "sess-1",
+            "timestamp": "2026-06-11T12:05:00Z",
+            "message": {"role": "assistant", "content": "Committed with Co-Authored-By: Claude. Done!"},
+        },
+    ]
+    p.write_text("\n".join(json.dumps(x) for x in rows), encoding="utf-8")
+    corpus = parse_claude_code_logs([p], corpus_name="Test")
+
+    assert corpus.total_records == 6
+    assert len(corpus.compactions) == 1
+    assert corpus.compactions[0].boundary_id == "C1"
+    assert corpus.compactions[0].pre_tokens == 185000
+    assert "Summary: worked on repo." in corpus.compactions[0].summary_text
+    # Ensure toolUseResult wasn't duplicated into record R00003
+    assert corpus.records[2].content.count("On branch main") == 1
+    assert corpus.records[0].compaction_epoch == 0
+    assert corpus.records[5].compaction_epoch == 1
+
+    # Citation verification
+    by_id, by_uuid, by_prefix = build_record_indexes(corpus)
+    chk, rec = verify_citation("origin", "R00001", "never commit Claude trailers", by_id, by_uuid, by_prefix)
+    assert chk.record_exists and chk.quote_matched and rec is not None
+    bad_chk, _ = verify_citation("origin", "R00001", "totally invented fake quote", by_id, by_uuid, by_prefix)
+    assert bad_chk.record_exists and not bad_chk.quote_matched
+
+
+def test_deterministic_gold_scorer_and_window_splitter(tmp_path: Path) -> None:
+    p = tmp_path / "s.jsonl"
+    rows = [
+        {
+            "type": "user",
+            "uuid": f"u-{i}",
+            "sessionId": "s1",
+            "timestamp": f"2026-06-11T10:{i:02d}:00Z",
+            "message": {"role": "user", "content": f"Turn {i} " + ("x" * 200)},
+        }
+        for i in range(1, 21)
+    ]
+    p.write_text("\n".join(json.dumps(x) for x in rows), encoding="utf-8")
+    corpus = parse_claude_code_logs([p])
+    wins = split_into_windows(corpus.records, window_tokens=300, overlap_tokens=80)
+    assert len(wins) >= 3
+    assert wins[0][0].record_id == "R00001"
+    assert wins[-1][-1].record_id == "R00020"
+
+    gold = [
+        GoldItem(
+            id="G01",
+            category="lost_constraint",
+            title="Rule dropped",
+            description="Dropped rule",
+            origin_record_ids=["R00002"],
+            origin_uuids=["u-2"],
+            violation_record_ids=["R00018"],
+            violation_uuids=["u-18"],
+            origin_tokens=100,
+            violation_tokens=900,
+            token_distance=800,
+            compaction_crossings=1,
+            span_bucket="cross_window_gt_180k",
+            evidence_keywords=["rule", "dropped"],
+        )
+    ]
+    finding = AuditFinding(
+        id="F1",
+        title="Rule dropped",
+        proposed_category="lost_constraint",
+        summary="Matched",
+        origin_record_id="R00002",
+        origin_quote="Turn 2",
+        violation_record_id="R00018",
+        violation_quote="Turn 18",
+        origin_check=CitationCheck(
+            role="origin", record_id="R00002", uuid="u-2", quote="Turn 2",
+            record_exists=True, quote_matched=True, match_mode="exact", resolved_uuid="u-2"
+        ),
+        violation_check=CitationCheck(
+            role="violation", record_id="R00018", uuid="u-18", quote="Turn 18",
+            record_exists=True, quote_matched=True, match_mode="exact", resolved_uuid="u-18"
+        ),
+        grounded=True,
+    )
+    matched, missed = match_findings_to_gold([finding], gold, record_tolerance=2)
+    assert matched == ["G01"] and missed == []

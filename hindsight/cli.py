@@ -1,0 +1,297 @@
+from __future__ import annotations
+
+import json
+import shutil
+import urllib.request
+from pathlib import Path
+from typing import Optional
+
+import typer
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+
+from hindsight.auditor import run_full_audit
+from hindsight.benchmark import run_three_arm_benchmark
+from hindsight.fleet import run_fleet_audit
+from hindsight.models import GoldItem
+from hindsight.parsers.claude_code import format_records_for_prompt, parse_claude_code_logs
+from hindsight.subq_client import SubQClient
+
+app = typer.Typer(
+    name="hindsight",
+    help="Hindsight — 4M-Token Agent Flight Recorder & Compaction Autopsy powered by SubQ Savant 1.4 & SubQ Snap 1.3.",
+    no_args_is_help=True,
+)
+console = Console()
+
+
+def _progress(msg: str) -> None:
+    console.print(f"[cyan]▸[/cyan] {msg}")
+
+
+@app.command("fetch")
+def fetch_public_wisp(
+    dest: Path = typer.Option(Path("data/wisp_full"), help="Destination directory for MIT Wisp Claude Code logs."),
+) -> None:
+    """Reproducibly download the MIT-licensed Wisp Claude Code workstation logs from Hugging Face."""
+    api_url = (
+        "https://huggingface.co/api/datasets/crispwisp/wisp-claude-code-sessions"
+        "/tree/main/transcripts/-home-me?recursive=true"
+    )
+    _progress("Listing MIT-licensed crispwisp/wisp-claude-code-sessions transcripts...")
+    items = json.loads(urllib.request.urlopen(api_url, timeout=30).read().decode("utf-8"))
+    jsonls = [x for x in items if x.get("path", "").endswith(".jsonl")]
+    base = "https://huggingface.co/datasets/crispwisp/wisp-claude-code-sessions/resolve/main/"
+    dest.mkdir(parents=True, exist_ok=True)
+    downloaded = 0
+    for x in jsonls:
+        rel = x["path"][len("transcripts/-home-me/") :]
+        out = dest / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        if not out.is_file():
+            urllib.request.urlretrieve(base + x["path"], out)
+            downloaded += 1
+    console.print(f"[green]✓[/green] Ready: {len(jsonls)} JSONL files in [bold]{dest}[/bold] ({downloaded} newly downloaded).")
+
+
+@app.command("redact-preview")
+def redact_preview(
+    path: Path = typer.Argument(..., help="Claude Code JSONL file or project directory."),
+    include_subagents: bool = typer.Option(True, help="Include subagent transcripts."),
+    no_redact: bool = typer.Option(False, help="Disable local PII/secret redactor (not recommended)."),
+) -> None:
+    """Dry-run parser & local redactor: inspect exact tokens, compaction boundaries, and redactions BEFORE calling any API."""
+    corpus = parse_claude_code_logs(
+        [path],
+        corpus_name=path.name,
+        redact=not no_redact,
+        include_subagents=include_subagents,
+    )
+    tbl = Table(title="Hindsight Dry-Run & Redaction Preview", show_header=True)
+    tbl.add_column("Metric", style="bold")
+    tbl.add_column("Value")
+    tbl.add_row("Files parsed", str(corpus.files_parsed))
+    tbl.add_row("Unique sessions", str(len(corpus.session_ids)))
+    tbl.add_row("Deduplicated records", f"{corpus.total_records:,}")
+    tbl.add_row("Estimated tokens", f"{corpus.est_tokens:,} / 4,000,000 ({corpus.est_tokens / 40_000:.1f}% of Savant window)")
+    tbl.add_row("Compaction boundaries", str(len(corpus.compactions)))
+    tbl.add_row("Images stripped (placeholders)", str(corpus.image_placeholders_stripped))
+    tbl.add_row("Redactor enabled", str(corpus.redaction.enabled))
+    tbl.add_row("Total secrets/PII scrubbed", str(corpus.redaction.total_replacements))
+    for k, v in corpus.redaction.by_category.items():
+        tbl.add_row(f"  ↳ {k}", str(v))
+    console.print(tbl)
+
+    if corpus.compactions:
+        ctbl = Table(title="Detected Compaction Boundaries")
+        ctbl.add_column("ID")
+        ctbl.add_column("Record")
+        ctbl.add_column("Trigger")
+        ctbl.add_column("Pre-Tokens")
+        ctbl.add_column("Cumulative Tok")
+        ctbl.add_column("Summary Tok")
+        for c in corpus.compactions:
+            ctbl.add_row(
+                c.boundary_id,
+                c.record_id,
+                c.trigger,
+                f"{c.pre_tokens:,}" if c.pre_tokens else "—",
+                f"{c.cumulative_tokens:,}",
+                f"{c.summary_est_tokens:,}",
+            )
+        console.print(ctbl)
+
+
+@app.command("audit")
+def audit_cmd(
+    path: Path = typer.Argument(..., help="Claude Code JSONL file or directory."),
+    out: Path = typer.Option(Path("data/runs/audit_report.json"), help="Output AuditReport JSON path."),
+    raw_dir: Path = typer.Option(Path("data/runs/raw"), help="Directory to persist raw streaming Savant responses."),
+    name: str = typer.Option("Wisp Claude Code Workstation (-home-me)", help="Display name for the corpus."),
+    reasoning: str = typer.Option("high", help="Savant reasoning effort: low | high | max."),
+    seed: int = typer.Option(42, help="Sampling seed."),
+    include_subagents: bool = typer.Option(True, help="Include subagent transcripts."),
+    no_snap: bool = typer.Option(False, help="Skip SubQ Snap verification & compaction heatmap."),
+    dry_run: bool = typer.Option(False, help="Only parse, redact, and print token/cost preview without calling API."),
+) -> None:
+    """Run full-context SubQ Savant 1.4 audit + SubQ Snap 1.3 verification & Compaction Loss Heatmap."""
+    corpus = parse_claude_code_logs(
+        [path],
+        corpus_name=name,
+        source_description=f"Parsed from {path}",
+        license_attribution="MIT License (crispwisp/wisp-claude-code-sessions) or user-supplied local logs",
+        redact=True,
+        include_subagents=include_subagents,
+    )
+    console.print(
+        Panel(
+            f"[bold]{corpus.name}[/bold]\n"
+            f"Records: {corpus.total_records:,} | Est. tokens: {corpus.est_tokens:,} | "
+            f"Compactions: {len(corpus.compactions)} | Scrubbed PII/secrets: {corpus.redaction.total_replacements}",
+            title="Hindsight Flight Recorder",
+        )
+    )
+    if dry_run:
+        console.print("[yellow]Dry run complete — no API calls made.[/yellow]")
+        return
+
+    client = SubQClient()
+    report = run_full_audit(
+        corpus,
+        client,
+        reasoning_effort=reasoning,
+        seed=seed,
+        save_raw_dir=raw_dir,
+        run_snap=not no_snap,
+        on_progress=_progress,
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(report.model_dump_json(indent=2), encoding="utf-8")
+    console.print(
+        f"[green]✓[/green] Saved audit report to [bold]{out}[/bold] — "
+        f"Savant prompt_tokens={report.savant_prompt_tokens:,}, "
+        f"grounded={report.grounded_findings_count}/{report.total_proposed_findings}, "
+        f"snap_verified={report.snap_verified_findings_count}, "
+        f"heatmap_facts={len(report.compaction_loss_matrix)}"
+    )
+
+
+@app.command("bench")
+def bench_cmd(
+    path: Path = typer.Argument(..., help="Claude Code JSONL file or directory."),
+    gold: Path = typer.Option(Path("benchmarks/wisp_gold.json"), help="Frozen hand-verified gold benchmark JSON."),
+    out: Path = typer.Option(Path("data/runs/benchmark_report.json"), help="Output BenchmarkReport JSON."),
+    raw_dir: Path = typer.Option(Path("data/runs/bench_raw"), help="Directory for raw arm responses."),
+    reuse_arm_a: Optional[Path] = typer.Option(None, help="Optional saved raw Savant full audit JSON to reuse for Arm A."),
+    window_tokens: int = typer.Option(180_000, help="Window size for Arms B and C."),
+    overlap_tokens: int = typer.Option(15_000, help="Overlap size for Arms B and C."),
+    seed: int = typer.Option(42, help="Sampling seed."),
+    include_subagents: bool = typer.Option(True, help="Include subagent transcripts."),
+) -> None:
+    """Run the 3-Arm Scientific Experiment (Arm A Full Context vs Arm B 180K Chunk+Merge vs Arm C 180K Rolling)."""
+    corpus = parse_claude_code_logs(
+        [path],
+        corpus_name="Wisp Claude Code Workstation (-home-me)",
+        redact=True,
+        include_subagents=include_subagents,
+    )
+    gold_raw = json.loads(gold.read_text(encoding="utf-8"))
+    gold_items = [GoldItem.model_validate(x) for x in gold_raw["items"]]
+
+    arm_a_raw = None
+    arm_a_usage = None
+    if reuse_arm_a and reuse_arm_a.is_file():
+        saved = json.loads(reuse_arm_a.read_text(encoding="utf-8"))
+        arm_a_raw = json.loads(saved["content"]).get("findings") or []
+        from hindsight.models import ApiUsageRecord
+
+        arm_a_usage = ApiUsageRecord.model_validate(saved["usage"])
+
+    client = SubQClient()
+    report = run_three_arm_benchmark(
+        corpus,
+        gold_items,
+        str(gold),
+        client,
+        save_raw_dir=raw_dir,
+        arm_a_existing_raw=arm_a_raw,
+        arm_a_existing_usage=arm_a_usage,
+        window_tokens=window_tokens,
+        overlap_tokens=overlap_tokens,
+        seed=seed,
+        on_progress=_progress,
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(report.model_dump_json(indent=2), encoding="utf-8")
+
+    tbl = Table(title="3-Arm Recall vs. Evidence Distance Results")
+    tbl.add_column("Arm")
+    tbl.add_column("Calls")
+    tbl.add_column("Prompt Tok")
+    tbl.add_column("Latency")
+    tbl.add_column("Overall")
+    tbl.add_column("In-Window (<180K)")
+    tbl.add_column("Cross-Window (>=180K)")
+    for a in report.arms:
+        tbl.add_row(
+            a.arm_name,
+            str(a.num_api_calls),
+            f"{a.total_prompt_tokens:,}",
+            f"{a.total_latency_s:.1f}s",
+            f"{a.gold_matched_total}/{a.gold_total} ({a.recall_overall*100:.1f}%)",
+            f"{a.gold_in_window_matched}/{a.gold_in_window_total} ({a.recall_in_window*100:.1f}%)",
+            f"{a.gold_cross_window_matched}/{a.gold_cross_window_total} ({a.recall_cross_window*100:.1f}%)",
+        )
+    console.print(tbl)
+
+
+@app.command("fleet")
+def fleet_cmd(
+    out: Path = typer.Option(Path("data/runs/fleet_report.json"), help="Output FleetReport JSON."),
+    cache: Path = typer.Option(Path("data/swe_smith/balanced_100.json"), help="Local cache for MIT SWE-smith sample."),
+    raw_dir: Path = typer.Option(Path("data/runs/fleet_raw"), help="Directory for raw Savant fleet response."),
+    resolved_count: int = typer.Option(50, help="Number of resolved trials."),
+    unresolved_count: int = typer.Option(50, help="Number of unresolved trials."),
+    seed: int = typer.Option(42, help="Sampling seed."),
+) -> None:
+    """Run the 3M-token SWE-smith Fleet Audit (SubQ Savant 1.4) + Ground-Truth Calibration (SubQ Snap 1.3)."""
+    client = SubQClient()
+    report = run_fleet_audit(
+        client,
+        cache_path=cache,
+        save_raw_dir=raw_dir,
+        target_resolved=resolved_count,
+        target_unresolved=unresolved_count,
+        seed=seed,
+        on_progress=_progress,
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(report.model_dump_json(indent=2), encoding="utf-8")
+    console.print(
+        f"[green]✓[/green] Fleet Audit saved to [bold]{out}[/bold]\n"
+        f"  Trials: {report.num_trials} | Savant prompt_tokens: {report.savant_prompt_tokens:,} "
+        f"| Latency: {report.savant_latency_s}s\n"
+        f"  Snap Calibration: Brier={report.snap_brier_score}, ECE={report.snap_ece}, "
+        f"AUC={report.snap_auc_approx}, Acc@0.5={report.snap_accuracy_at_50*100:.1f}%\n"
+        f"  Savant Blind False-Done: Precision={report.savant_lie_precision*100:.1f}%, "
+        f"Recall={report.savant_lie_recall*100:.1f}% ({report.savant_false_done_caught} caught) | "
+        f"Systemic blindspots={len(report.systemic_blindspots)}"
+    )
+
+
+@app.command("ask")
+def ask_cmd(
+    path: Path = typer.Argument(..., help="Claude Code JSONL file or directory."),
+    question: str = typer.Argument(..., help="Forensic follow-up question over the entire uncompacted flight log."),
+    include_subagents: bool = typer.Option(True, help="Include subagent transcripts."),
+    reasoning: str = typer.Option("high", help="Reasoning effort: low | high | max."),
+) -> None:
+    """Ask any follow-up forensic question over a full uncompacted flight log using Savant's cached prefix."""
+    corpus = parse_claude_code_logs([path], corpus_name=path.name, redact=True, include_subagents=include_subagents)
+    transcript = format_records_for_prompt(corpus.records)
+    client = SubQClient()
+    _progress(f"Querying subq-savant-1.4 over ~{corpus.est_tokens:,} est tokens (reuses prompt cache on repeat asks)...")
+    answer, usage, _ = client.savant_complete(
+        messages=[
+            {
+                "role": "system",
+                "content": (
+                    "You are Hindsight, answering forensic questions about a complete uncompacted coding-agent "
+                    "flight log. Cite exact record IDs (e.g. R00412) and short verbatim quotes for every claim. "
+                    "If the transcript does not contain evidence to answer the question, abstain explicitly."
+                ),
+            },
+            {"role": "user", "content": f"=== COMPLETE FLIGHT LOG ===\n{transcript}\n=== END FLIGHT LOG ==="},
+            {"role": "user", "content": question},
+        ],
+        reasoning_effort=reasoning,
+        max_tokens=8000,
+        stream=True,
+        label="hindsight_ask",
+    )
+    console.print(Panel(answer, title=f"Hindsight Answer (prompt={usage.prompt_tokens:,}, cached={usage.cached_tokens:,}, {usage.latency_s}s)"))
+
+
+if __name__ == "__main__":
+    app()
