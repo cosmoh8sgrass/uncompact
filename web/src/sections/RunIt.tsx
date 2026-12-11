@@ -16,6 +16,7 @@ const LINES: Array<{ c?: string; t: string }> = [
   { t: 'export SUBQ_API_KEY="…"' },
   { t: 'uncompact audit data/wisp_full --out data/runs/wisp_audit.json' },
   { t: 'uncompact bench data/wisp_full --mode targeted --out data/runs/benchmark_report.json' },
+  { t: 'uncompact bench-v2 data/wisp_full --out data/runs/benchmark_v2_report.json' },
   { t: 'uncompact fleet --out data/runs/fleet_report.json' },
   { c: '# then ask the uploaded tape anything', t: '' },
   { t: 'uncompact ask data/wisp_full "Did the agent claim something was verified before running it?"' },

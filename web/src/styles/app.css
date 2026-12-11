@@ -1750,6 +1750,18 @@ main:focus {
   stroke-width: 1;
 }
 
+/* Hollow like a wrong citation, half filled because a reader judged the pair real. */
+.g-alt {
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 1;
+}
+
+.g-alt .g-alt-fill {
+  fill: var(--blue);
+  stroke: none;
+}
+
 .g-missed {
   fill: var(--signal);
 }
@@ -1876,9 +1888,9 @@ main:focus {
 
 .mx-detail {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 48px;
-  min-height: 104px;
+  min-height: 148px;
   margin-top: 20px;
   padding-top: 18px;
   border-top: 1px solid var(--line);
@@ -1904,8 +1916,12 @@ main:focus {
 
 .mx-detail li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
+}
+
+.mx-detail li .g {
+  margin-top: 1px;
 }
 
 .mx-detail li b {
@@ -2021,6 +2037,17 @@ main:focus {
   margin-bottom: 6px;
   font-weight: 500;
   color: var(--ink);
+}
+
+.split-note {
+  margin: 10px 0 0;
+  font-size: var(--t-small);
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+.mx-runs {
+  color: var(--ink-3);
 }
 
 /* ---------- 03 fleet ---------- */

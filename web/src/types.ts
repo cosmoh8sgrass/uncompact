@@ -226,6 +226,53 @@ export interface BenchmarkReport {
   };
 }
 
+export interface V2Tally {
+  total: number;
+  majority_correct: number;
+  ci95: [number, number] | null;
+  per_replicate: number[];
+  mean_per_replicate: number;
+}
+
+export interface V2Arm {
+  arm_id: string;
+  arm_name: string;
+  num_api_calls: number;
+  total_prompt_tokens: number;
+  total_cached_tokens: number;
+  total_completion_tokens: number;
+  total_latency_s: number;
+  positives: V2Tally;
+  in_window: V2Tally;
+  cross_window: V2Tally;
+  negatives: V2Tally;
+  judged: { majority_correct: number; cross_window: number; per_replicate: number[]; ci95: [number, number] };
+  /** Per question: in how many of the runs the answer was exact, said "violation", and was exact or judged real. */
+  items: Record<string, { exact: number; yes: number; judged: number }>;
+}
+
+export interface V2Test {
+  p: number;
+  a_only: number;
+  other_only: number;
+}
+
+export interface BenchmarkV2 {
+  protocol: string;
+  reasoning_effort: string;
+  replicates: number;
+  arms: V2Arm[];
+  tests: Record<string, V2Test>;
+  judged_tests: Record<string, V2Test>;
+  calibration: {
+    gold_pairs_accepted: number;
+    gold_pairs_total: number;
+    random_pairs_rejected: number;
+    random_pairs_total: number;
+  };
+  cited_pairs: { total: number; accepted: number };
+}
+
 export interface FleetTrialResult {
   trial_index: number;
   instance_id: string;

@@ -51,6 +51,68 @@ def export_all() -> None:
         (web_data / "benchmark.json").write_text(json.dumps(bench, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"[export] benchmark.json: {len(bench.get('arms', []))} arms")
 
+    # 2b. Benchmark v2: tallies and per-question run counts only, no reply text
+    v2_src = Path("data/runs/benchmark_v2_report.json")
+    judged_src = Path("data/runs/benchmark_v2_lenient.json")
+    if v2_src.is_file() and judged_src.is_file():
+        v2 = json.loads(v2_src.read_text(encoding="utf-8"))
+        judged = json.loads(judged_src.read_text(encoding="utf-8"))
+        accepted = {(c["q_id"], c["origin"], c["violation"]) for c in judged["verdicts"] if c["valid"]}
+        judged_arms = {a["arm_id"]: a for a in judged["arms"]}
+
+        def _num(rid: str) -> int | None:
+            digits = "".join(ch for ch in str(rid) if ch.isdigit())
+            return int(digits) if digits else None
+
+        arms = []
+        for a in v2["arms"]:
+            items: dict[str, dict[str, int]] = {}
+            for run in a["replicates"].values():
+                for qid, it in run.items():
+                    row = items.setdefault(qid, {"exact": 0, "yes": 0, "judged": 0})
+                    said_yes = it["valid"] and it["status"] == "VIOLATION"
+                    key = (qid, _num(it["origin_record_id"]), _num(it["violation_record_id"]))
+                    row["exact"] += bool(it["correct"])
+                    row["yes"] += bool(said_yes)
+                    row["judged"] += bool(it["correct"] or (said_yes and key in accepted))
+            j = judged_arms[a["arm_id"]]
+            arms.append(
+                {
+                    **{k: a[k] for k in (
+                        "arm_id", "arm_name", "num_api_calls", "total_prompt_tokens", "total_cached_tokens",
+                        "total_completion_tokens", "total_latency_s", "positives", "in_window", "cross_window", "negatives",
+                    )},
+                    "judged": {
+                        "majority_correct": j["lenient_majority_correct"],
+                        "cross_window": j["lenient_cross_window"],
+                        "per_replicate": j["lenient_per_replicate"],
+                        "ci95": j["lenient_ci95"],
+                    },
+                    "items": items,
+                }
+            )
+        cited = [c for c in judged["verdicts"] if c["kind"] == "cited"]
+        out = {
+            "protocol": v2["protocol"],
+            "reasoning_effort": v2["reasoning_effort"],
+            "replicates": v2["replicates"],
+            "arms": arms,
+            "tests": v2["statistical_tests"],
+            "judged_tests": judged["statistical_tests"],
+            "calibration": judged["calibration"],
+            "cited_pairs": {"total": len(cited), "accepted": sum(c["valid"] for c in cited)},
+        }
+        (web_data / "benchmark_v2.json").write_text(json.dumps(out, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(f"[export] benchmark_v2.json: {len(arms)} arms")
+        # The protocol promises the full per-run answers and the reader's verdicts alongside the report.
+        published = Path("benchmarks/results_v2")
+        published.mkdir(parents=True, exist_ok=True)
+        for name, obj in (("report.json", v2), ("judged.json", judged)):
+            (published / name).write_text(
+                json.dumps(_sanitize_recursive(obj, redactor), indent=1, ensure_ascii=False), encoding="utf-8"
+            )
+        print(f"[export] {published}: report.json, judged.json")
+
     # 3. Fleet report
     fleet_src = Path("data/runs/fleet_report.json")
     if fleet_src.is_file():
@@ -68,7 +130,7 @@ def export_all() -> None:
     # Final leak check across all exported files
     leak_pat = re.compile(r"(?:[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}|sk-ant-|ghp_|subq_|AKIA[0-9A-Z]{16})")
     leaks = []
-    for p in web_data.glob("*.json"):
+    for p in [*web_data.glob("*.json"), *Path("benchmarks/results_v2").glob("*.json")]:
         txt = p.read_text(encoding="utf-8")
         for m in leak_pat.finditer(txt):
             leaks.append((p.name, m.group(0)))

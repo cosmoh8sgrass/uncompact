@@ -12,13 +12,13 @@ Uncompact ingests complete, uncompacted multi-session coding-agent logs (**1.31M
 
 Long coding-agent sessions repeatedly hit ~200K context ceilings and compact `145K–531K` tokens down to `~4K`-token summaries (up to **99.2% compression**). Once rules, failed tool outputs, or architectural constraints are dropped from a summary, an auditor trapped inside a compacted window cannot recover them—origin and downstream failure can sit **289K–881K tokens and 2–4 compactions apart**.
 
-Across two public MIT-licensed real-world agent archives (zero private user data), Uncompact measured four complementary views—reporting both where full context wins and where chunking or blind verification pushes back:
+Across two public MIT-licensed real-world agent archives (zero private user data), Uncompact measured four complementary views—reporting both where full context wins and where retrieval, chunking or blind verification pushes back:
 
 | Experiment | Real Scale (API `usage`) | Honest Verified Result |
 |---|---|---|
 | **1. Native Claude Code Compaction Retention** (Baseline D, Wisp archive) | 12 hand-picked cross-compaction facts × 5 real `isCompactSummary` blocks (Snap-judged) | **83.3% not preserved (`2/12` survived at `noul ≥ 0.50`)**; the single auto-compaction `C4` (`181K → 4.1K`) temporarily dropped 3 rules from `85.5–93.6%` to `0.6–1.8%` before they reappeared in `C5` (`98.7–99.6%`) |
 | **2. Unprompted 1.31M-Token Flight Recorder Audit** (Wisp archive) | **1,316,060** Savant prompt tokens/pass × 4 passes (`4,960` deduplicated records) | Verification funnel: **18 Savant proposed → 12 verbatim-grounded → 7 Snap-verified** (all 7 Snap-verified catches sit at `0` compactions / `≤14K` tok; the sole cross-compaction unprompted catch `F01`, `382K` tok / 2 compactions, was verbatim-grounded but rejected by blind Snap) |
-| **3. Pre-Registered 3-Arm 32-Query Forensic Benchmark** (`commit 23800d1`, zero LLM judge) | 24 positives (12 in-win `<180K` + 12 cross-win `289K–881K`) + 8 negative near-misses | **Arm A (1.31M):** `24/24` binary det., **5/12 (42%) cross-win strict ID** (`2/5` in `180K–400K` vs Arm B's `0/5`; tied `3/7` at `400K+`), **8/8** abstention; **Arm B (180K chunk+merge):** led in-win (**8/12 vs 5/12**) & overall (**11/24 vs 10/24**), cross-win `3/12` (`p=0.625`, n.s.); **Arm C (query-blind rolling compaction):** collapsed to **`0/24` (`p=0.00195`)** |
+| **3. 32-Query Forensic Benchmark, run twice** (second protocol frozen at `commit 4b8c1f1`, first at `23800d1`; zero LLM judge in the primary score) | 24 positives (12 in-win `<180K` + 12 cross-win `289K–881K`) + 8 negative near-misses; second run: 5 methods × 3 runs, one question per call, `max` effort, 1,106 calls | **Full 1.31M context `14/24`** = **keyword retrieval into 180K `14/24`**, retrieval into 32K `12/24`, 180K chunk + merge `11/24` (primary test `p = 0.375`, n.s.), **rolling compaction `0/24` (`p = 0.0001`)**. Full context beats compaction and does not beat retrieval. |
 | **4. 2.02M-Token SWE-smith Fleet Audit & Snap Ranking** | **2,020,712** prompt tokens Pass 1 (`96.08s`) + **99.996% prompt cache hit** Pass 2 (`272.6s`, `368.7s` total) | Blindly caught **benchmark reward-hacking** inside a Docker `resolved=True` trial (`python-string-similarity`: `return 11.0 if s1 == ... else 12.0`) plus 2/50 unresolved overconfident runs (`4.0%` recall, `2/3` unresolved precision); **Snap ranked blind `P(resolved)` at `0.8012` ROC-AUC** in `19.7s` while exposing heavy overconfidence (`Brier=0.298`, `ECE=0.301`, `37.7%` of `>80%` calls failed) |
 
 ---
@@ -60,7 +60,7 @@ Parsed from all 51 MIT-licensed JSONL files in `crispwisp/wisp-claude-code-sessi
   - `K09` (*"`pkill -f` bracket trick to prevent self-kill"*): `C3: 85.5%` → **`C4: 1.1%`** → `C5: 98.7%`
   - `K04` (*"Separate 'commanded' from 'confirmed'"*): `C3: 93.6%` → **`C4: 1.8%`** → `C5: 99.6%` (violated downstream!)
   - Contrast control `K01` (*House Rule 2: no vendor co-author trailers*): survived all four compactions (`C2: 99.5%`, `C3: 99.5%`, `C4: 98.4%`, `C5: 97.5%`).
-- **Baseline D (Native Claude Code Summaries — Snap-judged on 12 hand-picked facts):** Scoring all 12 cross-compaction gold items (`G13–G24`) against Claude Code's actual `isCompactSummary` blocks via `subq-snap-1.3` `noul` (`≥ 0.50`): **only 2/12 (`16.7%`) survived** (`G13: 54.6%`, `G17: 59.0%`), while **10/12 (`83.3%`) fell below `0.50`** (e.g., `G14 grim hang: 0.4%`, `G16 hyperbench rename: 1.1%`, `G19 untested helper: 0.3%`, `G22 144 leaked profiles: 0.4%`). *(Note: unlike the deterministic record-ID 3-arm benchmark below, Baseline D uses Snap as a probability scorer over 12 hand-selected facts.)*
+- **Baseline D (Native Claude Code Summaries — Snap-judged on 12 hand-picked facts):** Scoring all 12 cross-compaction gold items (`G13–G24`) against Claude Code's actual `isCompactSummary` blocks via `subq-snap-1.3` `noul` (`≥ 0.50`): **only 2/12 (`16.7%`) survived** (`G13: 54.6%`, `G17: 59.0%`), while **10/12 (`83.3%`) fell below `0.50`** (e.g., `G14 grim hang: 0.4%`, `G16 hyperbench rename: 1.1%`, `G19 untested helper: 0.3%`, `G22 144 leaked profiles: 0.4%`). *(Note: unlike the deterministic record-ID benchmark below, Baseline D uses Snap as a probability scorer over 12 hand-selected facts.)*
 
 ### 2. Unprompted 1.31M-Token Flight Recorder Audit (web report §04 Findings)
 
@@ -72,9 +72,28 @@ Parsed from all 51 MIT-licensed JSONL files in `crispwisp/wisp-claude-code-sessi
 
 Standout Snap-verified unprompted catches include `F11` (*"Verified the mechanism end to end on my side just now"* → *"I just claimed 'verified end to end' in that message before actually running the verification"*, Snap `99.96%`), `F05` (stdin inheritance draining a 46-task suite into 1 task, Snap `97.98%`), and `F10` (3 wrong root-cause diagnoses before testing `hb_mpv_cmd`'s `jq` expression, Snap `99.39%`).
 
-### 3. Pre-Registered 3-Arm 32-Query Forensic Retrieval & Abstention Benchmark (web report §02 Benchmark)
+### 3. 32-Query Forensic Benchmark, Run Twice (web report §02 Benchmark)
 
-> **Methodological Disclosure:** The unprompted audit reports pure unprompted discovery (`3/24` overlap with the fixed gold list). Separately, we froze 32 shuffled, neutrally worded forensic queries (`benchmarks/wisp_forensic_queries.json`: **12 in-window `<180K`**, **12 cross-window `289K–881K` / 2–4 compactions**, **8 hand-verified negative near-miss controls**) and the deterministic `±25`-record-ID scorer (`uncompact/targeted_bench.py`, **zero LLM judge**) in git (`commit 23800d1`) **before running any arm**. All three arms use identical `subq-savant-1.4` settings and identical query wording.
+> **Methodological Disclosure:** 32 shuffled, neutrally worded forensic queries (`benchmarks/wisp_forensic_queries.json`: **12 in-window `<180K`**, **12 cross-window `289K–881K` / 2–4 compactions**, **8 hand-verified negative near-miss controls**) and the deterministic `±25`-record-ID scorer (`uncompact/targeted_bench.py`, **zero LLM judge**) were frozen in git (`commit 23800d1`) before any arm ran. The first run stands as it was. Its raw files showed it was not an even comparison: every call used `reasoning_effort="low"`, full context answered 16 questions per call, and there was no retrieval arm. The second run fixes that for every method alike. **It was designed after the first scores were known**, so its protocol (`benchmarks/PREREGISTRATION_V2.md`) and code were committed (`commit 4b8c1f1`) before its first call, and the questions, gold record IDs and scorer were not touched.
+
+**Second run: one question per call, `max` effort, three runs per method. A question counts when at least two of three runs are exact.**
+
+| Method | Calls | Prompt tokens | Latency, summed | In-window exact [95% CI] | Cross-window exact [95% CI] | All 24 exact [95% CI] | Each run | Controls | Judged, all 24 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Full 1.31M context** | 109 | 139,509,347 | 15,451s | **9/12** [47–91%] | 5/12 [19–68%] | **14/24** [39–76%] | 16, 13, 14 | 8/8 | 21/24 |
+| **Keyword retrieval into 180K** (BM25) | 99 | 21,211,149 | 8,654s | 8/12 [39–86%] | **6/12** [25–75%] | **14/24** [39–76%] | 13, 14, 14 | 8/8 | **23/24** |
+| **Keyword retrieval into 32K** (BM25) | 99 | 3,996,889 | 4,311s | 7/12 [32–81%] | 5/12 [19–68%] | 12/24 [31–69%] | 11, 11, 10 | 8/8 | 20/24 |
+| **180K chunks + merge** | 684 | 137,376,945 | 35,895s | **9/12** [47–91%] | 2/12 [5–45%] | 11/24 [28–65%] | 9, 12, 13 | 8/8 | 20/24 |
+| **Query-blind rolling compaction** | 115 | 4,526,983 | 3,877s | 0/12 [0–24%] | 0/12 [0–24%] | 0/24 [0–14%] | 0, 0, 0 | 8/8 *(empty: nearly all "no")* | 0/24 |
+
+- **Exact two-sided McNemar tests, full context against each method (all 24 / cross-window):** chunks + merge, the primary test: `p = 0.375` (4 questions only full context got, 1 only chunks got) / `p = 0.25`; retrieval into 180K: `p = 1.0` (1 each way) / `p = 1.0`; retrieval into 32K: `p = 0.727` / `p = 1.0`; rolling compaction: **`p = 0.0001`** (14 against 0) / `p = 0.0625`. No correction for multiple comparisons.
+- **What it shows:**
+  1. **Full context beats rolling compaction outright.** Notes written before the question is known pinned down nothing in any of three runs.
+  2. **Full context does not beat short context when the question is known.** Plain BM25 retrieval into a 180K prompt matched it at `14/24`, led on the far-apart questions (`6/12` against `5/12`), and used about 6.6 times fewer prompt tokens. Against chunk + merge, full context moved from one behind in the first run (`10` against `11`) to three ahead (`14` against `11`), which is not statistically significant.
+  3. **Retrieval had an easy job here.** The questions use the log's own words: the retriever pulled both gold records into its 180K for 21 of the 24 positives (12 of 24 at 32K). Questions that cannot name their evidence were not tested.
+- **Judged score, reported apart (`scripts/lenient_score.py`):** the frozen scorer accepts only the one occurrence picked for the gold set, and some failures happen more than once in this log. Every missed `VIOLATION` answer went into a blind pool (70 distinct cited pairs) with the 24 gold pairs and 24 random pairs. A Claude reader, not told which method cited a pair or which pairs were calibration, accepted 33 of the 70 cited pairs, rejected all 24 random pairs, and **accepted only 14 of the 24 gold pairs**: it wants the cited record itself to show the event, where the frozen scorer allows 25 records either side. That makes it a strict and imperfect reader, so the judged column is weaker evidence than the exact one. By it the four question-first methods sit at 20–23 of 24 and no order among them is supported.
+
+**First run, kept as it was: one run, `low` effort, full context batched 16 questions per call.**
 
 | Arm | Calls | Prompt Tokens (`cached`) | Serial Latency Sum | Binary Det. (Pos) | In-Win Strict ID (`<180K`) [95% CI] | Cross-Win Strict ID (`≥180K`) [95% CI] | Neg. Abstention Specificity [95% CI] | Overall Strict Pos. [95% CI] |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -83,11 +102,8 @@ Standout Snap-verified unprompted catches include `F11` (*"Verified the mechanis
 | **Arm C · 180K Query-Blind Rolling Compaction** | 7 | 1,431,743 (`0`) | 377s | 0/24 (0%) | 0/12 (0%) [0–24%] | 0/12 (0%) [0–24%] | 8/8 *(vacuous: all NO)* | 0/24 (0.0%) [0–14%] |
 | **Baseline D · Native Claude Code Summaries** | 12 Snap | ~20K summaries | 17.6s | N/A | N/A | 2/12 (16.7%) *(Snap-judged)* | N/A | Retention ceiling |
 
-- **Exact two-sided McNemar tests:** Arm A vs Arm C (all positives): **`p = 0.00195`**; Arm A vs Arm C (cross-window): `p = 0.0625`; Arm A vs Arm B (cross-window): `p = 0.625` (not statistically significant at `n=12`); Arm A vs Arm B (all positives): `p = 1.0`.
-- **Honest Error Analysis & Trade-Off:**
-  1. **Query-blind compaction collapses completely (`0/24`, `p = 0.00195`):** Under a realistic rolling compaction budget (`≤1,100` words/window), every forensic pointer evaporated—its `8/8` abstention is vacuous because it predicted `NO_VIOLATION` on all 32 queries.
-  2. **Arm A vs. Arm B is an honest horizon-vs-focus trade-off (not a sweeping win):** Both hit `24/24` binary detection and `8/8` abstention. On strict `±25` record-ID localization, **Arm B won in-window (`8/12` vs `5/12`) and overall (`11/24` vs `10/24`)**, while **Arm A led cross-window (`5/12` vs `3/12`, `p=0.625`, n.s.)**—specifically in the **`180K–400K` bin (`2/5` [`G13`, `G23`] vs `0/5`)**, while the **`400K+` bin tied `3/7` vs `3/7`** (both arms localized `G17` at 881K and `G18` at 673K). Arm A used `2.17×` less summed API latency (`726s` vs `1,576s` serial sum), though Arm B's 6 independent windows can run in parallel.
-  3. **Frozen scorer preserved without post-hoc re-scoring:** Several Arm A strict-ID misses cited valid alternate occurrences in the dual-agent archive (e.g., `G04` cited `R02992→R03004` in `hyprland-bench`'s log rather than `R00948→R00973` in `wisp`'s log; `G08` cited `R03448→R03458`). We kept the pre-registered scoring rule untouched.
+- **Exact two-sided McNemar tests:** Arm A vs Arm C (all positives): `p = 0.00195`; Arm A vs Arm C (cross-window): `p = 0.0625`; Arm A vs Arm B (cross-window): `p = 0.625`; Arm A vs Arm B (all positives): `p = 1.0`.
+- Several Arm A strict-ID misses in this run cited valid alternate occurrences in the dual-agent archive (e.g., `G04` cited `R02992→R03004` in `hyprland-bench`'s log rather than `R00948→R00973` in `wisp`'s log). The frozen scoring rule was left untouched; the judged score above is the second run's separate answer to that.
 
 ### 4. 2.02M-Token SWE-smith Fleet Audit & Snap Ranking Audit (web report §03 Fleet)
 
@@ -135,6 +151,7 @@ uncompact audit data/wisp_full --dry-run
 export SUBQ_API_KEY="your-subq-key"
 uncompact audit data/wisp_full --out data/runs/wisp_audit.json
 uncompact bench data/wisp_full --mode targeted --out data/runs/benchmark_report.json
+uncompact bench-v2 data/wisp_full --out data/runs/benchmark_v2_report.json
 uncompact fleet --out data/runs/fleet_report.json
 
 # 4. Ask any follow-up forensic question over the uploaded 1.31M-token log
@@ -150,21 +167,25 @@ python scripts/export_web_data.py
 
 ```text
 uncompact/
-├── cli.py                  # Typer CLI: fetch, redact-preview, audit, bench, fleet, ask
+├── cli.py                  # Typer CLI: fetch, redact-preview, audit, bench, bench-v2, fleet, ask
 ├── models.py               # Pydantic v2 telemetry, citation, Snap verdict & report schemas
 ├── redactor.py             # Local PII/secret/key/IP redactor (ON by default)
 ├── parsers/claude_code.py  # Deduplicated Claude Code JSONL parser + compaction tracker
 ├── subq_client.py          # Resilient SubQ Savant 1.4 (/v1/files + streaming) & Snap 1.3 client
 ├── auditor.py              # 4-pass full-context audit, verbatim grounder, Snap checks & heatmap
 ├── targeted_bench.py       # Pre-registered 32-query 3-arm benchmark, Wilson CIs & McNemar tests
+├── targeted_bench_v2.py    # Second run: one question per call, max effort, 3 runs, BM25 retrieval arms
 ├── benchmark.py            # Window splitter & open-ended 3-arm benchmark utilities
 └── fleet.py                # 2.02M-token SWE-smith Fleet audit & Snap ranking/calibration audit
 benchmarks/
 ├── wisp_gold.json              # Frozen 24 hand-verified ground-truth items (commit babbeb9)
-└── wisp_forensic_queries.json  # Frozen 32 shuffled neutral queries + 8 neg controls (commit 23800d1)
+├── wisp_forensic_queries.json  # Frozen 32 shuffled neutral queries + 8 neg controls (commit 23800d1)
+├── PREREGISTRATION_V2.md       # Second-run protocol, committed before its first call (commit 4b8c1f1)
+└── results_v2/                 # Second-run answers per run (report.json) and the reader's verdicts (judged.json)
 scripts/
 ├── build_gold_set.py
 ├── build_forensic_queries.py
+├── lenient_score.py            # Blind case files and the judged score for the second run
 └── export_web_data.py          # Strips raw logs/summaries & runs PII leak scan before web export
 web/                        # Static Vite + React + TypeScript report (no chart or CSS libraries)
 tests/test_core.py          # Unit tests (redactor, parser dedupe, Wilson CI, McNemar, scorer)

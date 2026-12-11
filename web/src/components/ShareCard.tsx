@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { BenchmarkReport, FleetReport } from '../types';
+import type { BenchmarkReport, BenchmarkV2, FleetReport } from '../types';
 import { fmtTok } from '../lib/metrics';
 import { FadeWord, Mark, Meter } from './Marks';
 import { Kbd } from './Bits';
@@ -12,8 +12,9 @@ export const ShareCard: React.FC<{
   open: boolean;
   onClose: () => void;
   benchmark: BenchmarkReport;
+  v2: BenchmarkV2;
   fleet: FleetReport;
-}> = ({ open, onClose, benchmark, fleet }) => {
+}> = ({ open, onClose, benchmark, v2, fleet }) => {
   const [scale, setScale] = useState(1);
   const ref = useDialog<HTMLDivElement>(open, onClose);
 
@@ -31,10 +32,7 @@ export const ShareCard: React.FC<{
   const base = benchmark.natural_compaction_baseline;
   const checked = base.cross_compaction_gold_checked ?? 12;
   const kept = base.preserved_in_native_summaries ?? 0;
-  const arm = (id: string) => benchmark.arms.find((a) => a.arm_id === id);
-  const full = arm('arm_a_full');
-  const chunk = arm('arm_b_chunked');
-  const rolling = arm('arm_c_rolling');
+  const exact = (id: string) => v2.arms.find((a) => a.arm_id === id)?.positives.majority_correct;
 
   return (
     <div className="card-scrim scrim" role="dialog" aria-modal="true" aria-label="Share card" onClick={onClose} ref={ref}>
@@ -75,12 +73,12 @@ export const ShareCard: React.FC<{
             </div>
             <div>
               <b>
-                {rolling?.gold_matched_total}
-                <span>/{rolling?.gold_total}</span>
+                {exact('arm_c')}
+                <span>/24</span>
               </b>
               <p>
-                exact answers from rolling compaction. Full 1.31M context: {full?.gold_matched_total}/24. 180K chunks:{' '}
-                {chunk?.gold_matched_total}/24
+                exact answers from rolling compaction. Full 1.31M context: {exact('arm_a')}/24. 180K retrieval:{' '}
+                {exact('arm_r180')}/24
               </p>
             </div>
             <div>

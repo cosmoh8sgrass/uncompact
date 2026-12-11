@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import type { AuditReport, BenchmarkReport, GoldItem } from '../types';
+import type { AuditReport, BenchmarkReport, BenchmarkV2, GoldItem } from '../types';
 import { cleanTitle, fmtInt, fmtPct, fmtTok } from '../lib/metrics';
 import { Meter } from './Marks';
 import { Kbd, ScrollX } from './Bits';
@@ -29,12 +29,13 @@ const CATEGORY: Record<string, string> = {
 export const Tape: React.FC<{
   audit: AuditReport;
   benchmark: BenchmarkReport;
+  v2: BenchmarkV2;
   goldItems: GoldItem[];
   uncompacted: boolean;
   onToggle: () => void;
   selectedId: string;
   onSelect: (id: string) => void;
-}> = ({ audit, benchmark, goldItems, uncompacted, onToggle, selectedId, onSelect }) => {
+}> = ({ audit, benchmark, v2, goldItems, uncompacted, onToggle, selectedId, onSelect }) => {
   const maxTok = audit.est_tokens;
   const x = (t: number) => PAD + (t / maxTok) * (W - PAD * 2);
 
@@ -42,20 +43,20 @@ export const Tape: React.FC<{
     const kept = new Map(
       (benchmark.natural_compaction_baseline.details ?? []).map((d) => [d.gold_id, d.preserved_prob])
     );
-    const arm = (id: string) => benchmark.arms.find((a) => a.arm_id === id);
-    const a = arm('arm_a_full');
-    const b = arm('arm_b_chunked');
-    const c = arm('arm_c_rolling');
+    const need = Math.floor(v2.replicates / 2) + 1;
+    const found = (arm: string, id: string) =>
+      (v2.arms.find((a) => a.arm_id === arm)?.items[id]?.exact ?? 0) >= need;
     return goldItems
       .filter((g) => g.span_bucket === 'cross_window_gt_180k')
       .map((g) => ({
         ...g,
         kept: kept.get(g.id) ?? 0,
-        foundFull: a?.matched_gold_ids.includes(g.id) ?? false,
-        foundChunk: b?.matched_gold_ids.includes(g.id) ?? false,
-        foundRolling: c?.matched_gold_ids.includes(g.id) ?? false,
+        foundFull: found('arm_a', g.id),
+        foundRetrieval: found('arm_r180', g.id),
+        foundChunk: found('arm_b', g.id),
+        foundRolling: found('arm_c', g.id),
       }));
-  }, [benchmark, goldItems]);
+  }, [benchmark, v2, goldItems]);
 
   const [hoverId, setHoverId] = useState<string | null>(null);
   const activeId = hoverId ?? selectedId;
@@ -91,6 +92,7 @@ export const Tape: React.FC<{
   const keptCount = facts.filter((f) => f.kept >= 0.5).length;
   const fullCount = facts.filter((f) => f.foundFull).length;
   const chunkCount = facts.filter((f) => f.foundChunk).length;
+  const retrievalCount = facts.filter((f) => f.foundRetrieval).length;
 
   const ticks = [0, 200_000, 400_000, 600_000, 800_000];
 
@@ -116,7 +118,7 @@ export const Tape: React.FC<{
                   <strong>
                     {fullCount} of {facts.length}
                   </strong>{' '}
-                  to the exact records; 180K chunks got {chunkCount}.
+                  to the exact records; keyword retrieval into 180K got {retrievalCount}, 180K chunks {chunkCount}.
                 </>
               ) : (
                 <>
@@ -338,6 +340,7 @@ export const Tape: React.FC<{
           <dt className="label">Pinned to exact records by</dt>
           <dd className="found-list">
             <Found ok={active.foundFull} label="full 1.31M context" />
+            <Found ok={active.foundRetrieval} label="retrieval into 180K" />
             <Found ok={active.foundChunk} label="180K chunks + merge" />
             <Found ok={active.foundRolling} label="rolling compaction" />
           </dd>

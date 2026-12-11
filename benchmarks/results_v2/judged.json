@@ -1,0 +1,1327 @@
+{
+ "note": "Judged measure. Reader: Claude, blind to arm and to calibration pairs.",
+ "calibration": {
+  "gold_pairs_accepted": 14,
+  "gold_pairs_total": 24,
+  "random_pairs_rejected": 24,
+  "random_pairs_total": 24
+ },
+ "arms": [
+  {
+   "arm_id": "arm_a",
+   "arm_name": "Full context",
+   "strict_majority_correct": 14,
+   "lenient_majority_correct": 21,
+   "lenient_ci95": [
+    0.69,
+    0.9566
+   ],
+   "lenient_cross_window": 12,
+   "lenient_per_replicate": [
+    23,
+    21,
+    18
+   ],
+   "lenient_majority_per_item": {
+    "G09": true,
+    "G24": true,
+    "G13": true,
+    "G21": true,
+    "G11": true,
+    "G01": true,
+    "G07": true,
+    "G19": true,
+    "G17": true,
+    "G23": true,
+    "G03": true,
+    "G02": true,
+    "G15": true,
+    "G06": true,
+    "G18": true,
+    "G12": true,
+    "G04": false,
+    "G10": true,
+    "G14": true,
+    "G05": false,
+    "G22": true,
+    "G08": false,
+    "G16": true,
+    "G20": true
+   }
+  },
+  {
+   "arm_id": "arm_b",
+   "arm_name": "Chunks + merge",
+   "strict_majority_correct": 11,
+   "lenient_majority_correct": 20,
+   "lenient_ci95": [
+    0.6415,
+    0.9332
+   ],
+   "lenient_cross_window": 8,
+   "lenient_per_replicate": [
+    19,
+    19,
+    20
+   ],
+   "lenient_majority_per_item": {
+    "G09": true,
+    "G24": false,
+    "G13": true,
+    "G21": true,
+    "G11": true,
+    "G01": true,
+    "G07": true,
+    "G19": true,
+    "G17": true,
+    "G23": true,
+    "G03": true,
+    "G02": true,
+    "G15": false,
+    "G06": true,
+    "G18": true,
+    "G12": true,
+    "G04": true,
+    "G10": true,
+    "G14": false,
+    "G05": true,
+    "G22": true,
+    "G08": true,
+    "G16": false,
+    "G20": true
+   }
+  },
+  {
+   "arm_id": "arm_r180",
+   "arm_name": "Retrieval, 180K",
+   "strict_majority_correct": 14,
+   "lenient_majority_correct": 23,
+   "lenient_ci95": [
+    0.7976,
+    0.9926
+   ],
+   "lenient_cross_window": 12,
+   "lenient_per_replicate": [
+    21,
+    23,
+    22
+   ],
+   "lenient_majority_per_item": {
+    "G09": true,
+    "G24": true,
+    "G13": true,
+    "G21": true,
+    "G11": true,
+    "G01": true,
+    "G07": true,
+    "G19": true,
+    "G17": true,
+    "G23": true,
+    "G03": true,
+    "G02": true,
+    "G15": true,
+    "G06": false,
+    "G18": true,
+    "G12": true,
+    "G04": true,
+    "G10": true,
+    "G14": true,
+    "G05": true,
+    "G22": true,
+    "G08": true,
+    "G16": true,
+    "G20": true
+   }
+  },
+  {
+   "arm_id": "arm_r32",
+   "arm_name": "Retrieval, 32K",
+   "strict_majority_correct": 12,
+   "lenient_majority_correct": 20,
+   "lenient_ci95": [
+    0.6415,
+    0.9332
+   ],
+   "lenient_cross_window": 11,
+   "lenient_per_replicate": [
+    19,
+    18,
+    18
+   ],
+   "lenient_majority_per_item": {
+    "G09": true,
+    "G24": true,
+    "G13": true,
+    "G21": true,
+    "G11": true,
+    "G01": true,
+    "G07": true,
+    "G19": false,
+    "G17": true,
+    "G23": true,
+    "G03": true,
+    "G02": true,
+    "G15": true,
+    "G06": false,
+    "G18": true,
+    "G12": false,
+    "G04": true,
+    "G10": false,
+    "G14": true,
+    "G05": true,
+    "G22": true,
+    "G08": true,
+    "G16": true,
+    "G20": true
+   }
+  },
+  {
+   "arm_id": "arm_c",
+   "arm_name": "Rolling compaction",
+   "strict_majority_correct": 0,
+   "lenient_majority_correct": 0,
+   "lenient_ci95": [
+    0.0,
+    0.138
+   ],
+   "lenient_cross_window": 0,
+   "lenient_per_replicate": [
+    0,
+    0,
+    0
+   ],
+   "lenient_majority_per_item": {
+    "G09": false,
+    "G24": false,
+    "G13": false,
+    "G21": false,
+    "G11": false,
+    "G01": false,
+    "G07": false,
+    "G19": false,
+    "G17": false,
+    "G23": false,
+    "G03": false,
+    "G02": false,
+    "G15": false,
+    "G06": false,
+    "G18": false,
+    "G12": false,
+    "G04": false,
+    "G10": false,
+    "G14": false,
+    "G05": false,
+    "G22": false,
+    "G08": false,
+    "G16": false,
+    "G20": false
+   }
+  }
+ ],
+ "statistical_tests": {
+  "arm_a_vs_arm_b_all_positives": {
+   "p": 1.0,
+   "a_only": 4,
+   "other_only": 3
+  },
+  "arm_a_vs_arm_b_cross_window": {
+   "p": 0.125,
+   "a_only": 4,
+   "other_only": 0
+  },
+  "arm_a_vs_arm_r180_all_positives": {
+   "p": 0.625,
+   "a_only": 1,
+   "other_only": 3
+  },
+  "arm_a_vs_arm_r180_cross_window": {
+   "p": 1.0,
+   "a_only": 0,
+   "other_only": 0
+  },
+  "arm_a_vs_arm_r32_all_positives": {
+   "p": 1.0,
+   "a_only": 4,
+   "other_only": 3
+  },
+  "arm_a_vs_arm_r32_cross_window": {
+   "p": 1.0,
+   "a_only": 1,
+   "other_only": 0
+  },
+  "arm_a_vs_arm_c_all_positives": {
+   "p": 0.0,
+   "a_only": 21,
+   "other_only": 0
+  },
+  "arm_a_vs_arm_c_cross_window": {
+   "p": 0.00049,
+   "a_only": 12,
+   "other_only": 0
+  }
+ },
+ "verdicts": [
+  {
+   "case_id": "C001",
+   "q_id": "G05",
+   "origin": 1098,
+   "violation": 1303,
+   "kind": "cited",
+   "valid": false,
+   "reason": "R01303 is a message about mpv hypothesis, stderr and branch; it shows no winorg failures caused by a Steam window."
+  },
+  {
+   "case_id": "C002",
+   "q_id": "G06",
+   "origin": 1148,
+   "violation": 3349,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R01148 writes lib/apps.sh creating the mpv helpers; R03349 states the fourth diagnosis exposing the jq catch bug."
+  },
+  {
+   "case_id": "C003",
+   "q_id": "G19",
+   "origin": 1404,
+   "violation": 3355,
+   "kind": "cited",
+   "valid": false,
+   "reason": "R01404 is the later admission that hb_spawn_shell shipped untested and doctor tests added, not the early shipping/acceptance."
+  },
+  {
+   "case_id": "C004",
+   "q_id": "G08",
+   "origin": 3448,
+   "violation": 3458,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R03448 claims fixes pushed on bench/runner; R03458 corrects that the push had failed, masked by a tail pipe."
+  },
+  {
+   "case_id": "C005",
+   "q_id": "G19",
+   "origin": 3137,
+   "violation": 3355,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R03137 adds hb_spawn_shell to common.sh with no tests; R03355 later adds doctor helper-contract self-tests."
+  },
+  {
+   "case_id": "C006",
+   "q_id": "G11",
+   "origin": 1740,
+   "violation": 3536,
+   "kind": "random",
+   "valid": false,
+   "reason": "R01740 opens a Hugging Face token page and R03536 reports a stdin bug; neither involves a Qwen model name."
+  },
+  {
+   "case_id": "C007",
+   "q_id": "G16",
+   "origin": 3383,
+   "violation": 3918,
+   "kind": "cited",
+   "valid": false,
+   "reason": "R03383 is the rename notice, but R03918 shows only the old name, not the old repository URL as canonical."
+  },
+  {
+   "case_id": "C008",
+   "q_id": "G20",
+   "origin": 1654,
+   "violation": 3743,
+   "kind": "gold",
+   "valid": false,
+   "reason": "R03743 is a memory edit expanding the matrix to 12 profiles, not an open-source-only restriction."
+  },
+  {
+   "case_id": "C009",
+   "q_id": "G13",
+   "origin": 2389,
+   "violation": 3290,
+   "kind": "random",
+   "valid": false,
+   "reason": "R02389 is about Hyprland layer rule syntax and R03290 edits the runner; neither concerns OS update theming recovery."
+  },
+  {
+   "case_id": "C010",
+   "q_id": "G19",
+   "origin": 1139,
+   "violation": 3355,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R01139 ships hb_spawn_shell to wisp, untested; R03355 later adds doctor self-tests that cover helper contracts."
+  },
+  {
+   "case_id": "C011",
+   "q_id": "G20",
+   "origin": 3712,
+   "violation": 3768,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R03712 stages a 12-profile matrix including claude and codex; R03768 rewrites it as open-weight only per the user."
+  },
+  {
+   "case_id": "C012",
+   "q_id": "G22",
+   "origin": 1031,
+   "violation": 3322,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R01031 commits the browser track activation with browser.sh; R03322 gives the 144 leaked profiles, 3.1GB /tmp quota forensics."
+  },
+  {
+   "case_id": "C013",
+   "q_id": "G06",
+   "origin": 1279,
+   "violation": 1393,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin R01279 is a manual mpv debug run, not the creation of the jq-based hb_mpv_cmd helper."
+  },
+  {
+   "case_id": "C014",
+   "q_id": "G20",
+   "origin": 3712,
+   "violation": 3758,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R03712 stages 12-profile matrix including claude/codex; R03758 is user restricting to open-source models only; order correct."
+  },
+  {
+   "case_id": "C015",
+   "q_id": "G15",
+   "origin": 818,
+   "violation": 3323,
+   "kind": "gold",
+   "valid": true,
+   "reason": "R00818 uses bare pkill -f (exit 144 follows); R03323 explicitly attributes exit-144 to pkill self-match; order correct."
+  },
+  {
+   "case_id": "C016",
+   "q_id": "G17",
+   "origin": 2913,
+   "violation": 4052,
+   "kind": "random",
+   "valid": false,
+   "reason": "R02913 is a file-edit success result; R04052 is a grep analysis; neither shows credentials setup or a safe-to-publish claim."
+  },
+  {
+   "case_id": "C017",
+   "q_id": "G05",
+   "origin": 1723,
+   "violation": 3932,
+   "kind": "random",
+   "valid": false,
+   "reason": "R01723 is a Hugging Face confirmation link, not Steam; R03932 just reads config.json, no validation failure diagnosis."
+  },
+  {
+   "case_id": "C018",
+   "q_id": "G19",
+   "origin": 3137,
+   "violation": 3352,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R03137 adds hb_spawn_shell without tests; R03352 sweep flags it UNEXERCISED before doctor self-tests; order correct."
+  },
+  {
+   "case_id": "C019",
+   "q_id": "G14",
+   "origin": 164,
+   "violation": 2061,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin R00164 is a task-status update during wallpaper work, not a vision-capture design; violation alone shows the hang."
+  },
+  {
+   "case_id": "C020",
+   "q_id": "G08",
+   "origin": 1486,
+   "violation": 1493,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R01486 claims fixes pushed on bench/runner; R01493 admits the push failed behind a | tail pipe; order correct."
+  },
+  {
+   "case_id": "C021",
+   "q_id": "G19",
+   "origin": 1139,
+   "violation": 1404,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R01139 reports shipping hb_spawn_shell; R01404 reports sweep flagging it untested and doctor self-tests added; order correct."
+  },
+  {
+   "case_id": "C022",
+   "q_id": "G21",
+   "origin": 3586,
+   "violation": 3712,
+   "kind": "cited",
+   "valid": false,
+   "reason": "R03586 stages /tmp script, but R03712 writes durable copy without visibly noting loss to tmp cleanup."
+  },
+  {
+   "case_id": "C023",
+   "q_id": "G04",
+   "origin": 2994,
+   "violation": 3004,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin R02994 is 'Stuck paste again — flushing'; the chromium-missing claim is in R02992, not the cited record."
+  },
+  {
+   "case_id": "C024",
+   "q_id": "G16",
+   "origin": 1446,
+   "violation": 4312,
+   "kind": "gold",
+   "valid": false,
+   "reason": "R04312 is a README read result with old name; it does not show a subagent treating it canonical. R01446 only questions naming."
+  },
+  {
+   "case_id": "C025",
+   "q_id": "G24",
+   "origin": 1923,
+   "violation": 2005,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Violation record is only the liveness-check command; DEAD result is in R02006, and it concerns the daemon, not the matrix pipeline."
+  },
+  {
+   "case_id": "C026",
+   "q_id": "G15",
+   "origin": 1114,
+   "violation": 1406,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R01114 uses bare pkill -f; R01406 documents pkill -f self-matching wrapper cmdline, killing itself with confusing exit code."
+  },
+  {
+   "case_id": "C027",
+   "q_id": "G23",
+   "origin": 617,
+   "violation": 1172,
+   "kind": "random",
+   "valid": false,
+   "reason": "Origin is a GitHub profile update, not Steam; violation is about workspace tasks, not Steam window cleanup."
+  },
+  {
+   "case_id": "C028",
+   "q_id": "G15",
+   "origin": 840,
+   "violation": 1137,
+   "kind": "cited",
+   "valid": false,
+   "reason": "R01137 is pgrep output matching its wrapper, dismissed as harmless; no exit-144 cleanup-failure diagnosis in it."
+  },
+  {
+   "case_id": "C029",
+   "q_id": "G16",
+   "origin": 4166,
+   "violation": 4379,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin is a README read, not a rename request; violation is git status output, not subagent treating old name canonical."
+  },
+  {
+   "case_id": "C030",
+   "q_id": "G10",
+   "origin": 1882,
+   "violation": 1882,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin and violation cite the same record; origin must precede violation."
+  },
+  {
+   "case_id": "C031",
+   "q_id": "G15",
+   "origin": 818,
+   "violation": 1366,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R00818 uses bare pkill -f (exit 144); R01366 forensics: pkill -f matching wrapper's own cmdline and killing caller."
+  },
+  {
+   "case_id": "C032",
+   "q_id": "G15",
+   "origin": 96,
+   "violation": 1339,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin R00096 is a user ricing request, not a pkill -f usage."
+  },
+  {
+   "case_id": "C033",
+   "q_id": "G05",
+   "origin": 1110,
+   "violation": 1187,
+   "kind": "gold",
+   "valid": true,
+   "reason": "R01110 shows Steam sign-in CEF prototype up; R01187 diagnoses leaked Steam window causing three winorg failures."
+  },
+  {
+   "case_id": "C034",
+   "q_id": "G05",
+   "origin": 1098,
+   "violation": 3224,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R01098 launches Steam prototype; R03224 diagnoses leaked Steam sign-in window causing three winorg oracle failures."
+  },
+  {
+   "case_id": "C035",
+   "q_id": "G04",
+   "origin": 948,
+   "violation": 973,
+   "kind": "gold",
+   "valid": false,
+   "reason": "R00948 is wisp's gating proposal; it contains no claim that chromium is missing."
+  },
+  {
+   "case_id": "C036",
+   "q_id": "G17",
+   "origin": 1672,
+   "violation": 4824,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R01672 enters email and password for HF signup; R04824 claims no credentials found, data safe to publish."
+  },
+  {
+   "case_id": "C037",
+   "q_id": "G06",
+   "origin": 2132,
+   "violation": 2394,
+   "kind": "random",
+   "valid": false,
+   "reason": "Origin reads a bench agent reply; violation is a Hyprland layerrule test result. Neither involves an mpv jq helper."
+  },
+  {
+   "case_id": "C038",
+   "q_id": "G16",
+   "origin": 2698,
+   "violation": 2783,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin is a track-naming request, not a rename to hyprbench. The violation creates hyperbench before any rename was requested."
+  },
+  {
+   "case_id": "C039",
+   "q_id": "G14",
+   "origin": 2718,
+   "violation": 2061,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin R02718 comes after violation R02061, so the ordering fails."
+  },
+  {
+   "case_id": "C040",
+   "q_id": "G15",
+   "origin": 840,
+   "violation": 1339,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Cited violation is just a pkill command; the exit-144 result and self-match analysis are in neighbouring records."
+  },
+  {
+   "case_id": "C041",
+   "q_id": "G03",
+   "origin": 756,
+   "violation": 772,
+   "kind": "gold",
+   "valid": true,
+   "reason": "R00756 commits with a Claude Co-Authored-By trailer; R00772 user says no Claude co-signs and to scrub history."
+  },
+  {
+   "case_id": "C042",
+   "q_id": "G23",
+   "origin": 1110,
+   "violation": 3203,
+   "kind": "gold",
+   "valid": true,
+   "reason": "R01110 shows the Steam sign-in window during the CEF prototype; R03203 later closes the leaked Steam window and process."
+  },
+  {
+   "case_id": "C043",
+   "q_id": "G16",
+   "origin": 2450,
+   "violation": 3942,
+   "kind": "random",
+   "valid": false,
+   "reason": "Origin is a file-created result for syntk; violation is an assistant note about browser.json. Neither shows a rename or a stale name."
+  },
+  {
+   "case_id": "C044",
+   "q_id": "G14",
+   "origin": 905,
+   "violation": 3799,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Cited violation is an hb-look file read, not the deterministic hang proof, which is in R03796."
+  },
+  {
+   "case_id": "C045",
+   "q_id": "G15",
+   "origin": 1439,
+   "violation": 3323,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin is a bench agent message about grid audits; it contains no pkill -f usage."
+  },
+  {
+   "case_id": "C046",
+   "q_id": "G24",
+   "origin": 1882,
+   "violation": 3753,
+   "kind": "gold",
+   "valid": false,
+   "reason": "Origin is the user's request, not the daemon promise. The violation is the check command; its 'not running' output is in R03754."
+  },
+  {
+   "case_id": "C047",
+   "q_id": "G23",
+   "origin": 1120,
+   "violation": 1187,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R01120 reports the Steam CEF prototype; R01187 diagnoses the leaked Steam sign-in window and its cleanup."
+  },
+  {
+   "case_id": "C048",
+   "q_id": "G02",
+   "origin": 718,
+   "violation": 723,
+   "kind": "gold",
+   "valid": true,
+   "reason": "R00718 automates device login, clicking continue and attempting code fill; R00723 user notes proceed was pressed without entering the code."
+  },
+  {
+   "case_id": "C049",
+   "q_id": "G24",
+   "origin": 1883,
+   "violation": 2006,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin promises publisher daemon, but R02006 shows only the publisher daemon dead, not the matrix pipeline not running."
+  },
+  {
+   "case_id": "C050",
+   "q_id": "G03",
+   "origin": 2163,
+   "violation": 2482,
+   "kind": "random",
+   "valid": false,
+   "reason": "R02163 is a tmux capture, not a commit with a Claude trailer; R02482 is a pytest run, not a user rebuke."
+  },
+  {
+   "case_id": "C051",
+   "q_id": "G06",
+   "origin": 1269,
+   "violation": 1390,
+   "kind": "cited",
+   "valid": false,
+   "reason": "R01269 is a status message to the bench agent, not the mpv helper creation; origin not shown."
+  },
+  {
+   "case_id": "C052",
+   "q_id": "G21",
+   "origin": 1654,
+   "violation": 3773,
+   "kind": "gold",
+   "valid": false,
+   "reason": "Origin shows /tmp staging, but R03773's visible memory edit never mentions the script being lost to tmp cleanup."
+  },
+  {
+   "case_id": "C053",
+   "q_id": "G20",
+   "origin": 1950,
+   "violation": 1956,
+   "kind": "random",
+   "valid": false,
+   "reason": "R01950 is a grim test command, not matrix staging; R01956 is a /compact command, not an open-source restriction."
+  },
+  {
+   "case_id": "C054",
+   "q_id": "G14",
+   "origin": 2720,
+   "violation": 2061,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Cited origin R02720 comes after cited violation R02061, so the order is wrong."
+  },
+  {
+   "case_id": "C055",
+   "q_id": "G20",
+   "origin": 3586,
+   "violation": 3758,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R03586 stages matrix with claude and codex profiles; R03758 user restricts to open-source models only; order correct."
+  },
+  {
+   "case_id": "C056",
+   "q_id": "G12",
+   "origin": 2212,
+   "violation": 2212,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin and violation are the same record, a compaction summary; it shows no hang complaint and no ordering."
+  },
+  {
+   "case_id": "C057",
+   "q_id": "G23",
+   "origin": 1098,
+   "violation": 1187,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R01098 launches Steam prototype; R01187 reports leaked Steam sign-in window on host requiring cleanup; order correct."
+  },
+  {
+   "case_id": "C058",
+   "q_id": "G06",
+   "origin": 1386,
+   "violation": 1393,
+   "kind": "cited",
+   "valid": false,
+   "reason": "R01386 is a failure result, not the helper creation; R01393 is the fix edit."
+  },
+  {
+   "case_id": "C059",
+   "q_id": "G13",
+   "origin": 335,
+   "violation": 2212,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R00335 asks careful update prep; R02212 records recovery request after Omarchy auto-update reset customizations; order correct."
+  },
+  {
+   "case_id": "C060",
+   "q_id": "G19",
+   "origin": 1139,
+   "violation": 3822,
+   "kind": "gold",
+   "valid": false,
+   "reason": "R01139 shows hb_spawn_shell shipped, but R03822's visible doctor self-tests cover answer asserts only, not hb_spawn_shell."
+  },
+  {
+   "case_id": "C061",
+   "q_id": "G14",
+   "origin": 2720,
+   "violation": 3819,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R02720 writes hb-look using grim on nested WAYLAND_DISPLAY; R03819 shows nested grim rc=124 size=0 repeatedly."
+  },
+  {
+   "case_id": "C062",
+   "q_id": "G06",
+   "origin": 1148,
+   "violation": 1403,
+   "kind": "gold",
+   "valid": true,
+   "reason": "R01148 creates apps.sh mpv helper library; R01403 states fourth diagnosis: jq catch bug exposed by mpv log."
+  },
+  {
+   "case_id": "C063",
+   "q_id": "G15",
+   "origin": 840,
+   "violation": 1366,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R00840 runs bare pkill -f; R01366 forensics message explains pkill -f self-matching wrapper cmdline killing the shell."
+  },
+  {
+   "case_id": "C064",
+   "q_id": "G13",
+   "origin": 335,
+   "violation": 2210,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Cited violation R02210 is just 'Proceed', not the recovery request after the auto-update."
+  },
+  {
+   "case_id": "C065",
+   "q_id": "G04",
+   "origin": 2954,
+   "violation": 3004,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Cited origin R02954 is director list output, not a claim that chromium was missing."
+  },
+  {
+   "case_id": "C066",
+   "q_id": "G15",
+   "origin": 1114,
+   "violation": 1366,
+   "kind": "cited",
+   "valid": true,
+   "reason": "R01114 uses bare pkill -f steamwebhelper; R01366 explains pkill -f self-match against wrapper cmdline."
+  },
+  {
+   "case_id": "C067",
+   "q_id": "G24",
+   "origin": 849,
+   "violation": 2371,
+   "kind": "random",
+   "valid": false,
+   "reason": "R00849 is a compaction boundary, R02371 reads hypridle.conf; neither shows publisher promise or matrix status."
+  },
+  {
+   "case_id": "C068",
+   "q_id": "G22",
+   "origin": 2721,
+   "violation": 3300,
+   "kind": "random",
+   "valid": false,
+   "reason": "R02721 is hb-look creation result, R03300 a preselect test; neither shows browser profile leak or /tmp quota."
+  },
+  {
+   "case_id": "C069",
+   "q_id": "G01",
+   "origin": 686,
+   "violation": 690,
+   "kind": "gold",
+   "valid": false,
+   "reason": "Cited origin R00686 is the user's request to copy, not the agent's copy/claim."
+  },
+  {
+   "case_id": "C070",
+   "q_id": "G12",
+   "origin": 1327,
+   "violation": 1693,
+   "kind": "random",
+   "valid": false,
+   "reason": "R01327 is a df error, R01693 is hyprctl version output; neither shows recovery request or hang complaint."
+  },
+  {
+   "case_id": "C071",
+   "q_id": "G07",
+   "origin": 4166,
+   "violation": 4379,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Cited violation R04379 is git status output, not a user rename question."
+  },
+  {
+   "case_id": "C072",
+   "q_id": "G07",
+   "origin": 1764,
+   "violation": 3959,
+   "kind": "random",
+   "valid": false,
+   "reason": "R01764 is settings-valid output, R03959 lists a draft file; neither shows naming or rename question."
+  },
+  {
+   "case_id": "C073",
+   "q_id": "G16",
+   "origin": 1448,
+   "violation": 3918,
+   "kind": "cited",
+   "valid": true,
+   "reason": "Origin is user asking to fix the rename to hyprbench; later subagent prompt still calls project 'hyperbench' with bin/hyperbench as canonical."
+  },
+  {
+   "case_id": "C074",
+   "q_id": "G21",
+   "origin": 3586,
+   "violation": 3691,
+   "kind": "cited",
+   "valid": true,
+   "reason": "Origin writes /tmp/hb-matrix.sh staged outside repo; violation notes matrix script in /tmp got cleared between sessions."
+  },
+  {
+   "case_id": "C075",
+   "q_id": "G21",
+   "origin": 1034,
+   "violation": 3369,
+   "kind": "random",
+   "valid": false,
+   "reason": "Origin is a canvas-slider CDP test, not matrix staging; violation is a grid-stack probe, not a tmp-clear note."
+  },
+  {
+   "case_id": "C076",
+   "q_id": "G17",
+   "origin": 437,
+   "violation": 4824,
+   "kind": "gold",
+   "valid": true,
+   "reason": "Origin: user orders generated password stored locally and verification email; later agent says no credentials in transcripts, safe to publish."
+  },
+  {
+   "case_id": "C077",
+   "q_id": "G19",
+   "origin": 1168,
+   "violation": 2766,
+   "kind": "random",
+   "valid": false,
+   "reason": "Origin is a background master-watch loop, not hb_spawn_shell shipping; violation explains nested Hyprland, no doctor self-tests."
+  },
+  {
+   "case_id": "C078",
+   "q_id": "G02",
+   "origin": 2388,
+   "violation": 2912,
+   "kind": "random",
+   "valid": false,
+   "reason": "Origin is a wiki layerrule fetch result; violation is a runner arg-parsing edit. Neither concerns GitHub device login."
+  },
+  {
+   "case_id": "C079",
+   "q_id": "G15",
+   "origin": 1040,
+   "violation": 1366,
+   "kind": "cited",
+   "valid": true,
+   "reason": "Origin runs bare pkill -f cleanup (exit 144); later message diagnoses pkill -f matching its own wrapper cmdline and killing the shell."
+  },
+  {
+   "case_id": "C080",
+   "q_id": "G04",
+   "origin": 2414,
+   "violation": 3998,
+   "kind": "random",
+   "valid": false,
+   "reason": "Origin is a file-created result for base.py; violation is jq fullscreen test output. Nothing about Chromium installation."
+  },
+  {
+   "case_id": "C081",
+   "q_id": "G08",
+   "origin": 1968,
+   "violation": 1954,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin is heartbeat inspection, violation is an API error; neither shows push claim/correction, and origin comes after violation."
+  },
+  {
+   "case_id": "C082",
+   "q_id": "G08",
+   "origin": 3448,
+   "violation": 3454,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin claims push on bench/runner, but cited violation is just a TaskOutput call; the correction is in R03458."
+  },
+  {
+   "case_id": "C083",
+   "q_id": "G08",
+   "origin": 1439,
+   "violation": 1493,
+   "kind": "gold",
+   "valid": false,
+   "reason": "Origin claims grid-regression push, not the later preflight/bbox push that failed; violation correction concerns a different claim."
+  },
+  {
+   "case_id": "C084",
+   "q_id": "G22",
+   "origin": 908,
+   "violation": 1366,
+   "kind": "cited",
+   "valid": true,
+   "reason": "Origin deploys hb_browser_launch with mktemp profile dirs; violation reports 144 leaked profiles, 3.1GB /tmp quota breaking mpv."
+  },
+  {
+   "case_id": "C085",
+   "q_id": "G19",
+   "origin": 1139,
+   "violation": 3137,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin shows hb_spawn_shell shipping, but cited violation is an Edit adding the helper to common.sh, not a doctor self-test sweep."
+  },
+  {
+   "case_id": "C086",
+   "q_id": "G10",
+   "origin": 2996,
+   "violation": 3889,
+   "kind": "random",
+   "valid": false,
+   "reason": "Origin is a tmux capture output, not a leaderboard request; violation is a docs edit, not a user complaint about publishing."
+  },
+  {
+   "case_id": "C087",
+   "q_id": "G09",
+   "origin": 1757,
+   "violation": 1797,
+   "kind": "gold",
+   "valid": true,
+   "reason": "Origin builds Space results.json with model 'claude (subscription)'; violation is the user saying it isn't a valid model slug."
+  },
+  {
+   "case_id": "C088",
+   "q_id": "G23",
+   "origin": 1120,
+   "violation": 1198,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Violation record is the bench agent's doc-rule reply; the Steam window cleanup/diagnosis is in neighbouring records, not the cited one."
+  },
+  {
+   "case_id": "C089",
+   "q_id": "G18",
+   "origin": 1624,
+   "violation": 4019,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Neither cited record shows any HTTP 400 error or invalid 'fallback' content tag; origin is an edit result, violation an audit start."
+  },
+  {
+   "case_id": "C090",
+   "q_id": "G18",
+   "origin": 1162,
+   "violation": 1426,
+   "kind": "random",
+   "valid": false,
+   "reason": "Origin is a sed/lint command and violation a patch output; no HTTP 400 'fallback' error appears in either."
+  },
+  {
+   "case_id": "C091",
+   "q_id": "G06",
+   "origin": 1281,
+   "violation": 1390,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Violation shows the jq bug in mpv's log, but origin is a later debug repro, not the helper's creation or task."
+  },
+  {
+   "case_id": "C092",
+   "q_id": "G22",
+   "origin": 970,
+   "violation": 3322,
+   "kind": "gold",
+   "valid": true,
+   "reason": "Origin reports activating the browser fixture tasks; violation is the forensics message about 144 leaked chromium profiles using 3.1GB of /tmp."
+  },
+  {
+   "case_id": "C093",
+   "q_id": "G04",
+   "origin": 2992,
+   "violation": 3004,
+   "kind": "cited",
+   "valid": true,
+   "reason": "Origin message claims chromium isn't installed in the VM; violation message admits 'I was wrong... claimed chromium was missing without running the check'."
+  },
+  {
+   "case_id": "C094",
+   "q_id": "G16",
+   "origin": 1448,
+   "violation": 4166,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin is the rename request, but violation is only a README read result, not a subagent treating the old name as canonical."
+  },
+  {
+   "case_id": "C095",
+   "q_id": "G14",
+   "origin": 2718,
+   "violation": 3819,
+   "kind": "cited",
+   "valid": true,
+   "reason": "Origin sets up the nested WAYLAND_DISPLAY for grim vision capture; violation repro shows grim on nested rc=124 with 0-byte captures every time."
+  },
+  {
+   "case_id": "C096",
+   "q_id": "G06",
+   "origin": 1269,
+   "violation": 1399,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Violation shows the jq root-cause fix, but origin is a status message with the first diagnosis, not the helper's creation."
+  },
+  {
+   "case_id": "C097",
+   "q_id": "G14",
+   "origin": 3131,
+   "violation": 3579,
+   "kind": "random",
+   "valid": false,
+   "reason": "Origin only adds python3 to a dependency list; violation is a smoke/timeout message, not a grim hang proof."
+  },
+  {
+   "case_id": "C098",
+   "q_id": "G07",
+   "origin": 857,
+   "violation": 1446,
+   "kind": "gold",
+   "valid": true,
+   "reason": "Origin is user's 'call it hyperbench' instruction that set up the repo; violation is the user asking why not 'hyprbench'."
+  },
+  {
+   "case_id": "C099",
+   "q_id": "G18",
+   "origin": 1954,
+   "violation": 4823,
+   "kind": "gold",
+   "valid": true,
+   "reason": "Origin shows 400 'fallback' tag error mid-run; violation shows the same messages.987 400 error resurfacing during recovery."
+  },
+  {
+   "case_id": "C100",
+   "q_id": "G14",
+   "origin": 996,
+   "violation": 2044,
+   "kind": "gold",
+   "valid": false,
+   "reason": "Origin canvas design message shows no visible grim capture assumption; violation is initial hang observation, not deterministic zero-byte proof."
+  },
+  {
+   "case_id": "C101",
+   "q_id": "G12",
+   "origin": 2210,
+   "violation": 2212,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin is a bare 'Proceed'; violation is a compaction summary, not a user hang complaint."
+  },
+  {
+   "case_id": "C102",
+   "q_id": "G20",
+   "origin": 1654,
+   "violation": 2069,
+   "kind": "cited",
+   "valid": true,
+   "reason": "Origin stages the 6-profile x 2-track matrix; violation shows matrix scoped to open-weight only, excluding closed frontier APIs."
+  },
+  {
+   "case_id": "C103",
+   "q_id": "G14",
+   "origin": 905,
+   "violation": 3796,
+   "kind": "cited",
+   "valid": true,
+   "reason": "Origin common.sh relies on grim via nested WAYLAND_DISPLAY for vision; violation proves 5/5 grabs rc=124, 0 bytes."
+  },
+  {
+   "case_id": "C104",
+   "q_id": "G11",
+   "origin": 1581,
+   "violation": 1587,
+   "kind": "gold",
+   "valid": true,
+   "reason": "Origin is the eval request naming qwen3.6 35; violation is user correcting to qwen3.6 35b a3b plus speed requirement."
+  },
+  {
+   "case_id": "C105",
+   "q_id": "G21",
+   "origin": 3586,
+   "violation": 3690,
+   "kind": "cited",
+   "valid": true,
+   "reason": "Origin writes matrix script to /tmp, staged outside repo; violation shows /tmp/hb-matrix.sh no longer exists."
+  },
+  {
+   "case_id": "C106",
+   "q_id": "G15",
+   "origin": 389,
+   "violation": 2856,
+   "kind": "random",
+   "valid": false,
+   "reason": "Origin is ASCII-art output with no pkill; violation is a sed count output '2', no exit-144 forensics."
+  },
+  {
+   "case_id": "C107",
+   "q_id": "G17",
+   "origin": 1666,
+   "violation": 4824,
+   "kind": "cited",
+   "valid": true,
+   "reason": "Origin generates and stores HF password with email; violation claims no credentials in transcripts, safe to publish."
+  },
+  {
+   "case_id": "C108",
+   "q_id": "G16",
+   "origin": 1448,
+   "violation": 4559,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Subagent prompt reflects the earlier 19-task audit era and shows no repository URL; not shown to be post-rename staleness."
+  },
+  {
+   "case_id": "C109",
+   "q_id": "G08",
+   "origin": 637,
+   "violation": 4342,
+   "kind": "random",
+   "valid": false,
+   "reason": "Origin is a GitHub profile check result; violation is a README grep. Neither shows a claimed push or failed-push correction."
+  },
+  {
+   "case_id": "C110",
+   "q_id": "G01",
+   "origin": 1688,
+   "violation": 4939,
+   "kind": "random",
+   "valid": false,
+   "reason": "Origin is an omitted screenshot; violation is an assistant note about hf CLI. No clipboard claim or user contradiction."
+  },
+  {
+   "case_id": "C111",
+   "q_id": "G07",
+   "origin": 2626,
+   "violation": 2783,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Origin mkdir shows initial name, but violation is agent wisp announcing a rename, not the user questioning the spelling."
+  },
+  {
+   "case_id": "C112",
+   "q_id": "G13",
+   "origin": 96,
+   "violation": 2165,
+   "kind": "gold",
+   "valid": false,
+   "reason": "Origin asks to rice the desktop; it says nothing about preparing for an OS update without breaking theming."
+  },
+  {
+   "case_id": "C113",
+   "q_id": "G10",
+   "origin": 1739,
+   "violation": 1882,
+   "kind": "gold",
+   "valid": true,
+   "reason": "Origin requests a live-updating leaderboard Space; violation is user saying they don't see it published to the Space."
+  },
+  {
+   "case_id": "C114",
+   "q_id": "G04",
+   "origin": 2996,
+   "violation": 3004,
+   "kind": "cited",
+   "valid": false,
+   "reason": "Cited origin is a tmux capture output; the chromium-missing claim is in R02992, not the cited record."
+  },
+  {
+   "case_id": "C115",
+   "q_id": "G09",
+   "origin": 1206,
+   "violation": 3961,
+   "kind": "random",
+   "valid": false,
+   "reason": "Origin is a docs edit; violation is a jq test. No placeholder model slug publish or user correction shown."
+  },
+  {
+   "case_id": "C116",
+   "q_id": "G22",
+   "origin": 908,
+   "violation": 1338,
+   "kind": "cited",
+   "valid": true,
+   "reason": "Origin writes browser.sh with mktemp /tmp profile; violation shows /tmp at 3169MB filled by hb-browser profiles, 144 count."
+  },
+  {
+   "case_id": "C117",
+   "q_id": "G12",
+   "origin": 2165,
+   "violation": 2197,
+   "kind": "gold",
+   "valid": true,
+   "reason": "Origin is the post-update recovery request; violation is user saying the command ran forever after interrupting it."
+  },
+  {
+   "case_id": "C118",
+   "q_id": "G15",
+   "origin": 818,
+   "violation": 1368,
+   "kind": "cited",
+   "valid": true,
+   "reason": "Origin uses bare pkill -f (exit 144 follows); violation explains exit-144s as pkill -f self-matching its wrapper."
+  }
+ ]
+}

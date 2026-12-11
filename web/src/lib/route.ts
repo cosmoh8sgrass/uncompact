@@ -5,7 +5,7 @@ import { useMemo, useSyncExternalStore } from 'react';
 
 export const PAGES = [
   { id: 'erasure', label: 'Erasure', title: 'What the summaries dropped' },
-  { id: 'benchmark', label: 'Benchmark', title: 'Same 32 questions, three ways to remember' },
+  { id: 'benchmark', label: 'Benchmark', title: 'Same 32 questions, five ways to remember' },
   { id: 'fleet', label: 'Fleet', title: 'One hundred agent runs in a single prompt' },
   { id: 'findings', label: 'Findings', title: 'What it found without being asked' },
   { id: 'run', label: 'Run it', title: 'Point it at your own sessions' },

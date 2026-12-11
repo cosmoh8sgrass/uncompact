@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ORDER, PAGES, pageHref, useRoute } from './lib/route';
 import type { PageId } from './lib/route';
-import type { AuditReport, BenchmarkReport, FleetReport, GoldItem } from './types';
+import type { AuditReport, BenchmarkReport, BenchmarkV2, FleetReport, GoldItem } from './types';
 import { computeSharedMetrics, fmtInt, fmtTok } from './lib/metrics';
 import { FadeWord, Mark, Meter } from './components/Marks';
 import { CopyButton, Kbd } from './components/Bits';
@@ -17,6 +17,7 @@ import { RunIt } from './sections/RunIt';
 
 import auditData from './data/audit.json';
 import benchmarkData from './data/benchmark.json';
+import benchmarkV2Data from './data/benchmark_v2.json';
 import fleetData from './data/fleet.json';
 import goldData from './data/gold.json';
 
@@ -59,6 +60,8 @@ interface FigRef {
 export function App() {
   const audit = auditData as unknown as AuditReport;
   const benchmark = benchmarkData as unknown as BenchmarkReport;
+  const v2 = benchmarkV2Data as unknown as BenchmarkV2;
+  const v2Exact = (id: string) => v2.arms.find((a) => a.arm_id === id)?.positives.majority_correct ?? 0;
   const fleet = fleetData as unknown as FleetReport;
   const goldItems = (goldData as unknown as { items: GoldItem[] }).items;
   const m = useMemo(() => computeSharedMetrics(audit, benchmark, fleet, goldItems), [audit, benchmark, fleet, goldItems]);
@@ -202,21 +205,27 @@ export function App() {
     },
     {
       what: 'Pinned down by rolling compaction',
-      value: `${m.armC?.gold_matched_total}/24`,
-      ratio: [m.armC?.gold_matched_total ?? 0, 24],
+      value: `${v2Exact('arm_c')}/24`,
+      ratio: [v2Exact('arm_c'), 24],
       href: pageHref('benchmark'),
       bad: true,
     },
     {
       what: 'Pinned down by full 1.31M context',
-      value: `${m.armA?.gold_matched_total}/24`,
-      ratio: [m.armA?.gold_matched_total ?? 0, 24],
+      value: `${v2Exact('arm_a')}/24`,
+      ratio: [v2Exact('arm_a'), 24],
+      href: pageHref('benchmark'),
+    },
+    {
+      what: 'Pinned down by keyword retrieval into 180K',
+      value: `${v2Exact('arm_r180')}/24`,
+      ratio: [v2Exact('arm_r180'), 24],
       href: pageHref('benchmark'),
     },
     {
       what: 'Pinned down by 180K chunks + merge',
-      value: `${m.armB?.gold_matched_total}/24`,
-      ratio: [m.armB?.gold_matched_total ?? 0, 24],
+      value: `${v2Exact('arm_b')}/24`,
+      ratio: [v2Exact('arm_b'), 24],
       href: pageHref('benchmark'),
     },
     {
@@ -230,7 +239,7 @@ export function App() {
 
   const blurbs: Record<Exclude<PageId, 'overview'>, string> = {
     erasure: `Five compactions drawn to scale, ${audit.compaction_loss_matrix.length} tracked rules scored against every later summary, and the ${m.nativeChecked} facts that mattered again.`,
-    benchmark: `Full context, 180K chunks and rolling compaction on a question set frozen before the first run. No model as judge.`,
+    benchmark: `Full context, retrieval, 180K chunks and rolling compaction on a question set frozen before the first run. Three runs each, no model as judge.`,
     fleet: `A ${fmtTok(m.fleetPromptTokens)}-token prompt, a hardcoded “pass” the benchmark scored as solved, and how far to trust Snap’s confidence.`,
     findings: `${m.proposedCount} proposed, ${audit.grounded_findings_count} with quotes found word for word, ${m.snapVerifiedCount} confirmed. Both quotes shown for each.`,
     run: `The pipeline, the commands, the data and the licence.`,
@@ -239,7 +248,7 @@ export function App() {
   /* The sidebar carries each part's headline number, so it is in view on every page. */
   const stats: Partial<Record<PageId, [value: string, means: string]>> = {
     erasure: [`${m.nativeChecked - m.nativeSurvived}/${m.nativeChecked}`, 'facts lost from the summaries'],
-    benchmark: [`${m.armC?.gold_matched_total}/${m.armC?.gold_total}`, 'pinned down by rolling compaction'],
+    benchmark: [`${v2Exact('arm_c')}/24`, 'pinned down by rolling compaction'],
     fleet: [fmtTok(m.fleetPromptTokens), 'tokens in one prompt'],
     findings: [`${m.snapVerifiedCount}/${m.proposedCount}`, 'findings that held up'],
   };
@@ -417,6 +426,7 @@ export function App() {
                   <Tape
                     audit={audit}
                     benchmark={benchmark}
+                    v2={v2}
                     goldItems={goldItems}
                     uncompacted={uncompacted}
                     onToggle={() => setUncompacted((v) => !v)}
@@ -453,7 +463,7 @@ export function App() {
 
               {page === 'erasure' && <Erasure audit={audit} benchmark={benchmark} wall={walls[0]} />}
               {page === 'benchmark' && (
-                <Benchmark benchmark={benchmark} goldItems={goldItems} wall={walls[1]} pick={goldPick} onPick={setGoldPick} />
+                <Benchmark benchmark={benchmark} v2={v2} goldItems={goldItems} wall={walls[1]} pick={goldPick} onPick={setGoldPick} />
               )}
               {page === 'fleet' && <Fleet fleet={fleet} wall={walls[2]} />}
               {page === 'findings' && <Findings audit={audit} wall={walls[3]} />}
@@ -502,7 +512,7 @@ export function App() {
         </main>
       </div>
 
-      <ShareCard open={cardOpen} onClose={() => setCardOpen(false)} benchmark={benchmark} fleet={fleet} />
+      <ShareCard open={cardOpen} onClose={() => setCardOpen(false)} benchmark={benchmark} v2={v2} fleet={fleet} />
       <Shortcuts open={helpOpen} onClose={() => setHelpOpen(false)} />
     </>
   );
