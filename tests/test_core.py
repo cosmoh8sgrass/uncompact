@@ -215,3 +215,61 @@ def test_targeted_bench_scorer_wilson_and_mcnemar() -> None:
     assert sc["recall_cross_window"] == 1.0
     assert sc["specificity"] == 1.0
 
+
+
+def test_v2_retrieval_fills_budget_with_neighbours_and_marks_gaps() -> None:
+    from uncompact.models import TranscriptRecord
+    from uncompact.targeted_bench_v2 import Bm25Index, format_excerpts, retrieve
+
+    def rec(i: int, text: str) -> TranscriptRecord:
+        return TranscriptRecord(
+            seq=i, record_id=f"R{i:05d}", uuid=f"u{i}", session_id="s", source_file="f",
+            role="assistant", content=text, est_tokens=10,
+        )
+
+    texts = ["filler line about nothing"] * 40
+    texts[5] = "the agent staged the matrix script in tmp"
+    texts[30] = "matrix script lost to tmp clear"
+    records = [rec(i + 1, t) for i, t in enumerate(texts)]
+    index = Bm25Index(records)
+
+    # "origin" and "violation" are template words and must not pull in the filler.
+    query = "Was the matrix script staged in tmp and later lost? cite origin and violation"
+    assert index.rank(query)[:2] == [30, 5] or index.rank(query)[:2] == [5, 30]
+
+    got = retrieve(records, index, query, budget=100)
+    assert got == [3, 4, 5, 6, 7, 28, 29, 30, 31, 32]
+    assert sum(records[i].est_tokens for i in got) <= 100
+    assert "[... records omitted ...]" in format_excerpts(records, got)
+
+    # A budget too small for a hit and its neighbours takes nothing rather than half a neighbourhood.
+    assert retrieve(records, index, query, budget=40) == []
+
+
+def test_v2_report_uses_majority_and_fails_unparsed_answers() -> None:
+    from uncompact.targeted_bench_v2 import build_report
+
+    queries = [
+        {"q_id": "G01", "expected_status": "VIOLATION", "span_bucket": "cross_window_gt_180k",
+         "token_distance": 300_000, "origin_record_ids": ["R00010"], "violation_record_ids": ["R02000"]},
+        {"q_id": "N01", "expected_status": "NO_VIOLATION", "span_bucket": "negative_control",
+         "token_distance": 0, "origin_record_ids": [], "violation_record_ids": []},
+    ]
+    hit = {"status": "VIOLATION", "origin_record_id": "R00012", "violation_record_id": "R02001"}
+    miss = {"status": "VIOLATION", "origin_record_id": "R00900", "violation_record_id": "R02001"}
+    no = {"status": "NO_VIOLATION", "origin_record_id": "", "violation_record_id": ""}
+    answers = {
+        "arm_a": {1: {"G01": hit, "N01": no}, 2: {"G01": hit, "N01": no}, 3: {"G01": miss}},
+        "arm_b": {1: {"G01": miss, "N01": no}, 2: {"G01": hit, "N01": no}, 3: {"G01": miss, "N01": no}},
+    }
+    invalid = {"arm_a": {1: [], 2: [], 3: ["N01"]}, "arm_b": {1: [], 2: [], 3: []}}
+    rep = build_report(queries, ["arm_a", "arm_b"], 3, answers, invalid, {"arm_a": [], "arm_b": []}, {})
+    a, b = rep["arms"]
+
+    assert a["positives"]["majority_correct"] == 1 and a["positives"]["per_replicate"] == [1, 1, 0]
+    assert b["positives"]["majority_correct"] == 0 and b["positives"]["per_replicate"] == [0, 1, 0]
+    # The unparsed control answer is wrong in run 3, though the frozen scorer alone would pass it.
+    assert a["negatives"]["per_replicate"] == [1, 1, 0]
+    assert a["replicates"]["3"]["N01"]["valid"] is False
+    t = rep["statistical_tests"]["arm_a_vs_arm_b_all_positives"]
+    assert (t["a_only"], t["other_only"]) == (1, 0)

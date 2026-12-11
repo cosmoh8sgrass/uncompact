@@ -119,6 +119,7 @@ class SubQClient:
         save_raw_path: Path | None = None,
         on_chunk: Any | None = None,
         max_retries: int = 6,
+        retry_empty: bool = True,
     ) -> tuple[str, ApiUsageRecord, dict[str, Any]]:
         """Run SubQ Savant 1.4 using Files API + Streaming Chat Completions (`stream=True`).
 
@@ -196,7 +197,7 @@ class SubQClient:
                 content, raw_obj, usage = self._post_stream(payload, label, t0, on_chunk=on_chunk)
                 raw_obj["file_id"] = resolved_fid
 
-                if not content.strip() and attempt < max_retries - 1:
+                if retry_empty and not content.strip() and attempt < max_retries - 1:
                     if on_chunk:
                         on_chunk(
                             "retry",

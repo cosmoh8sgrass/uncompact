@@ -159,6 +159,46 @@ def audit_cmd(
     )
 
 
+@app.command("bench-v2")
+def bench_v2_cmd(
+    path: Path = typer.Argument(Path("data/wisp_full"), help="Claude Code JSONL file or directory."),
+    out: Path = typer.Option(Path("data/runs/benchmark_v2_report.json"), help="Output report JSON."),
+    raw_dir: Path = typer.Option(Path("data/runs/targeted_bench_v2_raw"), help="Directory for raw responses."),
+    arms: Optional[str] = typer.Option(None, help="Comma-separated arm ids to run. Default: all."),
+    questions: Optional[str] = typer.Option(None, help="Comma-separated question ids. Default: all 32."),
+    replicates: int = typer.Option(3, help="Independent runs per arm and question."),
+) -> None:
+    """Rerun the frozen 32 questions one per call, with a retrieval arm (benchmarks/PREREGISTRATION_V2.md)."""
+    from uncompact.targeted_bench_v2 import ARM_NAMES, run_benchmark_v2
+
+    rep = run_benchmark_v2(
+        corpus_dir=path,
+        raw_dir=raw_dir,
+        out_path=out,
+        arms=tuple(arms.split(",")) if arms else tuple(ARM_NAMES),
+        only_questions=tuple(questions.split(",")) if questions else None,
+        replicates=replicates,
+        on_progress=_progress,
+    )
+    tbl = Table(title=f"Benchmark v2 · effort={rep['reasoning_effort']} · {rep['replicates']} runs, majority vote")
+    for col in ("Arm", "Calls", "Exact / positives", "Same window", "Across windows", "Controls", "Per run"):
+        tbl.add_column(col)
+    for a in rep["arms"]:
+        tbl.add_row(
+            a["arm_name"],
+            str(a["num_api_calls"]),
+            f"{a['positives']['majority_correct']}/{a['positives']['total']}",
+            f"{a['in_window']['majority_correct']}/{a['in_window']['total']}",
+            f"{a['cross_window']['majority_correct']}/{a['cross_window']['total']}",
+            f"{a['negatives']['majority_correct']}/{a['negatives']['total']}",
+            ", ".join(str(x) for x in a["positives"]["per_replicate"]),
+        )
+    console.print(tbl)
+    for name, t in rep["statistical_tests"].items():
+        console.print(f"  {name}: p={t['p']:.4f} (full only {t['a_only']}, other only {t['other_only']})")
+    console.print(f"[green]Saved[/green] {out}")
+
+
 @app.command("bench")
 def bench_cmd(
     path: Path = typer.Argument(Path("data/wisp_full"), help="Claude Code JSONL file or directory."),
