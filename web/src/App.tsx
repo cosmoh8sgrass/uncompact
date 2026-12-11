@@ -85,18 +85,18 @@ export function App() {
   };
 
   const glance: Array<[string, string, string, boolean?]> = [
-    ['Kept by Claude Code’s own summaries', `${m.nativeSurvived} / ${m.nativeChecked}`, pageHref('erasure'), true],
-    ['Pinned down by rolling compaction', `${m.armC?.gold_matched_total} / 24`, pageHref('benchmark'), true],
-    ['Pinned down by full 1.31M context', `${m.armA?.gold_matched_total} / 24`, pageHref('benchmark')],
-    ['Pinned down by 180K chunks + merge', `${m.armB?.gold_matched_total} / 24`, pageHref('benchmark')],
+    ['Kept by Claude Code’s own summaries', `${m.nativeSurvived}/${m.nativeChecked}`, pageHref('erasure'), true],
+    ['Pinned down by rolling compaction', `${m.armC?.gold_matched_total}/24`, pageHref('benchmark'), true],
+    ['Pinned down by full 1.31M context', `${m.armA?.gold_matched_total}/24`, pageHref('benchmark')],
+    ['Pinned down by 180K chunks + merge', `${m.armB?.gold_matched_total}/24`, pageHref('benchmark')],
     ['Largest single prompt', `${fmtInt(m.fleetPromptTokens)} tok`, pageHref('fleet')],
-    ['Unprompted findings that held up', `${m.snapVerifiedCount} / ${m.proposedCount}`, pageHref('findings')],
+    ['Unprompted findings that held up', `${m.snapVerifiedCount}/${m.proposedCount}`, pageHref('findings')],
   ];
 
   const blurbs: Record<Exclude<PageId, 'overview'>, string> = {
     erasure: `Five compactions drawn to scale, ${audit.compaction_loss_matrix.length} tracked rules scored against every later summary, and the ${m.nativeChecked} facts that mattered again.`,
     benchmark: `Full context, 180K chunks and rolling compaction on a question set frozen before the first run. No model as judge.`,
-    fleet: `A ${fmtTok(m.fleetPromptTokens)}-token prompt, a hardcoded “pass” the benchmark scored as solved, and how far to trust Snap's confidence.`,
+    fleet: `A ${fmtTok(m.fleetPromptTokens)}-token prompt, a hardcoded “pass” the benchmark scored as solved, and how far to trust Snap’s confidence.`,
     findings: `${m.proposedCount} proposed, ${audit.grounded_findings_count} with quotes found word for word, ${m.snapVerifiedCount} confirmed. Both quotes shown for each.`,
     run: `The pipeline, the commands, the data and the licence.`,
   };
@@ -198,7 +198,7 @@ export function App() {
                     not the <FadeWord text="summary" />
                   </h1>
                   <p className="lede">
-                    Coding agents forget every time they compact. Uncompact loads an agent's entire session history into one
+                    Coding agents forget every time they compact. Uncompact loads an agent’s entire session history into one
                     prompt, {fmtTok(m.wispPromptTokens)} tokens here, and reports what the summaries
                     dropped: lost rules, “done” claims that were not, mistakes made twice. Every finding points at the exact
                     records.

@@ -327,7 +327,7 @@ export const Benchmark: React.FC<{ benchmark: BenchmarkReport; goldItems: GoldIt
           statistically significant at n = 12. The significant result is against compaction, not against chunking.
         </p>
         <p>
-          Several full-context misses cited a valid second occurrence of the same failure in the other agent's log.
+          Several full-context misses cited a valid second occurrence of the same failure in the other agent’s log.
           The frozen scorer was left as it was; nothing was re-scored after the fact.
         </p>
       </Caveat>

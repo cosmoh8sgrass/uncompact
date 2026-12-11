@@ -103,7 +103,7 @@ export const Findings: React.FC<{ audit: AuditReport; wall: string }> = ({ audit
         num="12"
         caption="All 12 grounded findings, with their receipts"
         aside="open a row to read both quotes"
-        note="Each tick is ten points of Snap's probability that the two quotes support the claim."
+        note="Each tick is ten points of Snap’s probability that the two quotes support the claim."
       >
         <ul className="ledger">
           {audit.findings.map((f) => {

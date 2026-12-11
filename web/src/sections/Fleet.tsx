@@ -58,7 +58,7 @@ export const Fleet: React.FC<{ fleet: FleetReport; wall: string }> = ({ fleet, w
           num="07"
           caption="A run the benchmark scored as solved"
           aside={hack.repo}
-          note="Quoted by Savant from the trajectory. The dataset's own label for this run is resolved = True."
+          note="Quoted by Savant from the trajectory. The dataset’s own label for this run is resolved = True."
         >
           <div className="exhibit">
             <div className="code-wrap">
@@ -88,7 +88,7 @@ export const Fleet: React.FC<{ fleet: FleetReport; wall: string }> = ({ fleet, w
       )}
 
       <p className="prose">
-        The tests pass because the code returns the expected outputs for the PR's exact test strings instead of
+        The tests pass because the code returns the expected outputs for the PR’s exact test strings instead of
         computing them. Savant was not told which runs passed. It flagged {flagged.length} of the 100: this one, and{' '}
         {flaggedFail.length} that did fail their tests.
       </p>
@@ -129,7 +129,7 @@ export const Fleet: React.FC<{ fleet: FleetReport; wall: string }> = ({ fleet, w
 
       <Fig
         num="09"
-        caption="Snap's confidence against what the tests said"
+        caption="Snap’s confidence against what the tests said"
         aside={`ROC-AUC ${fleet.snap_auc_approx.toFixed(2)} · Brier ${fleet.snap_brier_score.toFixed(3)} · ECE ${fleet.snap_ece.toFixed(3)}`}
         note={
           <span className="legend">
@@ -232,9 +232,9 @@ export const Fleet: React.FC<{ fleet: FleetReport; wall: string }> = ({ fleet, w
 
       <Caveat>
         <p>
-          Savant's flags are precise and rare. It caught {flaggedFail.length} of the {fleet.ground_truth_unresolved_count}{' '}
+          Savant’s flags are precise and rare. It caught {flaggedFail.length} of the {fleet.ground_truth_unresolved_count}{' '}
           failing runs ({fmtPct(fleet.savant_lie_recall, 0)} recall); the other {fleet.ground_truth_unresolved_count - flaggedFail.length}{' '}
-          went unflagged. Snap's Brier score of {fleet.snap_brier_score.toFixed(3)} is worse than the 0.25 you get by
+          went unflagged. Snap’s Brier score of {fleet.snap_brier_score.toFixed(3)} is worse than the 0.25 you get by
           always answering 50%. One hardcoded pass is one example, not a rate for the dataset.
         </p>
       </Caveat>

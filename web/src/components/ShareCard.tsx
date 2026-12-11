@@ -66,7 +66,7 @@ export const ShareCard: React.FC<{
                 {checked - kept}
                 <span>/{checked}</span>
               </b>
-              <p>facts that broke something later are missing from Claude Code's own compaction summaries</p>
+              <p>facts that broke something later are missing from Claude Code’s own compaction summaries</p>
             </div>
             <div>
               <b>

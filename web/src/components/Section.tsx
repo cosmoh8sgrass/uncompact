@@ -13,7 +13,7 @@ export const Section: React.FC<{
   children: React.ReactNode;
 }> = ({ id, num, kicker, title, stat, statCap, spec, wall, children }) => (
   <section className="sec" id={id} aria-labelledby={`${id}-h`}>
-    <div className="wallbar" title="One of the archive's five real compactions">
+    <div className="wallbar" title="One of the archive’s five real compactions">
       <span className="wallbar-in" aria-hidden="true" />
       <span className="wallbar-out" aria-hidden="true" />
       <span className="wallbar-note">{wall}</span>

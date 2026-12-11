@@ -33,7 +33,7 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
           <span>/{checked}</span>
         </>
       }
-      statCap="facts that caused a failure later are not in Claude Code's own compaction summaries."
+      statCap="facts that caused a failure later are not in Claude Code’s own compaction summaries."
       spec={[
         ['Judge', 'Snap 1.3 · noul ≥ 0.50'],
         ['Facts', `${checked} hand-picked + ${facts.length} tracked`],
@@ -51,7 +51,7 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
         num="02"
         caption="Five compactions, to scale"
         aside="context in → summary out"
-        note="Context sizes are Claude Code's own pre-compaction counts; summary sizes are estimated from the summary text."
+        note="Context sizes are Claude Code’s own pre-compaction counts; summary sizes are estimated from the summary text."
       >
         <div className="squeeze">
           {comps.map((c) => {
@@ -88,7 +88,7 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
         aside={`${facts.length} facts × ${bounds.length} later summaries`}
         note={
           <>
-            Each tick is ten points of Snap 1.3's probability that the summary preserves the fact. A dash means the
+            Each tick is ten points of Snap 1.3’s probability that the summary preserves the fact. A dash means the
             fact had not been stated yet. No tracked fact predates C1.
           </>
         }
@@ -152,7 +152,7 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
 
       <p className="prose">
         The one compaction the harness triggered by itself, {auto?.boundary_id}, is the column that empties: three
-        rules sitting at 85–94% in the summary before it fall under 2%. One of those is the agent's own rule to
+        rules sitting at 85–94% in the summary before it fall under 2%. One of those is the agent’s own rule to
         separate “commanded” from “confirmed”, which it had already broken once, 51K tokens after writing it. A fourth
         rule holds through {auto?.boundary_id} and is dropped by C5.
       </p>

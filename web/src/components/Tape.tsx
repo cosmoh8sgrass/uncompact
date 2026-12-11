@@ -15,7 +15,7 @@ const H = AXIS_Y + 24;
 
 const CATEGORY: Record<string, string> = {
   compaction_erasure: 'compaction erasure',
-  false_done: 'false "done"',
+  false_done: 'false “done”',
   repeat_thrash: 'repeated mistake',
   lost_constraint: 'lost constraint',
   reversed_decision: 'reversed decision',
@@ -111,7 +111,7 @@ export const Tape: React.FC<{
                 </>
               ) : (
                 <>
-                  What Claude Code's own summaries kept: <strong>{fmtTok(sumTotal)} tokens</strong> out of{' '}
+                  What Claude Code’s own summaries kept: <strong>{fmtTok(sumTotal)} tokens</strong> out of{' '}
                   {fmtTok(preTotal)} compacted. Of {facts.length} facts that mattered again later,{' '}
                   <strong className="crit">{facts.length - keptCount} are gone</strong>.
                 </>
@@ -274,7 +274,7 @@ export const Tape: React.FC<{
             {fmtTok(maxTok / audit.timeline_buckets.length)}-token slice. Dashed lines are the five real compactions,
             labelled with the context that went in and the summary that came out; the solid sliver after each is that
             summary, to scale. Each arc joins where a fact was established to where it went wrong, for the 12
-            hand-verified cross-compaction items (G13–G24). The origin ring is filled in proportion to Snap 1.3's
+            hand-verified cross-compaction items (G13–G24). The origin ring is filled in proportion to Snap 1.3’s
             P(fact is preserved in the native summaries). The axis is a character-based estimate on the deduplicated
             transcript: {fmtTok(maxTok)} estimated is {fmtInt(audit.savant_prompt_tokens)} real prompt tokens.
           </p>
