@@ -101,6 +101,18 @@ export function App() {
     run: `The pipeline, the commands, the data and the licence.`,
   };
 
+  /* The sidebar carries each part's headline number, so it is in view on every page. */
+  const stats: Partial<Record<PageId, string>> = {
+    erasure: `${m.nativeChecked - m.nativeSurvived}/${m.nativeChecked}`,
+    benchmark: `${m.armC?.gold_matched_total}/${m.armC?.gold_total}`,
+    fleet: fmtTok(m.fleetPromptTokens),
+    findings: `${m.snapVerifiedCount}/${m.proposedCount}`,
+  };
+  const sideItems: Array<{ id: PageId; n: string; label: string; stat?: string }> = [
+    { id: 'overview', n: '00', label: 'Overview' },
+    ...PAGES.map((p, i) => ({ id: p.id, n: String(i + 1).padStart(2, '0'), label: p.label, stat: stats[p.id] })),
+  ];
+
   const walls = audit.compactions.map(
     (c, i) =>
       `Compaction ${i + 1} of ${audit.compactions.length} · ${c.trigger} · ${fmtInt(c.pre_tokens ?? 0)} → ${fmtInt(c.summary_est_tokens)} tokens`
@@ -108,133 +120,168 @@ export function App() {
 
   return (
     <>
-      <header className="top">
-        <div className="top-in">
+      <div className="shell">
+        <aside className="side">
           <a className="brand" href={pageHref('overview')} aria-label="Uncompact, overview">
             <Mark />
             uncompact
           </a>
-          <nav className="top-nav" aria-label="Sections">
-            <a href={pageHref('overview')} className={page === 'overview' ? 'is-here' : ''}>
-              Overview
-            </a>
-            {PAGES.map((p) => (
-              <a key={p.id} href={pageHref(p.id)} className={page === p.id ? 'is-here' : ''} aria-current={page === p.id ? 'page' : undefined}>
-                {p.label}
+          <nav className="side-nav" aria-label="Report pages">
+            {sideItems.map((it) => (
+              <a
+                key={it.id}
+                href={pageHref(it.id)}
+                className={page === it.id ? 'is-here' : ''}
+                aria-current={page === it.id ? 'page' : undefined}
+              >
+                <i className="side-tick" aria-hidden="true" />
+                <span className="side-n">{it.n}</span>
+                <span className="side-l">{it.label}</span>
+                {it.stat && <span className="side-s">{it.stat}</span>}
               </a>
             ))}
           </nav>
-          <div className="top-actions">
-            <button type="button" className="link-btn top-card" onClick={() => setCardOpen(true)}>
+          <div className="side-foot">
+            <button type="button" className="link-btn" onClick={() => setCardOpen(true)}>
               Share card
             </button>
             <button type="button" className="link-btn" onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>
-              {mode === 'light' ? 'Dark' : 'Light'}
+              {mode === 'light' ? 'Dark mode' : 'Light mode'}
             </button>
-            <a className="btn btn-solid" href={REPO} target="_blank" rel="noreferrer">
+            <a className="link-btn" href={REPO} target="_blank" rel="noreferrer">
               GitHub ↗
             </a>
           </div>
-        </div>
-      </header>
+        </aside>
 
-      <main className="wrap">
-        {page === 'overview' && (
-          <>
-            <section className="hero">
-              <div className="hero-copy">
-                <p className="eyebrow">An agent flight recorder, built on SubQ Savant 1.4 and Snap 1.3</p>
-                <h1 className="h1">
-                  Read the
-                  <br />
-                  <span className="whole">whole tape</span>,
-                  <br />
-                  not the <FadeWord text="summary" />
-                </h1>
-                <p className="lede">
-                  Coding agents forget every time they compact. Uncompact loads an agent's entire session history into one
-                  prompt, {fmtTok(m.wispPromptTokens)} tokens here, and reports what the summaries
-                  dropped: lost rules, “done” claims that were not, mistakes made twice. Every finding points at the exact
-                  records.
-                </p>
-                <div className="cli">
-                  <span className="cli-p">$</span>
-                  <code>{cli}</code>
-                  <button type="button" onClick={copyCli}>
-                    {copied ? 'Copied' : 'Copy'}
-                  </button>
+        <header className="top">
+          <div className="top-in">
+            <a className="brand" href={pageHref('overview')} aria-label="Uncompact, overview">
+              <Mark />
+              uncompact
+            </a>
+            <nav className="top-nav" aria-label="Sections">
+              <a href={pageHref('overview')} className={page === 'overview' ? 'is-here' : ''}>
+                Overview
+              </a>
+              {PAGES.map((p) => (
+                <a key={p.id} href={pageHref(p.id)} className={page === p.id ? 'is-here' : ''} aria-current={page === p.id ? 'page' : undefined}>
+                  {p.label}
+                </a>
+              ))}
+            </nav>
+            <div className="top-actions">
+              <button type="button" className="link-btn top-card" onClick={() => setCardOpen(true)}>
+                Share card
+              </button>
+              <button type="button" className="link-btn" onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>
+                {mode === 'light' ? 'Dark' : 'Light'}
+              </button>
+              <a className="btn btn-solid" href={REPO} target="_blank" rel="noreferrer">
+                GitHub ↗
+              </a>
+            </div>
+          </div>
+        </header>
+
+        <main className="wrap">
+          {page === 'overview' && (
+            <>
+              <section className="hero">
+                <div className="hero-copy">
+                  <p className="eyebrow">An agent flight recorder, built on SubQ Savant 1.4 and Snap 1.3</p>
+                  <h1 className="h1">
+                    Read the
+                    <br />
+                    <span className="whole">whole tape</span>,
+                    <br />
+                    not the <FadeWord text="summary" />
+                  </h1>
+                  <p className="lede">
+                    Coding agents forget every time they compact. Uncompact loads an agent's entire session history into one
+                    prompt, {fmtTok(m.wispPromptTokens)} tokens here, and reports what the summaries
+                    dropped: lost rules, “done” claims that were not, mistakes made twice. Every finding points at the exact
+                    records.
+                  </p>
+                  <div className="cli">
+                    <span className="cli-p">$</span>
+                    <code>{cli}</code>
+                    <button type="button" onClick={copyCli}>
+                      {copied ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              <div className="glance">
-                <p className="glance-title">Results at a glance, the unflattering ones included</p>
-                <ul>
-                  {glance.map(([what, value, href, bad]) => (
-                    <li key={what}>
-                      <a href={href}>
-                        <span>{what}</span>
-                        <b className={bad ? 'crit' : ''}>{value}</b>
+                <div className="glance">
+                  <p className="glance-title">Results at a glance, the unflattering ones included</p>
+                  <ul>
+                    {glance.map(([what, value, href, bad]) => (
+                      <li key={what}>
+                        <a href={href}>
+                          <span>{what}</span>
+                          <b className={bad ? 'crit' : ''}>{value}</b>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="glance-note">
+                    Two public MIT archives. No model judges the benchmark. Questions and scorer were committed before the
+                    first run.
+                  </p>
+                </div>
+              </section>
+
+              <Tape
+                audit={audit}
+                benchmark={benchmark}
+                goldItems={goldItems}
+                uncompacted={uncompacted}
+                onToggle={() => setUncompacted((v) => !v)}
+              />
+
+              <nav className="contents" aria-label="The report">
+                <h2 className="contents-h">The report, in five parts</h2>
+                <ol>
+                  {PAGES.map((p, i) => (
+                    <li key={p.id}>
+                      <a href={pageHref(p.id)}>
+                        <span className="contents-n">{String(i + 1).padStart(2, '0')}</span>
+                        <span className="contents-t">
+                          <b>{p.title}</b>
+                          <span>{blurbs[p.id]}</span>
+                        </span>
+                        <span className="contents-go" aria-hidden="true">
+                          {p.label} →
+                        </span>
                       </a>
                     </li>
                   ))}
-                </ul>
-                <p className="glance-note">
-                  Two public MIT archives. No model judges the benchmark. Questions and scorer were committed before the
-                  first run.
-                </p>
-              </div>
-            </section>
+                </ol>
+              </nav>
+            </>
+          )}
 
-            <Tape
-              audit={audit}
-              benchmark={benchmark}
-              goldItems={goldItems}
-              uncompacted={uncompacted}
-              onToggle={() => setUncompacted((v) => !v)}
-            />
+          {page === 'erasure' && <Erasure audit={audit} benchmark={benchmark} wall={walls[0]} />}
+          {page === 'benchmark' && <Benchmark benchmark={benchmark} goldItems={goldItems} wall={walls[1]} />}
+          {page === 'fleet' && <Fleet fleet={fleet} wall={walls[2]} />}
+          {page === 'findings' && <Findings audit={audit} wall={walls[3]} />}
+          {page === 'run' && <RunIt audit={audit} wall={walls[4]} />}
 
-            <nav className="contents" aria-label="The report">
-              <h2 className="contents-h">The report, in five parts</h2>
-              <ol>
-                {PAGES.map((p, i) => (
-                  <li key={p.id}>
-                    <a href={pageHref(p.id)}>
-                      <span className="contents-n">{String(i + 1).padStart(2, '0')}</span>
-                      <span className="contents-t">
-                        <b>{p.title}</b>
-                        <span>{blurbs[p.id]}</span>
-                      </span>
-                      <span className="contents-go" aria-hidden="true">
-                        {p.label} →
-                      </span>
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </nav>
-          </>
-        )}
+          {page !== 'overview' && <Pager page={page} />}
 
-        {page === 'erasure' && <Erasure audit={audit} benchmark={benchmark} wall={walls[0]} />}
-        {page === 'benchmark' && <Benchmark benchmark={benchmark} goldItems={goldItems} wall={walls[1]} />}
-        {page === 'fleet' && <Fleet fleet={fleet} wall={walls[2]} />}
-        {page === 'findings' && <Findings audit={audit} wall={walls[3]} />}
-        {page === 'run' && <RunIt audit={audit} wall={walls[4]} />}
-
-        {page !== 'overview' && <Pager page={page} />}
-
-        <footer className="foot">
-          <span className="brand">
-            <Mark />
-            uncompact
-          </span>
-          <span>Built for the Contextmaxxing Competition · MIT licence</span>
-          <span>Keys: U flips the tape · T theme · X share card</span>
-          <a href={REPO} target="_blank" rel="noreferrer">
-            github.com/cosmoh8sgrass/uncompact ↗
-          </a>
-        </footer>
-      </main>
+          <footer className="foot">
+            <span className="brand">
+              <Mark />
+              uncompact
+            </span>
+            <span>Built for the Contextmaxxing Competition · MIT licence</span>
+            <span>Keys: U flips the tape · T theme · X share card</span>
+            <a href={REPO} target="_blank" rel="noreferrer">
+              github.com/cosmoh8sgrass/uncompact ↗
+            </a>
+          </footer>
+        </main>
+      </div>
 
       <ShareCard open={cardOpen} onClose={() => setCardOpen(false)} benchmark={benchmark} fleet={fleet} />
     </>

@@ -146,9 +146,121 @@ button {
   overflow-x: auto;
 }
 
-/* ---------- top bar ---------- */
+/* ---------- shell and sidebar ---------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: 216px minmax(0, 1fr);
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.side {
+  position: sticky;
+  top: 0;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 26px 24px 28px 28px;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+}
+
+.side-nav {
+  display: grid;
+  margin-top: 56px;
+}
+
+.side-nav a {
+  display: grid;
+  grid-template-columns: 2px 20px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 0;
+  color: var(--ink-3);
+  text-decoration: none;
+}
+
+/* Same language as the meters: the page you are on stands up, the rest are dots. */
+.side-tick {
+  position: relative;
+  width: 2px;
+  height: 18px;
+}
+
+.side-tick::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 2px;
+  height: 2px;
+  background: var(--ink-4);
+  transition: height 0.15s ease;
+}
+
+.side-nav a:hover {
+  color: var(--ink);
+}
+
+.side-nav a:hover .side-tick::after {
+  height: 9px;
+}
+
+.side-nav a.is-here {
+  color: var(--ink);
+}
+
+.side-nav a.is-here .side-tick::after {
+  height: 18px;
+  background: var(--blue);
+}
+
+.side-n,
+.side-s {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.side-n {
+  color: var(--ink-3);
+}
+
+.side-l {
+  font-size: 15px;
+}
+
+.is-here .side-l {
+  font-weight: 600;
+}
+
+.side-s {
+  color: var(--ink-3);
+}
+
+.is-here .side-s {
+  color: var(--blue-ink);
+}
+
+.side-foot {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 32px;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.side-foot a {
+  text-decoration: none;
+}
+
+/* ---------- top bar (small screens only) ---------- */
 
 .top {
+  display: none;
   position: sticky;
   top: 0;
   z-index: 20;
@@ -243,6 +355,7 @@ button {
 /* ---------- hero ---------- */
 
 .wrap {
+  width: 100%;
   max-width: 1184px;
   margin: 0 auto;
   padding: 0 32px;
@@ -251,7 +364,7 @@ button {
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: 72px;
+  gap: clamp(40px, 5vw, 72px);
   align-items: start;
   padding: 84px 0 76px;
 }
@@ -266,7 +379,7 @@ button {
   margin: 0 0 36px;
   font-family: var(--mono);
   font-weight: 500;
-  font-size: clamp(38px, 5.2vw, 66px);
+  font-size: clamp(38px, 4.4vw, 66px);
   line-height: 1.17;
   letter-spacing: -0.045em;
   word-spacing: -0.2em;
@@ -2252,7 +2365,7 @@ button.sq.is-on {
 
 /* ---------- narrower screens ---------- */
 
-@media (max-width: 1080px) {
+@media (max-width: 1200px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
     gap: 48px;
@@ -2278,28 +2391,7 @@ button.sq.is-on {
   }
 }
 
-@media (max-width: 860px) {
-  .top-in {
-    flex-wrap: wrap;
-    height: auto;
-    gap: 0 24px;
-    padding-top: 12px;
-  }
-
-  .top-nav {
-    order: 3;
-    width: 100%;
-    gap: 22px;
-    margin-top: 8px;
-    overflow-x: auto;
-    white-space: nowrap;
-    scrollbar-width: none;
-  }
-
-  .top-nav a {
-    padding: 4px 0 8px;
-  }
-
+@media (max-width: 1076px) {
   .contents a {
     grid-template-columns: 32px minmax(0, 1fr);
   }
@@ -2392,6 +2484,41 @@ button.sq.is-on {
   .tape-hint {
     width: 100%;
     margin: 6px 0 0;
+  }
+}
+
+@media (max-width: 960px) {
+  .shell {
+    display: block;
+  }
+
+  .side {
+    display: none;
+  }
+
+  .top {
+    display: block;
+  }
+
+  .top-in {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 0 24px;
+    padding-top: 12px;
+  }
+
+  .top-nav {
+    order: 3;
+    width: 100%;
+    gap: 22px;
+    margin-top: 8px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .top-nav a {
+    padding: 4px 0 8px;
   }
 }
 
