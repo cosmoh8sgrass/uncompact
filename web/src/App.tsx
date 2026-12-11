@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import { PAGES, pageHref, useRoute } from './lib/route';
+import type { PageId } from './lib/route';
 import type { AuditReport, BenchmarkReport, FleetReport, GoldItem } from './types';
 import { computeSharedMetrics, fmtInt, fmtTok } from './lib/metrics';
 import { FadeWord, Mark } from './components/Marks';
@@ -18,13 +20,7 @@ import goldData from './data/gold.json';
 type Mode = 'light' | 'dark';
 
 const REPO = 'https://github.com/cosmoh8sgrass/uncompact';
-const NAV: Array<[string, string]> = [
-  ['erasure', 'Erasure'],
-  ['benchmark', 'Benchmark'],
-  ['fleet', 'Fleet'],
-  ['findings', 'Findings'],
-  ['run', 'Run it'],
-];
+const SITE_TITLE = 'Uncompact — read the whole tape, not the summary';
 
 function initialMode(): Mode {
   const q = new URLSearchParams(window.location.search).get('mode');
@@ -49,7 +45,7 @@ export function App() {
   const [mode, setMode] = useState<Mode>(initialMode);
   const [uncompacted, setUncompacted] = useState(params.get('tape') === 'full');
   const [cardOpen, setCardOpen] = useState(params.get('card') === '1');
-  const [here, setHere] = useState<string>('');
+  const page = useRoute();
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -76,20 +72,10 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((e) => {
-          if (e.isIntersecting) setHere(e.target.id);
-        });
-      },
-      { rootMargin: '-30% 0px -60% 0px' }
-    );
-    NAV.forEach(([id]) => {
-      const el = document.getElementById(id);
-      if (el) obs.observe(el);
-    });
-    return () => obs.disconnect();
-  }, []);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const here = PAGES.find((p) => p.id === page);
+    document.title = here ? `${here.label} · Uncompact` : SITE_TITLE;
+  }, [page]);
 
   const cli = 'uncompact audit ./sessions --dry-run';
   const copyCli = () => {
@@ -99,13 +85,21 @@ export function App() {
   };
 
   const glance: Array<[string, string, string, boolean?]> = [
-    ['Kept by Claude Code’s own summaries', `${m.nativeSurvived} / ${m.nativeChecked}`, '#erasure', true],
-    ['Pinned down by rolling compaction', `${m.armC?.gold_matched_total} / 24`, '#benchmark', true],
-    ['Pinned down by full 1.31M context', `${m.armA?.gold_matched_total} / 24`, '#benchmark'],
-    ['Pinned down by 180K chunks + merge', `${m.armB?.gold_matched_total} / 24`, '#benchmark'],
-    ['Largest single prompt', `${fmtInt(m.fleetPromptTokens)} tok`, '#fleet'],
-    ['Unprompted findings that held up', `${m.snapVerifiedCount} / ${m.proposedCount}`, '#findings'],
+    ['Kept by Claude Code’s own summaries', `${m.nativeSurvived} / ${m.nativeChecked}`, pageHref('erasure'), true],
+    ['Pinned down by rolling compaction', `${m.armC?.gold_matched_total} / 24`, pageHref('benchmark'), true],
+    ['Pinned down by full 1.31M context', `${m.armA?.gold_matched_total} / 24`, pageHref('benchmark')],
+    ['Pinned down by 180K chunks + merge', `${m.armB?.gold_matched_total} / 24`, pageHref('benchmark')],
+    ['Largest single prompt', `${fmtInt(m.fleetPromptTokens)} tok`, pageHref('fleet')],
+    ['Unprompted findings that held up', `${m.snapVerifiedCount} / ${m.proposedCount}`, pageHref('findings')],
   ];
+
+  const blurbs: Record<Exclude<PageId, 'overview'>, string> = {
+    erasure: `Five compactions drawn to scale, ${audit.compaction_loss_matrix.length} tracked rules scored against every later summary, and the ${m.nativeChecked} facts that mattered again.`,
+    benchmark: `Full context, 180K chunks and rolling compaction on a question set frozen before the first run. No model as judge.`,
+    fleet: `A ${fmtTok(m.fleetPromptTokens)}-token prompt, a hardcoded “pass” the benchmark scored as solved, and how far to trust Snap's confidence.`,
+    findings: `${m.proposedCount} proposed, ${audit.grounded_findings_count} with quotes found word for word, ${m.snapVerifiedCount} confirmed. Both quotes shown for each.`,
+    run: `The pipeline, the commands, the data and the licence.`,
+  };
 
   const walls = audit.compactions.map(
     (c, i) =>
@@ -116,14 +110,17 @@ export function App() {
     <>
       <header className="top">
         <div className="top-in">
-          <a className="brand" href="#top" aria-label="Uncompact, back to top">
+          <a className="brand" href={pageHref('overview')} aria-label="Uncompact, overview">
             <Mark />
             uncompact
           </a>
           <nav className="top-nav" aria-label="Sections">
-            {NAV.map(([id, label]) => (
-              <a key={id} href={`#${id}`} className={here === id ? 'is-here' : ''}>
-                {label}
+            <a href={pageHref('overview')} className={page === 'overview' ? 'is-here' : ''}>
+              Overview
+            </a>
+            {PAGES.map((p) => (
+              <a key={p.id} href={pageHref(p.id)} className={page === p.id ? 'is-here' : ''} aria-current={page === p.id ? 'page' : undefined}>
+                {p.label}
               </a>
             ))}
           </nav>
@@ -141,64 +138,90 @@ export function App() {
         </div>
       </header>
 
-      <main className="wrap" id="top">
-        <section className="hero">
-          <div className="hero-copy">
-            <p className="eyebrow">An agent flight recorder, built on SubQ Savant 1.4 and Snap 1.3</p>
-            <h1 className="h1">
-              Read the
-              <br />
-              <span className="whole">whole tape</span>,
-              <br />
-              not the <FadeWord text="summary" />
-            </h1>
-            <p className="lede">
-              Coding agents forget every time they compact. Uncompact loads an agent's entire session history into one
-              prompt, {fmtTok(m.wispPromptTokens)} tokens here, and reports what the summaries
-              dropped: lost rules, “done” claims that were not, mistakes made twice. Every finding points at the exact
-              records.
-            </p>
-            <div className="cli">
-              <span className="cli-p">$</span>
-              <code>{cli}</code>
-              <button type="button" onClick={copyCli}>
-                {copied ? 'Copied' : 'Copy'}
-              </button>
-            </div>
-          </div>
+      <main className="wrap">
+        {page === 'overview' && (
+          <>
+            <section className="hero">
+              <div className="hero-copy">
+                <p className="eyebrow">An agent flight recorder, built on SubQ Savant 1.4 and Snap 1.3</p>
+                <h1 className="h1">
+                  Read the
+                  <br />
+                  <span className="whole">whole tape</span>,
+                  <br />
+                  not the <FadeWord text="summary" />
+                </h1>
+                <p className="lede">
+                  Coding agents forget every time they compact. Uncompact loads an agent's entire session history into one
+                  prompt, {fmtTok(m.wispPromptTokens)} tokens here, and reports what the summaries
+                  dropped: lost rules, “done” claims that were not, mistakes made twice. Every finding points at the exact
+                  records.
+                </p>
+                <div className="cli">
+                  <span className="cli-p">$</span>
+                  <code>{cli}</code>
+                  <button type="button" onClick={copyCli}>
+                    {copied ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+              </div>
 
-          <div className="glance">
-            <p className="glance-title">Results at a glance, the unflattering ones included</p>
-            <ul>
-              {glance.map(([what, value, href, bad]) => (
-                <li key={what}>
-                  <a href={href}>
-                    <span>{what}</span>
-                    <b className={bad ? 'crit' : ''}>{value}</b>
-                  </a>
-                </li>
-              ))}
-            </ul>
-            <p className="glance-note">
-              Two public MIT archives. No model judges the benchmark. Questions and scorer were committed before the
-              first run.
-            </p>
-          </div>
-        </section>
+              <div className="glance">
+                <p className="glance-title">Results at a glance, the unflattering ones included</p>
+                <ul>
+                  {glance.map(([what, value, href, bad]) => (
+                    <li key={what}>
+                      <a href={href}>
+                        <span>{what}</span>
+                        <b className={bad ? 'crit' : ''}>{value}</b>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+                <p className="glance-note">
+                  Two public MIT archives. No model judges the benchmark. Questions and scorer were committed before the
+                  first run.
+                </p>
+              </div>
+            </section>
 
-        <Tape
-          audit={audit}
-          benchmark={benchmark}
-          goldItems={goldItems}
-          uncompacted={uncompacted}
-          onToggle={() => setUncompacted((v) => !v)}
-        />
+            <Tape
+              audit={audit}
+              benchmark={benchmark}
+              goldItems={goldItems}
+              uncompacted={uncompacted}
+              onToggle={() => setUncompacted((v) => !v)}
+            />
 
-        <Erasure audit={audit} benchmark={benchmark} wall={walls[0]} />
-        <Benchmark benchmark={benchmark} goldItems={goldItems} wall={walls[1]} />
-        <Fleet fleet={fleet} wall={walls[2]} />
-        <Findings audit={audit} wall={walls[3]} />
-        <RunIt audit={audit} wall={walls[4]} />
+            <nav className="contents" aria-label="The report">
+              <h2 className="contents-h">The report, in five parts</h2>
+              <ol>
+                {PAGES.map((p, i) => (
+                  <li key={p.id}>
+                    <a href={pageHref(p.id)}>
+                      <span className="contents-n">{String(i + 1).padStart(2, '0')}</span>
+                      <span className="contents-t">
+                        <b>{p.title}</b>
+                        <span>{blurbs[p.id]}</span>
+                      </span>
+                      <span className="contents-go" aria-hidden="true">
+                        {p.label} →
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          </>
+        )}
+
+        {page === 'erasure' && <Erasure audit={audit} benchmark={benchmark} wall={walls[0]} />}
+        {page === 'benchmark' && <Benchmark benchmark={benchmark} goldItems={goldItems} wall={walls[1]} />}
+        {page === 'fleet' && <Fleet fleet={fleet} wall={walls[2]} />}
+        {page === 'findings' && <Findings audit={audit} wall={walls[3]} />}
+        {page === 'run' && <RunIt audit={audit} wall={walls[4]} />}
+
+        {page !== 'overview' && <Pager page={page} />}
 
         <footer className="foot">
           <span className="brand">
@@ -206,7 +229,7 @@ export function App() {
             uncompact
           </span>
           <span>Built for the Contextmaxxing Competition · MIT licence</span>
-          <span>Keys: U tape · T theme · X share card</span>
+          <span>Keys: U flips the tape · T theme · X share card</span>
           <a href={REPO} target="_blank" rel="noreferrer">
             github.com/cosmoh8sgrass/uncompact ↗
           </a>
@@ -217,5 +240,30 @@ export function App() {
     </>
   );
 }
+
+const Pager = ({ page }: { page: Exclude<PageId, 'overview'> }) => {
+  const i = PAGES.findIndex((p) => p.id === page);
+  const prev = PAGES[i - 1];
+  const next = PAGES[i + 1];
+  return (
+    <nav className="pager" aria-label="Previous and next part">
+      <a href={pageHref(prev ? prev.id : 'overview')}>
+        <span>← {prev ? `Part ${String(i).padStart(2, '0')}` : 'Back to'}</span>
+        <b>{prev ? prev.label : 'Overview'}</b>
+      </a>
+      {next ? (
+        <a href={pageHref(next.id)} className="pager-next">
+          <span>Part {String(i + 2).padStart(2, '0')} →</span>
+          <b>{next.title}</b>
+        </a>
+      ) : (
+        <a href={pageHref('overview')} className="pager-next">
+          <span>End of the report →</span>
+          <b>Back to the tape</b>
+        </a>
+      )}
+    </nav>
+  );
+};
 
 export default App;

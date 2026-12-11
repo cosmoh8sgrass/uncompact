@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { AuditReport } from '../types';
 import { fmtInt } from '../lib/metrics';
 import { Fig, Section } from '../components/Section';
+import { pageTitle } from '../lib/route';
 
 const LINES: Array<{ c?: string; t: string }> = [
   { c: '# install, then look before anything leaves your machine', t: '' },
@@ -43,7 +44,7 @@ export const RunIt: React.FC<{ audit: AuditReport; wall: string }> = ({ audit, w
       num="05"
       kicker="Run it"
       wall={wall}
-      title="Point it at your own sessions"
+      title={pageTitle('run')}
       stat={<>{fmtInt(r.total_replacements)}</>}
       statCap="secrets and addresses were replaced locally in this archive before a single token was uploaded."
       spec={[

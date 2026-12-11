@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { ArmRunMetrics, BenchmarkReport, GoldItem } from '../types';
 import { cleanTitle, fmtCi, fmtInt, fmtTok } from '../lib/metrics';
 import { Caveat, Fig, Section } from '../components/Section';
+import { pageTitle } from '../lib/route';
 
 type Outcome = 'exact' | 'detected' | 'missed' | 'abstained' | 'false-alarm';
 
@@ -79,7 +80,7 @@ export const Benchmark: React.FC<{ benchmark: BenchmarkReport; goldItems: GoldIt
       num="02"
       kicker="Benchmark"
       wall={wall}
-      title="Same 32 questions, three ways to remember"
+      title={pageTitle('benchmark')}
       stat={
         <>
           0<span>/24</span>

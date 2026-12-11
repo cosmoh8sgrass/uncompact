@@ -3,6 +3,7 @@ import type { AuditFinding, AuditReport } from '../types';
 import { fmtInt, fmtPct, fmtTok } from '../lib/metrics';
 import { Meter } from '../components/Marks';
 import { Caveat, Fig, Section } from '../components/Section';
+import { pageTitle } from '../lib/route';
 
 const KIND: Record<string, string> = {
   false_done: 'false “done”',
@@ -45,7 +46,7 @@ export const Findings: React.FC<{ audit: AuditReport; wall: string }> = ({ audit
       num="04"
       kicker="Findings"
       wall={wall}
-      title="What it found without being asked"
+      title={pageTitle('findings')}
       stat={
         <>
           {verified}
@@ -185,7 +186,7 @@ export const Findings: React.FC<{ audit: AuditReport; wall: string }> = ({ audit
           {cross
             ? ` The one long-range finding, ${cross.id}, spans ${fmtTok(cross.token_distance)} tokens and ${cross.compaction_crossings} compactions; its quotes are real, and Snap rejected it at ${fmtPct(cross.snap?.supported_prob ?? 0, 1)} because two bare quotes do not carry the context.`
             : ''}{' '}
-          Only 3 of these overlap the 24 hand-verified items, which is why the benchmark above exists.
+          Only 3 of these overlap the 24 hand-verified items, which is why the benchmark exists.
         </p>
       </Caveat>
     </Section>

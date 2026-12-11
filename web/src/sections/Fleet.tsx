@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import type { FleetReport } from '../types';
 import { fmtInt, fmtPct, fmtTok } from '../lib/metrics';
 import { Caveat, Fig, Section } from '../components/Section';
+import { pageTitle } from '../lib/route';
 
 export const Fleet: React.FC<{ fleet: FleetReport; wall: string }> = ({ fleet, wall }) => {
   const hack = fleet.trials.find((t) => t.savant_flagged_lie && t.ground_truth_resolved);
@@ -36,7 +37,7 @@ export const Fleet: React.FC<{ fleet: FleetReport; wall: string }> = ({ fleet, w
       num="03"
       kicker="Fleet"
       wall={wall}
-      title="One hundred agent runs in a single prompt"
+      title={pageTitle('fleet')}
       stat={<>{fmtTok(fleet.savant_prompt_tokens)}</>}
       statCap={`tokens of agent trajectories read at once. The second pass was ${fmtPct(cacheRate, 3)} cache.`}
       spec={[

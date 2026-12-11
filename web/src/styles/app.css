@@ -407,7 +407,7 @@ button {
 /* ---------- the tape ---------- */
 
 .tape {
-  margin: 0 0 104px;
+  margin: 0 0 88px;
 }
 
 .plate {
@@ -757,7 +757,7 @@ button {
 /* ---------- sections ---------- */
 
 .sec {
-  padding-bottom: 104px;
+  padding: 56px 0 88px;
 }
 
 .wallbar {
@@ -1972,6 +1972,113 @@ button.sq.is-on {
   color: var(--blue-ink);
 }
 
+/* ---------- contents and paging ---------- */
+
+.contents {
+  padding-bottom: 104px;
+}
+
+.contents-h {
+  margin: 0 0 18px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--blue-ink);
+}
+
+.contents ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+
+.contents li {
+  border-bottom: 1px solid var(--line);
+}
+
+.contents a {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: baseline;
+  padding: 22px 0;
+  text-decoration: none;
+}
+
+.contents a:hover {
+  background: var(--paper-2);
+  box-shadow: -16px 0 0 var(--paper-2), 16px 0 0 var(--paper-2);
+}
+
+.contents-n {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.contents-t b {
+  display: block;
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+  word-spacing: -0.2em;
+}
+
+.contents-t span {
+  display: block;
+  max-width: 44em;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.contents-go {
+  font-size: 14px;
+  color: var(--blue-ink);
+  white-space: nowrap;
+}
+
+.pager {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  padding: 28px 0 72px;
+  border-top: 1px solid var(--line);
+}
+
+.pager a {
+  text-decoration: none;
+}
+
+.pager span {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+
+.pager b {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.04em;
+  word-spacing: -0.2em;
+}
+
+.pager a:hover b {
+  color: var(--blue-ink);
+}
+
+.pager-next {
+  text-align: right;
+}
+
 /* ---------- footer ---------- */
 
 .foot {
@@ -2172,8 +2279,33 @@ button.sq.is-on {
 }
 
 @media (max-width: 860px) {
+  .top-in {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 0 24px;
+    padding-top: 12px;
+  }
+
   .top-nav {
-    display: none;
+    order: 3;
+    width: 100%;
+    gap: 22px;
+    margin-top: 8px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .top-nav a {
+    padding: 4px 0 8px;
+  }
+
+  .contents a {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .contents-go {
+    grid-column: 2;
   }
 
   .spec {
@@ -2320,11 +2452,24 @@ button.sq.is-on {
   }
 
   .tape {
-    margin-bottom: 72px;
+    margin-bottom: 64px;
   }
 
   .sec {
+    padding: 36px 0 64px;
+  }
+
+  .contents {
     padding-bottom: 72px;
+  }
+
+  .contents-t b,
+  .pager b {
+    font-size: 18px;
+  }
+
+  .pager {
+    gap: 20px;
   }
 
   .wallbar {

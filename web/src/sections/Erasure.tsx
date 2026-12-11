@@ -3,6 +3,7 @@ import type { AuditReport, BenchmarkReport } from '../types';
 import { cleanTitle, fmtInt, fmtPct, fmtTok } from '../lib/metrics';
 import { Meter } from '../components/Marks';
 import { Caveat, Fig, Section } from '../components/Section';
+import { pageTitle } from '../lib/route';
 
 export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport; wall: string }> = ({
   audit,
@@ -25,7 +26,7 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
       num="01"
       kicker="Erasure"
       wall={wall}
-      title="What the summaries dropped"
+      title={pageTitle('erasure')}
       stat={
         <>
           {checked - kept}
@@ -160,7 +161,7 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
         num="04"
         caption={`${checked} facts that mattered again, checked against the native summaries`}
         aside={`${kept} kept · ${checked - kept} lost`}
-        note="These are the same 12 cross-compaction items as the arcs in Fig. 1, scored against all five summaries."
+        note="These are the same 12 cross-compaction items as the arcs on the tape (Fig. 1, on the overview), scored against all five summaries."
       >
         <ol className="kept-list">
           {details.map((d) => (
@@ -179,7 +180,7 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
           The three rules that vanished at {auto?.boundary_id} are back at 98.7–99.6% in C5, a manual compaction, so
           this is a window of amnesia and not a permanent loss. The 12 facts were picked by hand because they crossed
           a compaction; this measures those facts, not a rate for all facts. Snap is the scorer here, unlike the
-          benchmark below, which uses no model as judge.
+          benchmark, which uses no model as judge.
         </p>
       </Caveat>
     </Section>
