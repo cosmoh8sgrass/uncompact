@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import type { AuditReport } from '../types';
 import { fmtInt } from '../lib/metrics';
+import { CopyButton } from '../components/Bits';
 import { Fig, Section } from '../components/Section';
+import type { Wall } from '../components/Section';
 import { pageTitle } from '../lib/route';
 
 const LINES: Array<{ c?: string; t: string }> = [
@@ -19,24 +21,29 @@ const LINES: Array<{ c?: string; t: string }> = [
   { t: 'uncompact ask data/wisp_full "Did the agent claim something was verified before running it?"' },
 ];
 
-const STEPS: Array<[string, string, string]> = [
-  ['Parse', 'Claude Code JSONL', 'Deduplicates tool results and forked sessions, finds every compaction.'],
-  ['Redact', 'on your machine', 'Emails, secrets, passwords and IPs are replaced before upload.'],
-  ['Upload', 'POST /v1/files', 'The whole tape goes up once. Later calls reuse the file and its cache.'],
-  ['Read', 'Savant 1.4', 'One streaming request holds the entire session, up to 4M tokens.'],
-  ['Ground', 'plain Python', 'Every cited record ID and quote must exist, or the finding is dropped.'],
-  ['Check', 'Snap 1.3', 'A second model scores each claim from the two quotes alone.'],
+/* Where each step runs is the privacy story: nothing reaches the API until the second step has run on your machine. */
+const STEPS: Array<[name: string, how: string, what: string, where: 'local' | 'api']> = [
+  ['Parse', 'Claude Code JSONL', 'Deduplicates tool results and forked sessions, finds every compaction.', 'local'],
+  ['Redact', 'on your machine', 'Emails, secrets, passwords and IPs are replaced before upload.', 'local'],
+  ['Upload', 'POST /v1/files', 'The whole tape goes up once. Later calls reuse the file and its cache.', 'api'],
+  ['Read', 'Savant 1.4', 'One streaming request holds the entire session, up to 4M tokens.', 'api'],
+  ['Ground', 'plain Python', 'Every cited record ID and quote must exist, or the finding is dropped.', 'local'],
+  ['Check', 'Snap 1.3', 'A second model scores each claim from the two quotes alone.', 'api'],
 ];
 
-export const RunIt: React.FC<{ audit: AuditReport; wall: string }> = ({ audit, wall }) => {
-  const [copied, setCopied] = useState(false);
+const REDACTED: Record<string, string> = {
+  email: 'email addresses',
+  env_secret: 'secrets in environment variables',
+  password_inline: 'passwords typed inline',
+  ipv4: 'IPv4 addresses',
+};
+
+export const RunIt: React.FC<{ audit: AuditReport; wall: Wall; repo: string }> = ({ audit, wall, repo }) => {
   const r = audit.redaction;
-  const copy = () => {
-    const text = LINES.filter((l) => l.t).map((l) => l.t).join('\n');
-    navigator.clipboard?.writeText(text).catch(() => {});
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
-  };
+  const all = LINES.filter((l) => l.t)
+    .map((l) => l.t)
+    .join('\n');
+  const cats = Object.entries(r.by_category).sort((a, b) => b[1] - a[1]);
 
   return (
     <Section
@@ -63,62 +70,111 @@ export const RunIt: React.FC<{ audit: AuditReport; wall: string }> = ({ audit, w
       <Fig
         num="13"
         caption="From a folder of logs to a checked finding"
-        aside="redaction is on by default"
+        aside="redaction runs before anything is uploaded"
+        wide
+        note={
+          <span className="legend">
+            <span>
+              <i className="where where-local" /> runs on your machine
+            </span>
+            <span>
+              <i className="where where-api" /> a call to the SubQ API
+            </span>
+          </span>
+        }
       >
         <ol className="pipe">
-          {STEPS.map(([name, how, what], i) => (
-            <li key={name}>
+          {STEPS.map(([name, how, what, where], i) => (
+            <li key={name} className={`is-${where}`}>
+              <span className="pipe-rail" aria-hidden="true">
+                <i className={`where where-${where}`} />
+              </span>
               <span className="pipe-n">{String(i + 1).padStart(2, '0')}</span>
               <span className="pipe-name">{name}</span>
               <span className="pipe-how">{how}</span>
               <span className="pipe-what">{what}</span>
+              <span className="sr">{where === 'local' ? 'Runs on your machine.' : 'A call to the SubQ API.'}</span>
             </li>
           ))}
         </ol>
       </Fig>
 
-      <div className="term">
+      <Fig
+        num="14"
+        caption={`The ${fmtInt(r.total_replacements)} replacements in this archive`}
+        aside="one tick per replacement"
+        note="Counted by the redaction step on the wisp archive. The dry run prints the same table for your own logs."
+      >
+        <ul className="redacted">
+          {cats.map(([key, n]) => (
+            <li key={key}>
+              <b>{n}</b>
+              <span className="redacted-what">
+                {REDACTED[key] ?? key.replace(/_/g, ' ')}
+                <code>{key}</code>
+              </span>
+              <span className="redacted-ticks" aria-hidden="true" style={{ width: n * 4 }} />
+            </li>
+          ))}
+        </ul>
+      </Fig>
+
+      <div className="term" role="group" aria-label="Commands">
         <div className="term-head">
           <span>Terminal</span>
-          <button type="button" onClick={copy}>
-            {copied ? 'Copied' : 'Copy all'}
-          </button>
+          <CopyButton text={all} label="Copy all commands" />
         </div>
-        <pre>
+        <div className="term-body" tabIndex={0} role="region" aria-label="Commands, scrolls sideways on a small screen">
           {LINES.map((l, i) =>
             l.c ? (
-              <span key={i} className="term-c">
+              <div key={i} className="term-c">
                 {l.c}
-                {'\n'}
-              </span>
+              </div>
             ) : (
-              <span key={i}>
-                <span className="term-p">$ </span>
-                {l.t}
-                {'\n'}
-              </span>
+              <div key={i} className="term-line">
+                <span className="term-p" aria-hidden="true">
+                  ${' '}
+                </span>
+                <code>{l.t}</code>
+                <CopyButton text={l.t} className="term-copy" />
+              </div>
             )
           )}
-        </pre>
+        </div>
+      </div>
+
+      <div className="get">
+        <div>
+          <h2>Get the code</h2>
+          <p>The CLI, the frozen question set, the scorer and the raw result files behind every number here.</p>
+        </div>
+        <div className="get-links">
+          <a className="btn btn-solid btn-lg" href={repo} target="_blank" rel="noreferrer">
+            Open the repository ↗
+          </a>
+          <a className="btn btn-line btn-lg" href={`${repo}#readme`} target="_blank" rel="noreferrer">
+            Read the README ↗
+          </a>
+        </div>
       </div>
 
       <div className="fine">
         <div>
-          <span className="label">Data</span>
+          <h2 className="label">Data</h2>
           <p>
             Only public, MIT-licensed archives:{' '}
             <a href="https://huggingface.co/datasets/crispwisp/wisp-claude-code-sessions" target="_blank" rel="noreferrer">
-              crispwisp/wisp-claude-code-sessions
+              crispwisp/wisp-claude-code-sessions ↗
             </a>{' '}
             and{' '}
             <a href="https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories" target="_blank" rel="noreferrer">
-              SWE-bench/SWE-smith-trajectories
+              SWE-bench/SWE-smith-trajectories ↗
             </a>
             . No raw transcripts ship with this page, only short quoted excerpts, record IDs and totals.
           </p>
         </div>
         <div>
-          <span className="label">Not affiliated</span>
+          <h2 className="label">Not affiliated</h2>
           <p>
             Uncompact is an independent open-source project. Subquadratic, SubQ, Savant, Snap, Claude Code,
             Anthropic, SWE-bench, SWE-smith and Hugging Face are named to identify APIs, datasets and log formats.

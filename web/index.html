@@ -4,14 +4,52 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
       content="Uncompact loads a coding agent's entire uncompacted session history into one prompt and reports what compaction dropped, with every finding cited to the exact records."
     />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Uncompact — read the whole tape, not the summary" />
+    <meta
+      property="og:description"
+      content="An agent flight recorder. It reads a coding agent's whole session in one prompt and reports what the compaction summaries dropped, cited to the exact records."
+    />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Uncompact — read the whole tape, not the summary</title>
+    <script>
+      /* Set the saved theme before the first paint, so a dark-mode reader never sees a white flash. */
+      (function () {
+        try {
+          var q = new URLSearchParams(location.search).get('mode');
+          var m = q === 'light' || q === 'dark' ? q : localStorage.getItem('uncompact-mode');
+          if (m === 'dark') {
+            document.documentElement.setAttribute('data-mode', 'dark');
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#070b24');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      html[data-mode='dark'] {
+        background: #070b24;
+      }
+      noscript p {
+        max-width: 34em;
+        margin: 15vh auto;
+        padding: 0 24px;
+        font: 16px/1.6 system-ui, sans-serif;
+      }
+    </style>
   </head>
   <body>
+    <noscript>
+      <p>
+        Uncompact’s report is drawn in the browser and needs JavaScript. The same numbers are in the README at
+        github.com/cosmoh8sgrass/uncompact.
+      </p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

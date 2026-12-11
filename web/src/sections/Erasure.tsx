@@ -2,10 +2,13 @@ import React from 'react';
 import type { AuditReport, BenchmarkReport } from '../types';
 import { cleanTitle, fmtInt, fmtPct, fmtTok } from '../lib/metrics';
 import { Meter } from '../components/Marks';
+import { ScrollX } from '../components/Bits';
+import { withCode } from '../lib/ui';
 import { Caveat, Fig, Section } from '../components/Section';
-import { pageTitle } from '../lib/route';
+import type { Wall } from '../components/Section';
+import { figHref, pageTitle } from '../lib/route';
 
-export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport; wall: string }> = ({
+export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport; wall: Wall }> = ({
   audit,
   benchmark,
   wall,
@@ -19,6 +22,8 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
   const checked = base.cross_compaction_gold_checked ?? details.length;
   const kept = base.preserved_in_native_summaries ?? 0;
   const auto = comps.find((c) => c.trigger === 'auto');
+  const keptRows = details.filter((d) => d.preserved_prob >= 0.5);
+  const lostRows = details.filter((d) => d.preserved_prob < 0.5);
 
   return (
     <Section
@@ -51,25 +56,54 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
         num="02"
         caption="Five compactions, to scale"
         aside="context in → summary out"
-        note="Context sizes are Claude Code’s own pre-compaction counts; summary sizes are estimated from the summary text."
+        wide
+        note={
+          <>
+            <span className="legend">
+              <span>
+                <i className="sw sw-hatch" /> context that went in
+              </span>
+              <span>
+                <i className="sw sw-solid" /> summary that came out
+              </span>
+              <span>
+                <i className="sw sw-auto" /> triggered by the harness, not the user
+              </span>
+            </span>
+            <p>
+              Context sizes are Claude Code’s own pre-compaction counts; summary sizes are estimated from the summary
+              text.
+            </p>
+          </>
+        }
       >
-        <div className="squeeze">
+        <div className="squeeze" role="table" aria-label="Five compactions, context in and summary out">
+          <div className="squeeze-row squeeze-head" role="row">
+            <span role="columnheader">Compaction</span>
+            <span role="columnheader">Context in, to scale</span>
+            <span role="columnheader" className="squeeze-num">
+              Tokens in → out
+            </span>
+            <span role="columnheader" className="squeeze-pct">
+              Change
+            </span>
+          </div>
           {comps.map((c) => {
             const pre = c.pre_tokens ?? 0;
             return (
-              <div className="squeeze-row" key={c.boundary_id}>
-                <span className={`squeeze-id ${c.trigger === 'auto' ? 'is-auto' : ''}`}>
+              <div className={`squeeze-row ${c.trigger === 'auto' ? 'is-auto' : ''}`} key={c.boundary_id} role="row">
+                <span className="squeeze-id" role="rowheader">
                   {c.boundary_id} <i>{c.trigger}</i>
                 </span>
-                <span className="squeeze-track">
+                <span className="squeeze-track" role="cell" aria-hidden="true">
                   <span className="squeeze-pre" style={{ width: `${(pre / maxPre) * 100}%` }}>
                     <span className="squeeze-sum" style={{ width: `${(c.summary_est_tokens / pre) * 100}%` }} />
                   </span>
                 </span>
-                <span className="squeeze-num">
+                <span className="squeeze-num" role="cell">
                   {fmtInt(pre)} → {fmtInt(c.summary_est_tokens)}
                 </span>
-                <span className="squeeze-pct">−{((1 - c.summary_est_tokens / pre) * 100).toFixed(1)}%</span>
+                <span className="squeeze-pct" role="cell">−{((1 - c.summary_est_tokens / pre) * 100).toFixed(1)}%</span>
               </div>
             );
           })}
@@ -93,8 +127,12 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
           </>
         }
       >
-        <div className="scroll-x">
+        <ScrollX label="Fact survival table">
           <table className="hm">
+            <caption className="sr">
+              Probability that each tracked fact is still in each later compaction summary, and whether the fact was
+              broken afterwards
+            </caption>
             <thead>
               <tr>
                 <th scope="col">Fact, as first stated</th>
@@ -104,14 +142,16 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
                     {b === auto?.boundary_id ? <i> auto</i> : null}
                   </th>
                 ))}
-                <th scope="col" className="hm-later">Later</th>
+                <th scope="col" className="hm-later">
+                  Afterwards
+                </th>
               </tr>
             </thead>
             <tbody>
               {facts.map((f) => (
                 <tr key={f.id}>
                   <th scope="row">
-                    <span className="hm-fact">{f.fact}</span>
+                    <span className="hm-fact">{withCode(f.fact)}</span>
                     <span className="hm-meta">
                       {f.id} · {f.fact_type.replace('_', ' ')} · {f.origin_record_id} at {fmtTok(f.origin_tokens)}
                     </span>
@@ -120,14 +160,15 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
                     const p = f.survival_by_boundary[b];
                     if (p == null) {
                       return (
-                        <td key={b} className="hm-na" aria-label="not stated yet">
-                          —
+                        <td key={b} className={`hm-na ${b === auto?.boundary_id ? 'is-auto' : ''}`}>
+                          <span aria-hidden="true">—</span>
+                          <span className="sr">not stated yet</span>
                         </td>
                       );
                     }
                     const gone = p < 0.5;
                     return (
-                      <td key={b} className={gone ? 'is-gone' : ''}>
+                      <td key={b} className={`${gone ? 'is-gone' : ''} ${b === auto?.boundary_id ? 'is-auto' : ''}`}>
                         <Meter p={p} h={18} />
                         <span className="hm-p">{fmtPct(p, 1)}</span>
                       </td>
@@ -147,7 +188,7 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollX>
       </Fig>
 
       <p className="prose">
@@ -161,18 +202,37 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
         num="04"
         caption={`${checked} facts that mattered again, checked against the native summaries`}
         aside={`${kept} kept · ${checked - kept} lost`}
-        note="These are the same 12 cross-compaction items as the arcs on the tape (Fig. 1, on the overview), scored against all five summaries."
+        note={
+          <>
+            These are the same 12 cross-compaction items as the arcs on <a href={figHref('overview', 1)}>the tape</a>,
+            scored against all five summaries.
+          </>
+        }
       >
-        <ol className="kept-list">
-          {details.map((d) => (
-            <li key={d.gold_id} className={d.preserved_prob >= 0.5 ? 'is-kept' : ''}>
-              <Meter p={d.preserved_prob} h={14} />
-              <span className="kept-p">{fmtPct(d.preserved_prob, 1)}</span>
-              <span className="kept-id">{d.gold_id}</span>
-              <span className="kept-title">{cleanTitle(d.title)}</span>
-            </li>
+        <div className="kept">
+          {(
+            [
+              ['Still in the summaries', keptRows, true],
+              ['Gone from the summaries', lostRows, false],
+            ] as const
+          ).map(([label, rows, isKept]) => (
+            <section key={label} className={isKept ? 'is-kept' : ''}>
+              <h3>
+                {label} <span>{rows.length}</span>
+              </h3>
+              <ol className="kept-list">
+                {rows.map((d) => (
+                  <li key={d.gold_id}>
+                    <Meter p={d.preserved_prob} h={14} />
+                    <span className="kept-p">{fmtPct(d.preserved_prob, 1)}</span>
+                    <span className="kept-id">{d.gold_id}</span>
+                    <span className="kept-title">{withCode(cleanTitle(d.title))}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
           ))}
-        </ol>
+        </div>
       </Fig>
 
       <Caveat>

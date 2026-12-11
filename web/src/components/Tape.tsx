@@ -2,6 +2,10 @@ import React, { useMemo, useState } from 'react';
 import type { AuditReport, BenchmarkReport, GoldItem } from '../types';
 import { cleanTitle, fmtInt, fmtPct, fmtTok } from '../lib/metrics';
 import { Meter } from './Marks';
+import { Kbd, ScrollX } from './Bits';
+import { arrowNav } from '../lib/ui';
+import { FigLabel } from './Section';
+import { figHref } from '../lib/route';
 
 const W = 1160;
 const PAD = 10;
@@ -11,7 +15,7 @@ const STRIP_Y = BASE_Y + 12;
 const STRIP_H = 46;
 const SLOTS = 8;
 const AXIS_Y = STRIP_Y + STRIP_H + 10;
-const H = AXIS_Y + 24;
+const H = AXIS_Y + 42;
 
 const CATEGORY: Record<string, string> = {
   compaction_erasure: 'compaction erasure',
@@ -28,7 +32,9 @@ export const Tape: React.FC<{
   goldItems: GoldItem[];
   uncompacted: boolean;
   onToggle: () => void;
-}> = ({ audit, benchmark, goldItems, uncompacted, onToggle }) => {
+  selectedId: string;
+  onSelect: (id: string) => void;
+}> = ({ audit, benchmark, goldItems, uncompacted, onToggle, selectedId, onSelect }) => {
   const maxTok = audit.est_tokens;
   const x = (t: number) => PAD + (t / maxTok) * (W - PAD * 2);
 
@@ -51,7 +57,6 @@ export const Tape: React.FC<{
       }));
   }, [benchmark, goldItems]);
 
-  const [selectedId, setSelectedId] = useState<string>('G23');
   const [hoverId, setHoverId] = useState<string | null>(null);
   const activeId = hoverId ?? selectedId;
   const active = facts.find((f) => f.id === activeId) ?? facts[0];
@@ -89,9 +94,13 @@ export const Tape: React.FC<{
 
   const ticks = [0, 200_000, 400_000, 600_000, 800_000];
 
+  const arcRy = (dist: number) => 26 + (dist / maxDist) * 142;
+  const ax1 = x(active.origin_tokens);
+  const ax2 = x(active.violation_tokens);
+  const apexY = BASE_Y - arcRy(active.token_distance);
 
   return (
-    <figure className={`tape ${uncompacted ? 'is-full' : 'is-compacted'}`} id="tape">
+    <figure className={`tape ${uncompacted ? 'is-full' : 'is-compacted'}`} id="fig-1" data-title="The tape">
       <div className="plate">
         <div className="plate-head">
           <div>
@@ -129,12 +138,19 @@ export const Tape: React.FC<{
             >
               {uncompacted ? 'Compact it again' : 'Uncompact the tape'}
             </button>
-            <span className="flip-key">or press U</span>
+            <span className="flip-key">
+              or press <Kbd>U</Kbd>
+            </span>
           </div>
         </div>
 
-        <div className="tape-scroll">
-          <svg className="tape-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Token tape with compaction walls and origin-to-failure arcs">
+        <ScrollX className="tape-scroll" label="The token tape">
+          <svg
+            className="tape-svg"
+            viewBox={`0 0 ${W} ${H}`}
+            role="img"
+            aria-label={`The session as a tape of ${fmtTok(maxTok)} estimated tokens, with ${audit.compaction_count} compactions marked and ${facts.length} arcs from where a fact was set to where it went wrong. The buttons below pick each arc.`}
+          >
             {audit.compactions.map((c, i) => {
               const cx = x(c.cumulative_tokens);
               const auto = c.trigger === 'auto';
@@ -149,7 +165,7 @@ export const Tape: React.FC<{
                     {auto ? ' auto' : ''}
                   </text>
                   <text x={cx} y={ly + 13} textAnchor="middle" className="wall-note">
-                    {fmtTok(c.pre_tokens)}→{fmtTok(c.summary_est_tokens)}
+                    {fmtTok(c.pre_tokens)} → {fmtTok(c.summary_est_tokens)}
                   </text>
                 </g>
               );
@@ -170,7 +186,7 @@ export const Tape: React.FC<{
             {[...facts].sort((p, q) => Number(p.id === activeId) - Number(q.id === activeId)).map((f) => {
               const x1 = x(f.origin_tokens);
               const x2 = x(f.violation_tokens);
-              const ry = 26 + (f.token_distance / maxDist) * 142;
+              const ry = arcRy(f.token_distance);
               const d = `M ${x1} ${BASE_Y} A ${(x2 - x1) / 2} ${ry} 0 0 1 ${x2} ${BASE_Y}`;
               const lost = f.kept < 0.5;
               const isActive = f.id === activeId;
@@ -186,8 +202,9 @@ export const Tape: React.FC<{
                   className={cls}
                   onMouseEnter={() => setHoverId(f.id)}
                   onMouseLeave={() => setHoverId(null)}
-                  onClick={() => setSelectedId(f.id)}
+                  onClick={() => onSelect(f.id)}
                 >
+                  <title>{`${f.id}: ${cleanTitle(f.title)}`}</title>
                   <path d={d} className="arc-hit" />
                   <path d={d} className="arc-line" />
                   <rect x={x2 - 1.5} y={BASE_Y - 7} width={3} height={14} className="arc-end" />
@@ -196,6 +213,15 @@ export const Tape: React.FC<{
                 </g>
               );
             })}
+
+            {/* The picked arc is labelled where it peaks, and its two ends drop through the strip so the eye can find them. */}
+            <g className="arc-callout" aria-hidden="true">
+              <line x1={ax1} x2={ax1} y1={BASE_Y + 6} y2={STRIP_Y + STRIP_H} className="drop drop-set" />
+              <line x1={ax2} x2={ax2} y1={BASE_Y + 8} y2={STRIP_Y + STRIP_H} className="drop drop-broke" />
+              <text x={(ax1 + ax2) / 2} y={apexY - 9} textAnchor="middle" className="arc-label">
+                {active.id} · {fmtTok(active.token_distance)} apart
+              </text>
+            </g>
 
             <line x1={PAD} x2={W - PAD} y1={AXIS_Y} y2={AXIS_Y} className="axis" />
             {ticks.map((t) => (
@@ -210,33 +236,85 @@ export const Tape: React.FC<{
             <text x={W - PAD} y={AXIS_Y + 18} textAnchor="end" className="axis-label">
               {fmtTok(maxTok)}
             </text>
+            <text x={W / 2} y={AXIS_Y + 36} textAnchor="middle" className="axis-label axis-title">
+              estimated tokens into the session →
+            </text>
           </svg>
-        </div>
+        </ScrollX>
 
-        <div className="tape-picker" role="group" aria-label="Pick a fact">
-          {facts.map((f) => (
-            <button
-              key={f.id}
-              type="button"
-              className={`pick ${f.id === selectedId ? 'is-on' : ''}`}
-              onClick={() => setSelectedId(f.id)}
-              onMouseEnter={() => setHoverId(f.id)}
-              onMouseLeave={() => setHoverId(null)}
-              aria-pressed={f.id === selectedId}
-            >
-              {f.id}
-            </button>
-          ))}
-          <span className="tape-hint">hover an arc: where a fact was set, to where it went wrong</span>
+        <ul className="tape-legend" aria-label="How to read the tape">
+          <li>
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+              <circle cx="6" cy="6" r="4.5" className="lg-ring" />
+              <circle cx="6" cy="6" r="2.2" className="lg-fill" />
+            </svg>
+            where a fact was set
+          </li>
+          <li>
+            <svg width="4" height="12" viewBox="0 0 4 12" aria-hidden="true">
+              <rect width="3" height="12" className="lg-broke" />
+            </svg>
+            where it went wrong
+          </li>
+          <li>
+            <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">
+              <line x1="0" x2="22" y1="6" y2="6" className="lg-line" />
+            </svg>
+            {uncompacted ? 'pinned down by full context' : 'still in the summaries'}
+          </li>
+          <li>
+            <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true">
+              <line x1="0" x2="22" y1="6" y2="6" className={uncompacted ? 'lg-line lg-faint' : 'lg-line lg-dots'} />
+            </svg>
+            {uncompacted ? 'missed by full context' : 'gone from the summaries'}
+          </li>
+          <li>
+            <svg width="6" height="12" viewBox="0 0 6 12" aria-hidden="true">
+              <rect width="5" height="12" className="lg-fill" />
+            </svg>
+            a summary, to scale
+          </li>
+        </ul>
+
+        <div className="tape-picker" role="group" aria-label="Pick a fact" onKeyDown={arrowNav}>
+          {facts.map((f) => {
+            const ok = uncompacted ? f.foundFull : f.kept >= 0.5;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                className={`pick ${f.id === selectedId ? 'is-on' : ''} ${ok ? 'is-ok' : ''}`}
+                onClick={() => onSelect(f.id)}
+                onMouseEnter={() => setHoverId(f.id)}
+                onMouseLeave={() => setHoverId(null)}
+                aria-pressed={f.id === selectedId}
+                title={cleanTitle(f.title)}
+              >
+                <i aria-hidden="true" />
+                {f.id}
+                <span className="sr">{ok ? (uncompacted ? ', pinned down' : ', kept') : uncompacted ? ', missed' : ', lost'}</span>
+              </button>
+            );
+          })}
+          <span className="tape-hint">
+            Pick a fact, or point at an arc.
+            <span className="keys-hint">
+              {' '}
+              <Kbd>←</Kbd> <Kbd>→</Kbd> step through them.
+            </span>
+          </span>
         </div>
       </div>
 
       <div className="readout">
-        <div className="readout-main">
+        <div className="readout-main" aria-live="polite">
           <div className="label">
             {active.id} · {CATEGORY[active.category] ?? active.category}
           </div>
           <p className="readout-title">{cleanTitle(active.title)}</p>
+          <a className="more" href={figHref('benchmark', 5)}>
+            How each method answered {active.id} →
+          </a>
         </div>
         <dl className="readout-cell">
           <dt className="label">Apart</dt>
@@ -267,7 +345,7 @@ export const Tape: React.FC<{
       </div>
 
       <figcaption className="figcap">
-        <b>Fig. 1</b>
+        <FigLabel n={1} page="overview" />
         <div>
           <p>
             <span className="figcap-title">The tape.</span> Stripe density is records per{' '}

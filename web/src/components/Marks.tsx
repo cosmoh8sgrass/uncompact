@@ -1,9 +1,15 @@
 import React from 'react';
 
-/** The page's one encoding for a probability: as many ticks standing as the value rounds to, the rest fallen to dots. */
-export const Meter: React.FC<{ p: number; n?: number; h?: number; label?: string }> = ({ p, n = 10, h = 14, label }) => {
-  const pitch = 4;
-  const w = n * pitch - 2;
+/** The page's one encoding for a share: as many ticks standing as the value rounds to, the rest fallen to dots.
+    With n set to a real denominator (12 facts, 24 questions) each tick is one item, not a tenth. */
+export const Meter: React.FC<{ p: number; n?: number; h?: number; pitch?: number; label?: string }> = ({
+  p,
+  n = 10,
+  h = 14,
+  pitch = 4,
+  label,
+}) => {
+  const w = n * pitch - (pitch - 2);
   const standing = Math.round(Math.max(0, Math.min(1, p)) * n);
   return (
     <svg
@@ -43,7 +49,11 @@ export const FadeWord: React.FC<{ text: string }> = ({ text }) => {
   return (
     <span className="fade-word" role="img" aria-label={text}>
       {chars.map((ch, i) => (
-        <span key={i} aria-hidden="true" style={{ opacity: 1 - (i / (chars.length - 1)) * 0.84 }}>
+        <span
+          key={i}
+          aria-hidden="true"
+          style={{ opacity: 1 - (i / (chars.length - 1)) * 0.84, animationDelay: `${350 + i * 70}ms` }}
+        >
           {ch}
         </span>
       ))}

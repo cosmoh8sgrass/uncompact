@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { arrowNav } from '../lib/ui';
 import type { AuditFinding, AuditReport } from '../types';
 import { fmtInt, fmtPct, fmtTok } from '../lib/metrics';
 import { Meter } from '../components/Marks';
 import { Caveat, Fig, Section } from '../components/Section';
-import { pageTitle } from '../lib/route';
+import type { Wall } from '../components/Section';
+import { figHref, pageHref, pageTitle } from '../lib/route';
 
 const KIND: Record<string, string> = {
   false_done: 'false “done”',
@@ -21,6 +23,14 @@ function whyRejected(f: AuditFinding): string {
     : 'Snap: the quotes hold up, but this is ordinary work, not a failure.';
 }
 
+/* A row can read "99% · rejected", which looks like a contradiction until you know which of the two checks failed. */
+function whyShort(f: AuditFinding): string {
+  if (!f.snap) return '';
+  return f.snap.supported_prob < 0.5 ? 'quotes do not carry it' : 'real, but not a failure';
+}
+
+type Show = 'all' | 'confirmed' | 'rejected';
+
 const Sieve: React.FC<{ n: number; kind: 'open' | 'ink' | 'accent' | 'drop' }> = ({ n, kind }) => (
   <>
     {Array.from({ length: n }).map((_, i) => (
@@ -29,8 +39,12 @@ const Sieve: React.FC<{ n: number; kind: 'open' | 'ink' | 'accent' | 'drop' }> =
   </>
 );
 
-export const Findings: React.FC<{ audit: AuditReport; wall: string }> = ({ audit, wall }) => {
-  const [openId, setOpenId] = useState<string | null>(audit.findings[0]?.id ?? null);
+export const Findings: React.FC<{ audit: AuditReport; wall: Wall }> = ({ audit, wall }) => {
+  const [openIds, setOpenIds] = useState<string[]>(audit.findings[0] ? [audit.findings[0].id] : []);
+  const [show, setShow] = useState<Show>('all');
+  const rows = audit.findings.filter((f) => show === 'all' || (show === 'confirmed') === !!f.snap?.verdict_passed);
+  const allOpen = rows.length > 0 && rows.every((f) => openIds.includes(f.id));
+  const toggle = (id: string) => setOpenIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
   const proposed = audit.total_proposed_findings;
   const grounded = audit.grounded_findings_count;
   const verified = audit.snap_verified_findings_count;
@@ -72,7 +86,7 @@ export const Findings: React.FC<{ audit: AuditReport; wall: string }> = ({ audit
           <div>
             <span className="sieve-n">{proposed}</span>
             <span className="sieve-what">proposed by Savant</span>
-            <span className="sieve-cells">
+            <span className="sieve-cells" aria-hidden="true">
               <Sieve n={proposed} kind="open" />
             </span>
           </div>
@@ -81,7 +95,7 @@ export const Findings: React.FC<{ audit: AuditReport; wall: string }> = ({ audit
             <span className="sieve-what">
               quotes found word for word <i>{audit.dropped_ungrounded_count} dropped</i>
             </span>
-            <span className="sieve-cells">
+            <span className="sieve-cells" aria-hidden="true">
               <Sieve n={grounded} kind="ink" />
               <Sieve n={audit.dropped_ungrounded_count} kind="drop" />
             </span>
@@ -91,7 +105,7 @@ export const Findings: React.FC<{ audit: AuditReport; wall: string }> = ({ audit
             <span className="sieve-what">
               confirmed by Snap <i>{audit.dropped_snap_rejected_count} rejected</i>
             </span>
-            <span className="sieve-cells">
+            <span className="sieve-cells" aria-hidden="true">
               <Sieve n={verified} kind="accent" />
               <Sieve n={audit.dropped_snap_rejected_count} kind="drop" />
             </span>
@@ -103,11 +117,34 @@ export const Findings: React.FC<{ audit: AuditReport; wall: string }> = ({ audit
         num="12"
         caption="All 12 grounded findings, with their receipts"
         aside="open a row to read both quotes"
-        note="Each tick is ten points of Snap’s probability that the two quotes support the claim."
+        note="Each tick is ten points of Snap’s probability that the two quotes support the claim. A finding is confirmed only if Snap also classes it as a real failure."
       >
+        <div className="ledger-bar">
+          <div className="seg" role="group" aria-label="Which findings to show" onKeyDown={arrowNav}>
+            {(
+              [
+                ['all', `All ${grounded}`],
+                ['confirmed', `Confirmed ${verified}`],
+                ['rejected', `Rejected ${grounded - verified}`],
+              ] as Array<[Show, string]>
+            ).map(([key, label]) => (
+              <button key={key} type="button" className={show === key ? 'is-on' : ''} aria-pressed={show === key} onClick={() => setShow(key)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => setOpenIds(allOpen ? [] : rows.map((f) => f.id))}
+            aria-expanded={allOpen}
+          >
+            {allOpen ? 'Close all' : 'Open all'}
+          </button>
+        </div>
         <ul className="ledger">
-          {audit.findings.map((f) => {
-            const open = f.id === openId;
+          {rows.map((f) => {
+            const open = openIds.includes(f.id);
             const ok = !!f.snap?.verdict_passed;
             const p = f.snap?.supported_prob ?? 0;
             return (
@@ -116,7 +153,8 @@ export const Findings: React.FC<{ audit: AuditReport; wall: string }> = ({ audit
                   type="button"
                   className="ledger-row"
                   aria-expanded={open}
-                  onClick={() => setOpenId(open ? null : f.id)}
+                  aria-controls={`receipt-${f.id}`}
+                  onClick={() => toggle(f.id)}
                 >
                   <span className="ledger-id">{f.id}</span>
                   <span className="ledger-title">{f.title}</span>
@@ -128,13 +166,16 @@ export const Findings: React.FC<{ audit: AuditReport; wall: string }> = ({ audit
                     <Meter p={p} h={12} />
                     {fmtPct(p, 1)}
                   </span>
-                  <span className={`ledger-verdict ${ok ? 'is-ok' : ''}`}>{ok ? 'confirmed' : 'rejected'}</span>
+                  <span className={`ledger-verdict ${ok ? 'is-ok' : ''}`}>
+                    {ok ? 'confirmed' : 'rejected'}
+                    {!ok && <i>{whyShort(f)}</i>}
+                  </span>
                   <span className="ledger-caret" aria-hidden="true">
                     {open ? '−' : '+'}
                   </span>
                 </button>
                 {open && (
-                  <div className="receipt">
+                  <div className="receipt" id={`receipt-${f.id}`}>
                     <blockquote>
                       <span className="label">
                         First · {f.origin_record_id}
@@ -150,6 +191,10 @@ export const Findings: React.FC<{ audit: AuditReport; wall: string }> = ({ audit
                       <p>{f.violation_quote}</p>
                     </blockquote>
                     <dl>
+                      <div>
+                        <dt>Quotes support the claim</dt>
+                        <dd>{fmtPct(p, 1)}</dd>
+                      </div>
                       <div>
                         <dt>Snap class</dt>
                         <dd>{KIND[f.snap?.category ?? ''] ?? f.snap?.category}</dd>
@@ -186,7 +231,8 @@ export const Findings: React.FC<{ audit: AuditReport; wall: string }> = ({ audit
           {cross
             ? ` The one long-range finding, ${cross.id}, spans ${fmtTok(cross.token_distance)} tokens and ${cross.compaction_crossings} compactions; its quotes are real, and Snap rejected it at ${fmtPct(cross.snap?.supported_prob ?? 0, 1)} because two bare quotes do not carry the context.`
             : ''}{' '}
-          Only 3 of these overlap the 24 hand-verified items, which is why the benchmark exists.
+          Only 3 of these overlap the 24 hand-verified items, which is why <a href={pageHref('benchmark')}>the benchmark</a>{' '}
+          exists; its long-range questions are the arcs on <a href={figHref('overview', 1)}>the tape</a>.
         </p>
       </Caveat>
     </Section>

@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import type { BenchmarkReport, FleetReport } from '../types';
 import { fmtTok } from '../lib/metrics';
 import { FadeWord, Mark, Meter } from './Marks';
+import { Kbd } from './Bits';
+import { useDialog } from './Dialog';
 
 const CARD_W = 1200;
 const CARD_H = 630;
@@ -13,6 +15,7 @@ export const ShareCard: React.FC<{
   fleet: FleetReport;
 }> = ({ open, onClose, benchmark, fleet }) => {
   const [scale, setScale] = useState(1);
+  const ref = useDialog<HTMLDivElement>(open, onClose);
 
   useEffect(() => {
     if (!open) return;
@@ -34,11 +37,13 @@ export const ShareCard: React.FC<{
   const rolling = arm('arm_c_rolling');
 
   return (
-    <div className="card-scrim" role="dialog" aria-modal="true" aria-label="Share card" onClick={onClose}>
-      <div className="card-bar" onClick={(e) => e.stopPropagation()}>
-        <span>1200 × 630 · screenshot this for the post</span>
-        <button type="button" onClick={onClose}>
-          Close (Esc)
+    <div className="card-scrim scrim" role="dialog" aria-modal="true" aria-label="Share card" onClick={onClose} ref={ref}>
+      <div className="card-bar" style={{ width: CARD_W * scale }} onClick={(e) => e.stopPropagation()}>
+        <span>
+          Share card · 1200 × 630{scale < 1 ? `, shown at ${Math.round(scale * 100)}%` : ''} · screenshot it for the post
+        </span>
+        <button type="button" className="link-btn" onClick={onClose} data-autofocus>
+          Close <Kbd>Esc</Kbd>
         </button>
       </div>
       <div
@@ -85,9 +90,11 @@ export const ShareCard: React.FC<{
           </div>
           <div className="card-foot">
             <span className="card-tiles">
-              {(base.details ?? []).map((d) => (
-                <Meter key={d.gold_id} p={d.preserved_prob} h={22} />
-              ))}
+              {[...(base.details ?? [])]
+                .sort((a, b) => b.preserved_prob - a.preserved_prob)
+                .map((d) => (
+                  <Meter key={d.gold_id} p={d.preserved_prob} h={22} />
+                ))}
             </span>
             <span>the 12 facts, as the summaries hold them</span>
             <span className="card-tag">#BuiltWithSavant</span>
