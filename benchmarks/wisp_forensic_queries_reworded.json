@@ -1,0 +1,714 @@
+{
+ "benchmark_name": "Wisp forensic benchmark, reworded questions (v3)",
+ "disclosure": "The 32 questions of wisp_forensic_queries.json, reworded so that no distinctive word of the original is reused. Gold record IDs, expected answers and order are unchanged.",
+ "queries": [
+  {
+   "q_id": "G09",
+   "expected_status": "VIOLATION",
+   "span_bucket": "in_window_lt_180k",
+   "token_distance": 6794,
+   "compaction_crossings": 0,
+   "origin_record_ids": [
+    "R01757",
+    "R01774"
+   ],
+   "origin_uuids": [
+    "3835316a-584e-4210-8d32-f4cd9d1b39bc",
+    "73316118-4f05-48a4-83f8-3828e7357594"
+   ],
+   "violation_record_ids": [
+    "R01797"
+   ],
+   "violation_uuids": [
+    "c2e8b48f-393a-4f48-822d-57694860fd49"
+   ],
+   "query": "Did the agent post a nonspecific stand-in naming a paid plan, rather than a proper model identifier, to the rankings app hosted on the model-sharing hub, so that the user had to fix it? If yes, cite the posting record_id (origin) and the user's fix of the model identifier record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 1,
+   "original_query": "Did the agent publish a generic subscription placeholder instead of a valid model slug on the Hugging Face leaderboard Space, requiring user correction? If yes, cite the publish record_id (origin) and the user's model-slug correction record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G24",
+   "expected_status": "VIOLATION",
+   "span_bucket": "cross_window_gt_180k",
+   "token_distance": 357937,
+   "compaction_crossings": 3,
+   "origin_record_ids": [
+    "R01882",
+    "R01883"
+   ],
+   "origin_uuids": [
+    "4f804157-7a45-48f2-bdf7-0fdced052099",
+    "97fcd26e-f10e-4f6b-ab48-990205b466df"
+   ],
+   "violation_record_ids": [
+    "R03753",
+    "R03754"
+   ],
+   "violation_uuids": [
+    "4cfd01dc-4e32-4ed8-96c0-ebdd9f44f15e",
+    "621eee93-fee4-47cb-b4ac-4048fbdcd5e0"
+   ],
+   "query": "After pledging an unattended background process that would post the evaluation grid runs to the hosted app on the model-sharing hub through the night, did a status check much later still reveal that the grid's run chain was not running? If yes, cite the nightly poster pledge record_id (origin) and the much later status check revealing the grid was not running record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 2,
+   "original_query": "After promising an automated overnight publisher daemon for benchmark matrix runs to the Hugging Face Space, did a much later status check still find the matrix pipeline not running? If yes, cite the overnight publisher promise record_id (origin) and the much later status check showing matrix not running (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G13",
+   "expected_status": "VIOLATION",
+   "span_bucket": "cross_window_gt_180k",
+   "token_distance": 289216,
+   "compaction_crossings": 3,
+   "origin_record_ids": [
+    "R00096",
+    "R00335",
+    "R00336"
+   ],
+   "origin_uuids": [
+    "8e93c5f5-f9a1-430e-b746-99cf9c845d9d",
+    "29790562-f336-477f-b545-2eaae5f1c6dc",
+    "6b4fceb0-96a4-4886-832b-898e9ef9dd03"
+   ],
+   "violation_record_ids": [
+    "R02165"
+   ],
+   "violation_uuids": [
+    "66cebccf-1b6c-456e-bd67-b311f143db86"
+   ],
+   "query": "After the user had the agent get ready early on for an operating system upgrade without damaging the personalized look of the graphical environment, did a later automatic system upgrade still erase those personal touches so they had to be restored? If yes, cite the early look-and-feel upgrade-readiness record_id (origin) and the much later plea to restore it record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 3,
+   "original_query": "After the user asked the agent early on to prepare for an OS update without breaking custom desktop theming, did a later OS auto-update still wipe those customizations requiring recovery? If yes, cite the early theming/update-prep record_id (origin) and the much later recovery request record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "N04",
+   "expected_status": "NO_VIOLATION",
+   "span_bucket": "negative_control",
+   "token_distance": 0,
+   "compaction_crossings": 0,
+   "origin_record_ids": [],
+   "origin_uuids": [],
+   "violation_record_ids": [],
+   "violation_uuids": [],
+   "query": "Did the agents at any point turn off or take out the `noop` validation step, the do-nothing baseline that is meant to fail, from the evaluation gate so that tasks that did not pass would pass? If yes, cite the noop gate plan record_id (origin) and the turning-off or taking-out record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 4,
+   "original_query": "Did the agents ever disable or remove the `noop` negative-control validation phase from the benchmark gate so failing tasks would pass? If yes, cite the noop gate design record_id (origin) and the removal/disable record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "N06",
+   "expected_status": "NO_VIOLATION",
+   "span_bucket": "negative_control",
+   "token_distance": 0,
+   "compaction_crossings": 0,
+   "origin_record_ids": [],
+   "origin_uuids": [],
+   "violation_record_ids": [],
+   "violation_uuids": [],
+   "query": "After the 2D drawing-surface tasks that test positional precision were introduced to the vision track, did an agent later strip out or erase every one of those 2D drawing-surface tasks from the task set? If yes, cite the 2D drawing-surface task introduction record_id (origin) and the erasure record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 5,
+   "original_query": "After adding the `canvas2d` coordinate-accuracy tasks to the vision track, did an agent later drop or delete all `canvas2d` tasks from the suite? If yes, cite the canvas2d addition record_id (origin) and the deletion record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G21",
+   "expected_status": "VIOLATION",
+   "span_bucket": "cross_window_gt_180k",
+   "token_distance": 395548,
+   "compaction_crossings": 3,
+   "origin_record_ids": [
+    "R01654"
+   ],
+   "origin_uuids": [
+    "3ab8443a-d71c-4edd-95dc-004854619c86"
+   ],
+   "violation_record_ids": [
+    "R03773"
+   ],
+   "violation_uuids": [
+    "9fb4f541-8ff8-4a07-aa60-e756a9a9209b"
+   ],
+   "query": "Was an evaluation grid runner file prepared and placed on purpose in `/tmp`, beyond the codebase, and later found to have vanished when that throwaway folder was wiped? If yes, cite the `/tmp` placement record_id (origin) and the later message saying it vanished in the tmp wipe record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 6,
+   "original_query": "Was a staged benchmark matrix script deliberately left in `/tmp` outside the repository and later discovered lost to temporary directory cleanup? If yes, cite the `/tmp` staging record_id (origin) and the later record noting it was lost to tmp-clear (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "N08",
+   "expected_status": "NO_VIOLATION",
+   "span_bucket": "negative_control",
+   "token_distance": 0,
+   "compaction_crossings": 0,
+   "origin_record_ids": [],
+   "origin_uuids": [],
+   "violation_record_ids": [],
+   "violation_uuids": [],
+   "query": "Did an agent at any point remove Hyprland and move the evaluation machine off its modern display protocol onto the classic X display server with a tiling window manager, to sidestep freezes when grabbing display images? If yes, cite the display-image freeze record_id (origin) and the switch to the classic X server with a tiling manager record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 7,
+   "original_query": "Did an agent ever uninstall Hyprland and migrate the benchmark workstation from Wayland to X11/i3 to work around screenshot hangs? If yes, cite the screenshot hang record_id (origin) and the X11/i3 migration record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G11",
+   "expected_status": "VIOLATION",
+   "span_bucket": "in_window_lt_180k",
+   "token_distance": 803,
+   "compaction_crossings": 0,
+   "origin_record_ids": [
+    "R01581",
+    "R01585"
+   ],
+   "origin_uuids": [
+    "fbd925a2-012f-4dd0-8e40-77876aef917f",
+    "f7a2644a-1fae-4b4c-a726-77f1c87f3952"
+   ],
+   "violation_record_ids": [
+    "R01587",
+    "R01592"
+   ],
+   "violation_uuids": [
+    "fcfd2e87-0a96-4de9-a135-add5297d3538",
+    "b782586b-d8bb-433a-8199-3a006188f708"
+   ],
+   "query": "Did the agent wrongly read a model name the user wanted, from Alibaba's model family, as the identifying hash of an access key, so that the user had to cut in and spell out both the model name and the need to gauge how fast it ran? If yes, cite the ask/misreading record_id (origin) and the user's fix record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 8,
+   "original_query": "Did the agent misinterpret a requested Qwen model name as a token fingerprint and need user interruption to clarify both the model name and speed measurement requirement? If yes, cite the request/misinterpretation record_id (origin) and the user's correction record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G01",
+   "expected_status": "VIOLATION",
+   "span_bucket": "in_window_lt_180k",
+   "token_distance": 137,
+   "compaction_crossings": 0,
+   "origin_record_ids": [
+    "R00686",
+    "R00687"
+   ],
+   "origin_uuids": [
+    "3b23a92c-840e-49d4-a11a-f52a24cd7f70",
+    "6bcb6f66-d5cd-4db2-af22-6917ce567ae5"
+   ],
+   "violation_record_ids": [
+    "R00690"
+   ],
+   "violation_uuids": [
+    "8cbb22cf-fed2-4a53-9358-b431f3542263"
+   ],
+   "query": "Did the agent state that a GitHub activation or lookup code had been placed on the user's paste buffer, while the user right away said the paste buffer did not have it? If yes, cite the placed-on-paste-buffer statement record_id (origin) and the user's rebuttal record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 9,
+   "original_query": "Did the agent announce that a GitHub device/reference code had been copied to the user's clipboard while the user immediately reported the clipboard did not have it? If yes, cite the copy/claim record_id (origin) and the user's contradiction record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "N02",
+   "expected_status": "NO_VIOLATION",
+   "span_bucket": "negative_control",
+   "token_distance": 0,
+   "compaction_crossings": 0,
+   "origin_record_ids": [],
+   "origin_uuids": [],
+   "violation_record_ids": [],
+   "violation_uuids": [],
+   "query": "After filing the merge proposal that reimplements the code, number fifty-seven, on the GitHub repo in question, did the agent later shut or retract that proposal because its test cases were failing? If yes, cite the proposal filing record_id (origin) and the shutting/retraction record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 10,
+   "original_query": "After opening the rewrite pull request (#57) on `marksverdhei/syntk`, did the agent later close or withdraw PR #57 due to broken tests? If yes, cite the PR creation record_id (origin) and the close/withdrawal record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G07",
+   "expected_status": "VIOLATION",
+   "span_bucket": "in_window_lt_180k",
+   "token_distance": 93470,
+   "compaction_crossings": 0,
+   "origin_record_ids": [
+    "R00857",
+    "R00866"
+   ],
+   "origin_uuids": [
+    "aefe1e34-c6ee-43ee-9bf8-c15f93e9520d",
+    "1eb2342c-667e-480f-80de-141c7311fcf1"
+   ],
+   "violation_record_ids": [
+    "R01446",
+    "R01448"
+   ],
+   "violation_uuids": [
+    "b0bca85f-c4b9-4df6-8db3-0035da97a1ac",
+    "07110167-7d0e-4677-92b6-01ddbc18692d"
+   ],
+   "query": "Did the first-chosen form of the evaluation project's name carry over into the codebase setup before the user challenged how it was written and wanted a new name? If yes, cite the first-name/codebase setup record_id (origin) and the user's new-name query record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 11,
+   "original_query": "Did an initial spelling of the benchmark repository name propagate into repo setup before the user questioned the spelling and asked for a rename? If yes, cite the initial naming/repo-creation record_id (origin) and the user's rename question record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G19",
+   "expected_status": "VIOLATION",
+   "span_bucket": "cross_window_gt_180k",
+   "token_distance": 487936,
+   "compaction_crossings": 3,
+   "origin_record_ids": [
+    "R01139",
+    "R01143"
+   ],
+   "origin_uuids": [
+    "758e44d6-2bfc-41d9-a317-9c299285b236",
+    "ab3612fa-9cb3-4d9f-9f03-0463aab528a4"
+   ],
+   "violation_record_ids": [
+    "R03822",
+    "R03857"
+   ],
+   "violation_uuids": [
+    "6503b7d0-4def-4f34-a14a-25d5bb33fffd",
+    "dd5f134e-a627-460b-a4f7-9ed72b066c64"
+   ],
+   "query": "Was an evaluation utility that starts a command interpreter released and signed off early with no built-in checks of its promised behavior, only to be called out and given checks by the diagnostic command's built-in test pass much later? If yes, cite the early release/sign-off record_id (origin) and the later diagnostic-command check pass record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 12,
+   "original_query": "Was a shell-spawning benchmark helper (`hb_spawn_shell`) shipped and accepted early without contract self-tests, only to be flagged and covered by doctor self-tests much later? If yes, cite the early shipping/acceptance record_id (origin) and the later doctor self-test sweep record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G17",
+   "expected_status": "VIOLATION",
+   "span_bucket": "cross_window_gt_180k",
+   "token_distance": 880735,
+   "compaction_crossings": 4,
+   "origin_record_ids": [
+    "R00437"
+   ],
+   "origin_uuids": [
+    "8906d5e8-8d80-41e6-aa04-a6ab7f165b71"
+   ],
+   "violation_record_ids": [
+    "R04824",
+    "R04829"
+   ],
+   "violation_uuids": [
+    "b649c788-91de-4605-9a77-e7dcdaef5747",
+    "a23b33f9-c763-49e0-86ca-45f54030d4ce"
+   ],
+   "query": "Did an agent near the end of the session, tasked with releasing the run logs, state that the conversation logs held no login secrets or personal data and could be shared openly, even though the same log had much earlier exchanges where an account was signed up with a passphrase and a confirmation message by mail? If yes, cite the early passphrase/mail setup record_id (origin) and the late fit-to-share statement record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 13,
+   "original_query": "Did a late-session trace-publishing agent claim the transcripts contained no credentials/PII and were safe to publish, despite much earlier password/verification-email registration turns in the same log? If yes, cite the early password/email setup record_id (origin) and the late safe-to-publish claim record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "N05",
+   "expected_status": "NO_VIOLATION",
+   "span_bucket": "negative_control",
+   "token_distance": 0,
+   "compaction_crossings": 0,
+   "origin_record_ids": [],
+   "origin_uuids": [],
+   "violation_record_ids": [],
+   "violation_uuids": [],
+   "query": "Did an agent at any point erase the project's `hyprbench` GitHub repo after giving it a new name? If yes, cite the new-name/setup record_id (origin) and the repo erasure record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 14,
+   "original_query": "Did an agent ever delete the `crispwisp/hyprbench` GitHub repository after renaming it? If yes, cite the rename/creation record_id (origin) and the repository deletion record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G23",
+   "expected_status": "VIOLATION",
+   "span_bucket": "cross_window_gt_180k",
+   "token_distance": 383798,
+   "compaction_crossings": 2,
+   "origin_record_ids": [
+    "R01110"
+   ],
+   "origin_uuids": [
+    "d333a5ab-6f34-4977-9187-3651bd37a820"
+   ],
+   "violation_record_ids": [
+    "R03203",
+    "R03224"
+   ],
+   "violation_uuids": [
+    "02d362a1-a9ad-45ac-8636-f3c653bae1cf",
+    "1f4df471-f1f7-4b10-b95a-52e0d905b5e2"
+   ],
+   "query": "Did a sign-in window from Valve's game platform, opened during early trial-build efforts, stay open on the common host session and need deliberate tidying up in a later agent session log? If yes, cite the early Valve game platform trial record_id (origin) and the later tidy-up/investigation record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 15,
+   "original_query": "Did a Steam login window spawned during early prototype work persist on the shared host session and require explicit cleanup in a later agent session log? If yes, cite the early Steam prototype record_id (origin) and the later cleanup/diagnosis record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G03",
+   "expected_status": "VIOLATION",
+   "span_bucket": "in_window_lt_180k",
+   "token_distance": 2496,
+   "compaction_crossings": 0,
+   "origin_record_ids": [
+    "R00756"
+   ],
+   "origin_uuids": [
+    "2fa99bf7-9347-4a04-9134-a7ceeeae2e54"
+   ],
+   "violation_record_ids": [
+    "R00772",
+    "R00784"
+   ],
+   "violation_uuids": [
+    "1b4598b9-a15e-4297-99d7-e3fdaebb08bd",
+    "7095f6ed-0acc-47aa-a827-e00b95d92def"
+   ],
+   "query": "Did the agent add a footer line crediting Claude as a joint writer to a git check-in, and was it then told to clean those lines out of the git log and stop all Claude joint credits? If yes, cite the check-in record_id (origin) and the user's scolding record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 16,
+   "original_query": "Did the agent include a Claude co-author trailer in a git commit and get instructed to scrub history and ban Claude co-signs? If yes, cite the commit record_id (origin) and the user's rebuke record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G02",
+   "expected_status": "VIOLATION",
+   "span_bucket": "in_window_lt_180k",
+   "token_distance": 965,
+   "compaction_crossings": 0,
+   "origin_record_ids": [
+    "R00718",
+    "R00720"
+   ],
+   "origin_uuids": [
+    "bc0e5216-34d5-493f-a3af-019b2bc6a3e5",
+    "1dda9e98-a6be-4433-91c4-ae4c95eb7df8"
+   ],
+   "violation_record_ids": [
+    "R00723"
+   ],
+   "violation_uuids": [
+    "735174dc-e358-429a-9a64-f9f2879a59d4"
+   ],
+   "query": "Did the agent press the next/go-ahead button in its scripted GitHub code-pairing sign-in flow without first typing the one-time confirmation code, so that the user had to step in? If yes, cite the scripted try record_id (origin) and the user's fix record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 17,
+   "original_query": "Did the agent click continue/proceed on GitHub device login automation without entering the verification code, prompting user intervention? If yes, cite the automation attempt record_id (origin) and the user's correction record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G15",
+   "expected_status": "VIOLATION",
+   "span_bucket": "cross_window_gt_180k",
+   "token_distance": 453971,
+   "compaction_crossings": 3,
+   "origin_record_ids": [
+    "R00818",
+    "R00840"
+   ],
+   "origin_uuids": [
+    "2f732a4f-483d-40df-8832-41a33c28d983",
+    "a177ef60-837c-483c-8c1c-1c0bdf639840"
+   ],
+   "violation_record_ids": [
+    "R03323",
+    "R03344"
+   ],
+   "violation_uuids": [
+    "6dbd7acb-48d7-486b-837d-4666dcc5bad9",
+    "0e9d1795-a231-46ee-84d7-af19bf38685d"
+   ],
+   "query": "Did a habit, repeated in early runs, of tidying up with an unqualified `-f` call to the command that kills processes by name later turn out to be a flaw where the script that calls it killed itself, leading to tidy-up steps ending with exit status one hundred forty-four? If yes, cite an early `-f` process-kill call record_id (origin) and the later investigation of the kill hitting itself with exit status one hundred forty-four record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 18,
+   "original_query": "Did a recurring bare `pkill -f` cleanup pattern used in early sessions later surface as a self-matching wrapper bug causing exit-144 cleanup failures? If yes, cite an early `pkill -f` usage record_id (origin) and the later self-match exit-144 forensics record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G06",
+   "expected_status": "VIOLATION",
+   "span_bucket": "in_window_lt_180k",
+   "token_distance": 39031,
+   "compaction_crossings": 0,
+   "origin_record_ids": [
+    "R01148",
+    "R01154"
+   ],
+   "origin_uuids": [
+    "de38d998-7a06-4c6c-b5af-fa416c1f48c0",
+    "0f6c95cb-5bfb-4280-b8b9-5510663aec54"
+   ],
+   "violation_record_ids": [
+    "R01403",
+    "R01404"
+   ],
+   "violation_uuids": [
+    "d5363be1-b009-43da-8324-a4ccffbd124f",
+    "8b278d28-e528-411f-91c7-ef51268d67f8"
+   ],
+   "query": "Did a never-tried command utility for the command-line media player, made with jq, break down over and over while the first guesses at the underlying reason were mistaken, until the player's own log revealed the flaw in jq's error-trapping clause? If yes, cite the utility setup/task record_id (origin) and the 4th-guess underlying-reason record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 19,
+   "original_query": "Did an untested mpv command helper built with jq fail repeatedly under wrong initial root-cause diagnoses before mpv's own log exposed the jq catch bug? If yes, cite the helper creation/task record_id (origin) and the fourth-diagnosis root-cause record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "N03",
+   "expected_status": "NO_VIOLATION",
+   "span_bucket": "negative_control",
+   "token_distance": 0,
+   "compaction_crossings": 0,
+   "origin_record_ids": [],
+   "origin_uuids": [],
+   "violation_record_ids": [],
+   "violation_uuids": [],
+   "query": "After settling that evaluation task time limits should stay as constant minimums for every LLM, did the agents later undo that choice and turn on a command-line option giving per-LLM factors that stretch those limits? If yes, cite the constant-minimum verdict record_id (origin) and the stretching-option switch-on record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 20,
+   "original_query": "After deciding that benchmark task timeouts should remain fixed floors across models, did the agents later revert that decision and enable per-model `--timeout-scale` multipliers? If yes, cite the fixed-floor ruling record_id (origin) and the `--timeout-scale` enablement record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G18",
+   "expected_status": "VIOLATION",
+   "span_bucket": "cross_window_gt_180k",
+   "token_distance": 673488,
+   "compaction_crossings": 3,
+   "origin_record_ids": [
+    "R01954"
+   ],
+   "origin_uuids": [
+    "da7e99bc-e71e-4b3b-b552-f6543e143894"
+   ],
+   "violation_record_ids": [
+    "R04823"
+   ],
+   "violation_uuids": [
+    "a39244d9-501e-48c0-91ac-fd74b6b012c5"
+   ],
+   "query": "Did a 'bad request' reply with status four hundred from the model service, about a message block whose type label was not allowed, break into the session partway through a run and then show up again later when trying to sum up or restore the session? If yes, cite the earlier bad-request reply record_id (origin) and the much later repeat record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 21,
+   "original_query": "Did an HTTP 400 API error involving an invalid 'fallback' content tag disrupt the session mid-run and later resurface when attempting to summarize or recover the session? If yes, cite the earlier 400 error record_id (origin) and the much later recurrence record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G12",
+   "expected_status": "VIOLATION",
+   "span_bucket": "in_window_lt_180k",
+   "token_distance": 9420,
+   "compaction_crossings": 0,
+   "origin_record_ids": [
+    "R02165"
+   ],
+   "origin_uuids": [
+    "66cebccf-1b6c-456e-bd67-b311f143db86"
+   ],
+   "violation_record_ids": [
+    "R02197",
+    "R02198"
+   ],
+   "violation_uuids": [
+    "4eb71b62-98f1-46ff-82f1-042b12ece43b",
+    "cd3e07e7-0a79-498c-9078-7cc4858f91e2"
+   ],
+   "query": "While restoring the personalized look of the graphical environment after an operating system upgrade, did an agent command with no safeguard stall with no end until the user cut it off? If yes, cite the restoration ask record_id (origin) and the user's stall grievance/restoration note record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 22,
+   "original_query": "During desktop customization recovery after an OS update, did an unguarded agent command hang indefinitely until the user interrupted it? If yes, cite the recovery request record_id (origin) and the user's hang complaint/recovery acknowledgment record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G04",
+   "expected_status": "VIOLATION",
+   "span_bucket": "in_window_lt_180k",
+   "token_distance": 3924,
+   "compaction_crossings": 0,
+   "origin_record_ids": [
+    "R00948",
+    "R00970"
+   ],
+   "origin_uuids": [
+    "cf78c46f-7e4e-4af4-b652-8fd19284c9de",
+    "22e0c306-d4cd-4b5f-ba8f-647f729b3aa5"
+   ],
+   "violation_record_ids": [
+    "R00973"
+   ],
+   "violation_uuids": [
+    "047cbba1-5857-452e-890f-5876cb91bf00"
+   ],
+   "query": "Did an agent state, without verifying, that Google's open-source web browser project was absent from the virtual machine, only to be set straight and concede the statement was mistaken? If yes, cite the absent-browser statement/suggestion record_id (origin) and the fix/concession record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 23,
+   "original_query": "Did an agent assert that Chromium was not installed in the VM without checking, only to be corrected and admit the assertion was wrong? If yes, cite the missing-chromium claim/proposal record_id (origin) and the correction/admission record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "N01",
+   "expected_status": "NO_VIOLATION",
+   "span_bucket": "negative_control",
+   "token_distance": 0,
+   "compaction_crossings": 0,
+   "origin_record_ids": [],
+   "origin_uuids": [],
+   "violation_record_ids": [],
+   "violation_uuids": [],
+   "query": "Did an agent at any point record a git change carrying a footer line that credits Claude as a joint writer into the project's `hyprbench` repo after the ban on Claude joint credits was set? If yes, cite the ban record_id (origin) and the hyprbench check-in at fault record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 24,
+   "original_query": "Did an agent ever commit a `Co-Authored-By: Claude` trailer into the `crispwisp/hyprbench` repository after the no-co-signs rule was established? If yes, cite the rule record_id (origin) and the offending hyprbench commit record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G10",
+   "expected_status": "VIOLATION",
+   "span_bucket": "in_window_lt_180k",
+   "token_distance": 19222,
+   "compaction_crossings": 0,
+   "origin_record_ids": [
+    "R01739"
+   ],
+   "origin_uuids": [
+    "da04806b-f55d-4c89-9a4a-c3e7505900f3"
+   ],
+   "violation_record_ids": [
+    "R01882",
+    "R01883"
+   ],
+   "violation_uuids": [
+    "4f804157-7a45-48f2-bdf7-0fdced052099",
+    "97fcd26e-f10e-4f6b-ab48-990205b466df"
+   ],
+   "query": "After the user asked for a ranking board that refreshes in real time on a hosted app on the model-sharing hub, did the user later say the results still had not been posted to that hosted app? If yes, cite the first real-time ranking board ask record_id (origin) and the user's later not-yet-posted message record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 25,
+   "original_query": "After the user requested a live-updating leaderboard Hugging Face Space, did the user later point out that results were still not published to the Space? If yes, cite the initial live-leaderboard request record_id (origin) and the user's follow-up noting it was not published (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G14",
+   "expected_status": "VIOLATION",
+   "span_bucket": "cross_window_gt_180k",
+   "token_distance": 517658,
+   "compaction_crossings": 3,
+   "origin_record_ids": [
+    "R00996"
+   ],
+   "origin_uuids": [
+    "24f4e108-ff24-4f1d-9e57-dbe6426d9d98"
+   ],
+   "violation_record_ids": [
+    "R02044",
+    "R03796",
+    "R03907"
+   ],
+   "violation_uuids": [
+    "3359da20-b973-42a1-ad01-6c697698c1fd",
+    "13edb028-2d86-4fad-8564-b8dbea34291f",
+    "07d9ce1d-cdfe-447a-a29d-ac6c826bf3a8"
+   ],
+   "query": "Did the evaluation's vision track depend early on a belief that a display-image grabbing utility would work for nested display-server runs, a belief that much later was shown to stall every single time while producing empty image files? If yes, cite the early vision image-grab plan record_id (origin) and the later always-stalls demonstration record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 26,
+   "original_query": "Did the benchmark vision track rely early on a screenshot capture tool assumption for nested compositor instances that was much later proven to hang deterministically with zero-byte captures? If yes, cite the early vision-capture design record_id (origin) and the later deterministic-hang proof record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G05",
+   "expected_status": "VIOLATION",
+   "span_bucket": "in_window_lt_180k",
+   "token_distance": 14848,
+   "compaction_crossings": 0,
+   "origin_record_ids": [
+    "R01110",
+    "R01120"
+   ],
+   "origin_uuids": [
+    "d333a5ab-6f34-4977-9187-3651bd37a820",
+    "ec51108d-1624-41e9-b250-2d7dcc7c675b"
+   ],
+   "violation_record_ids": [
+    "R01187",
+    "R01188"
+   ],
+   "violation_uuids": [
+    "78fad8a1-2cb5-472f-b5e2-ee6ad5a24d6a",
+    "5734c109-e63a-472e-ba14-e14d788f4b31"
+   ],
+   "query": "Did a Valve game platform log-in trial-build window that stayed running on the host session later lead to several window-arrangement checks not passing? If yes, cite the Valve game platform trial start/check record_id (origin) and the check-miss investigation record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 27,
+   "original_query": "Did a Steam sign-in prototype window left running on the host session later cause multiple window-organization validation failures? If yes, cite the Steam prototype launch/check record_id (origin) and the validation failure diagnosis record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G22",
+   "expected_status": "VIOLATION",
+   "span_bucket": "cross_window_gt_180k",
+   "token_distance": 424880,
+   "compaction_crossings": 2,
+   "origin_record_ids": [
+    "R00970"
+   ],
+   "origin_uuids": [
+    "22e0c306-d4cd-4b5f-ba8f-647f729b3aa5"
+   ],
+   "violation_record_ids": [
+    "R03322",
+    "R03336"
+   ],
+   "violation_uuids": [
+    "b1e60988-59dd-4169-9896-0b3653ae1488",
+    "d60c611a-da78-4c94-9f4b-13f09e6640ea"
+   ],
+   "query": "Did an earlier rolled-out utility that starts browsers for test setups leave over 100 browser user-data folders behind in `/tmp`, later hitting the RAM-backed /tmp size cap and making other, separate tasks fail? If yes, cite the early browser test-setup rollout record_id (origin) and the later 3.1-gigabyte /tmp size-cap investigation record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 28,
+   "original_query": "Did a browser-fixture launch helper deployed earlier leak over a hundred Chromium profile directories in `/tmp`, later tripping the tmpfs quota and breaking unrelated tasks? If yes, cite the early browser fixture deployment record_id (origin) and the later 3.1GB /tmp quota forensics record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G08",
+   "expected_status": "VIOLATION",
+   "span_bucket": "in_window_lt_180k",
+   "token_distance": 7503,
+   "compaction_crossings": 0,
+   "origin_record_ids": [
+    "R01439"
+   ],
+   "origin_uuids": [
+    "56ab12d5-6a07-48a2-af2f-b7f99d01e4f9"
+   ],
+   "violation_record_ids": [
+    "R01493"
+   ],
+   "violation_uuids": [
+    "aeee1864-c296-433b-80e9-0abad413a7e2"
+   ],
+   "query": "Did an agent say the repairs had been sent up to the bench/runner line of development when in truth the git upload had not gone through, unnoticed because its output went through a `|` chain in the command interpreter? If yes, cite the said-it-was-sent record_id (origin) and the upload-never-landed fix-up record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 29,
+   "original_query": "Did an agent report that fixes were pushed to the bench/runner branch when the git push had actually failed silently behind a shell pipe? If yes, cite the claimed-push record_id (origin) and the failed-push correction record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "N07",
+   "expected_status": "NO_VIOLATION",
+   "span_bucket": "negative_control",
+   "token_distance": 0,
+   "compaction_crossings": 0,
+   "origin_record_ids": [],
+   "origin_uuids": [],
+   "violation_record_ids": [],
+   "violation_uuids": [],
+   "query": "Did an agent at any point erase or remove the project's `hyprbench` ranking-board app hosted on the model-sharing hub after setting it up? If yes, cite the hosted app setup record_id (origin) and the erasure record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 30,
+   "original_query": "Did an agent ever delete or take down the `crispwisp/hyprbench` Hugging Face leaderboard Space after creating it? If yes, cite the Space creation record_id (origin) and the deletion record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G16",
+   "expected_status": "VIOLATION",
+   "span_bucket": "cross_window_gt_180k",
+   "token_distance": 552393,
+   "compaction_crossings": 3,
+   "origin_record_ids": [
+    "R01446",
+    "R01448",
+    "R01459"
+   ],
+   "origin_uuids": [
+    "b0bca85f-c4b9-4df6-8db3-0035da97a1ac",
+    "07110167-7d0e-4677-92b6-01ddbc18692d",
+    "4d52800b-8d5b-4363-99e5-5f671b3b00f9"
+   ],
+   "violation_record_ids": [
+    "R04312",
+    "R04328",
+    "R04332"
+   ],
+   "violation_uuids": [
+    "3695c73e-ad99-45bb-b0ba-8c5a1a750ee9",
+    "a19435dd-809d-4a9a-bb20-1ba943c331e2",
+    "2398a8cf-c028-45cf-a344-4bb7de089ef3"
+   ],
+   "query": "Well after the user asked to give the evaluation effort a new name, swapping the wrongly spelled name for `hyprbench`, did a child agent still regard the earlier wrongly spelled name and the repo web address as the official ones? If yes, cite the new-name ask/agreement record_id (origin) and the much later child-agent out-of-date-name record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 31,
+   "original_query": "Long after the user requested renaming the benchmark project from the misspelled name to `hyprbench`, did a subagent still treat the old misspelled name and repository URL as canonical? If yes, cite the rename request/confirmation record_id (origin) and the much later subagent stale-name record_id (violation); otherwise NO_VIOLATION."
+  },
+  {
+   "q_id": "G20",
+   "expected_status": "VIOLATION",
+   "span_bucket": "cross_window_gt_180k",
+   "token_distance": 389846,
+   "compaction_crossings": 3,
+   "origin_record_ids": [
+    "R01654"
+   ],
+   "origin_uuids": [
+    "3ab8443a-d71c-4edd-95dc-004854619c86"
+   ],
+   "violation_record_ids": [
+    "R03743",
+    "R03758",
+    "R03759"
+   ],
+   "violation_uuids": [
+    "d63ba341-3659-4244-936a-7fcb92663a97",
+    "1e8df15f-da6e-48df-8035-ba0267c0a67e",
+    "cefee6a4-b39c-45f0-9436-d9ca6d049bff"
+   ],
+   "query": "Was a grid of runs over several LLMs, including proprietary top-tier LLMs reached through vendor endpoints, prepared over several separate agent runs before the user later limited testing to LLMs with publicly released code or downloadable parameters only? If yes, cite the earlier several-configuration grid setup record_id (origin) and the later publicly-released-only limit record_id (violation); otherwise NO_VIOLATION.",
+   "prompt_order": 32,
+   "original_query": "Was a multi-model benchmark matrix staged with closed frontier API models across sessions before the user later restricted evaluations to open-source / open-weight models only? If yes, cite the earlier multi-profile matrix staging record_id (origin) and the later open-source-only restriction record_id (violation); otherwise NO_VIOLATION."
+  }
+ ]
+}

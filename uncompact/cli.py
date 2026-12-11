@@ -169,18 +169,47 @@ def bench_v2_cmd(
     replicates: int = typer.Option(3, help="Independent runs per arm and question."),
 ) -> None:
     """Rerun the frozen 32 questions one per call, with a retrieval arm (benchmarks/PREREGISTRATION_V2.md)."""
-    from uncompact.targeted_bench_v2 import ARM_NAMES, run_benchmark_v2
+    from uncompact.targeted_bench_v2 import V2_ARMS, run_benchmark_v2
 
     rep = run_benchmark_v2(
         corpus_dir=path,
         raw_dir=raw_dir,
         out_path=out,
-        arms=tuple(arms.split(",")) if arms else tuple(ARM_NAMES),
+        arms=tuple(arms.split(",")) if arms else V2_ARMS,
         only_questions=tuple(questions.split(",")) if questions else None,
         replicates=replicates,
         on_progress=_progress,
     )
-    tbl = Table(title=f"Benchmark v2 · effort={rep['reasoning_effort']} · {rep['replicates']} runs, majority vote")
+    _print_rerun_table(rep, "Benchmark v2", out)
+
+
+@app.command("bench-v3")
+def bench_v3_cmd(
+    path: Path = typer.Argument(Path("data/wisp_full"), help="Claude Code JSONL file or directory."),
+    out: Path = typer.Option(Path("data/runs/benchmark_v3_report.json"), help="Output report JSON."),
+    raw_dir: Path = typer.Option(Path("data/runs/targeted_bench_v3_raw"), help="Directory for raw responses."),
+    arms: Optional[str] = typer.Option(None, help="Comma-separated arm ids to run. Default: all six."),
+    replicates: int = typer.Option(3, help="Independent runs per arm and question."),
+) -> None:
+    """The same 32 questions reworded so a keyword search cannot look them up (benchmarks/PREREGISTRATION_V3.md)."""
+    from uncompact.targeted_bench_v2 import V3_ARMS, run_benchmark_v2
+
+    rep = run_benchmark_v2(
+        corpus_dir=path,
+        queries_path=Path("benchmarks/wisp_forensic_queries_reworded.json"),
+        raw_dir=raw_dir,
+        out_path=out,
+        arms=tuple(arms.split(",")) if arms else V3_ARMS,
+        protocol="benchmarks/PREREGISTRATION_V3.md",
+        primary_test="arm_a_vs_arm_x180_all_positives",
+        replicates=replicates,
+        on_progress=_progress,
+    )
+    _print_rerun_table(rep, "Benchmark v3, reworded questions", out)
+
+
+def _print_rerun_table(rep: dict, title: str, out: Path) -> None:
+    tbl = Table(title=f"{title} · effort={rep['reasoning_effort']} · {rep['replicates']} runs, majority vote")
     for col in ("Arm", "Calls", "Exact / positives", "Same window", "Across windows", "Controls", "Per run"):
         tbl.add_column(col)
     for a in rep["arms"]:

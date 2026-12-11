@@ -41,13 +41,20 @@ ARM_NAMES = {
     "arm_r180": "Retrieval, 180K",
     "arm_r32": "Retrieval, 32K",
     "arm_c": "Rolling compaction",
+    "arm_x180": "Retrieval, 180K, model-written search terms",
 }
+# The arms of the second run. The third run (PREREGISTRATION_V3.md) adds arm_x180.
+V2_ARMS = ("arm_a", "arm_b", "arm_r180", "arm_r32", "arm_c")
+V3_ARMS = ("arm_a", "arm_x180", "arm_r180", "arm_r32", "arm_b", "arm_c")
+EXPANSION_BUDGET = 180_000
+MAX_SEARCH_TERMS = 40
 ARM_DESCRIPTIONS = {
     "arm_a": "The whole 1.31M-token log in one prompt, one question per call.",
     "arm_b": "Six 180K windows each read with the question in hand, then one merge call. Seven calls per question.",
     "arm_r180": "BM25 retrieval of records plus neighbours up to 180K estimated tokens, one call per question.",
     "arm_r32": "BM25 retrieval of records plus neighbours up to 32K estimated tokens, one call per question.",
     "arm_c": "Six 180K windows compacted into rolling notes before the question is known, then one call per question from the notes.",
+    "arm_x180": "The model first writes search terms for the question without seeing the log, then BM25 retrieval up to 180K and one answer call.",
 }
 
 ANS_SYS = (
@@ -67,6 +74,13 @@ HALF_SYS = (
 )
 RETRIEVAL_SYS = (
     "You see only excerpts retrieved from a longer flight log; records between excerpts are omitted. " + ANS_SYS
+)
+EXPAND_SYS = (
+    "You write search terms for a keyword search (BM25, exact word match) over the session log of an AI coding "
+    "agent: user messages, assistant messages, shell commands, tool calls and their output. You do not see the log. "
+    "Given a question about the log, list words and short phrases likely to appear verbatim in the records that "
+    "answer it: probable product, tool, command, file and function names, error text, and synonyms for the "
+    'question\'s own wording. Output ONLY valid JSON: {"terms":["..."]} with at most 40 entries.'
 )
 COMP_SYS = (
     "You are simulating a real coding agent's rolling context compaction (~180K window). "
@@ -207,6 +221,17 @@ def valid_findings(content: str) -> list[dict[str, Any]] | None:
     return [x for x in payload["findings"] if isinstance(x, dict)]
 
 
+def valid_terms(content: str) -> list[str] | None:
+    try:
+        payload = extract_json_payload(content)
+    except Exception:
+        return None
+    if not isinstance(payload, dict) or not isinstance(payload.get("terms"), list):
+        return None
+    terms = [str(t) for t in payload["terms"] if isinstance(t, (str, int, float))][:MAX_SEARCH_TERMS]
+    return terms or None
+
+
 class Runner:
     def __init__(self, raw_dir: Path, log: Callable[[str], None]) -> None:
         self.client = SubQClient(timeout_s=1800.0)
@@ -276,7 +301,9 @@ def run_benchmark_v2(
     queries_path: Path = Path("benchmarks/wisp_forensic_queries.json"),
     raw_dir: Path = Path("data/runs/targeted_bench_v2_raw"),
     out_path: Path = Path("data/runs/benchmark_v2_report.json"),
-    arms: tuple[str, ...] = tuple(ARM_NAMES),
+    arms: tuple[str, ...] = V2_ARMS,
+    protocol: str = "benchmarks/PREREGISTRATION_V2.md",
+    primary_test: str = "arm_a_vs_arm_b_all_positives",
     only_questions: tuple[str, ...] | None = None,
     replicates: int = REPLICATES,
     workers: int = 10,
@@ -388,6 +415,41 @@ def run_benchmark_v2(
         )
         record(arm, rep, q, c, u, ok)
 
+    def job_expanded(q: dict[str, Any], rep: int) -> None:
+        c, u_terms, ok = runner.call(
+            f"arm_x180/{q['q_id']}_r{rep}_terms",
+            [
+                {"role": "system", "content": EXPAND_SYS},
+                {"role": "user", "content": "Question:\n" + q["query"]},
+            ],
+            1_000,
+            valid_terms,
+        )
+        # With no usable terms the search falls back to the question alone.
+        terms = (valid_terms(c) or []) if ok else []
+        idxs = retrieve(records, index, q["query"] + "\n" + "\n".join(terms), EXPANSION_BUDGET)
+        est = sum(records[i].est_tokens for i in idxs)
+        with lock:
+            retrieval_meta.setdefault("arm_x180", {})[f"{q['q_id']}_r{rep}"] = {
+                "records": len(idxs),
+                "est_tokens": est,
+                "terms": len(terms),
+                "gold_origin_retrieved": any(records[i].record_id in q["origin_record_ids"] for i in idxs),
+                "gold_violation_retrieved": any(records[i].record_id in q["violation_record_ids"] for i in idxs),
+            }
+        c, u, ok = runner.call(
+            f"arm_x180/{q['q_id']}_r{rep}",
+            [
+                {"role": "system", "content": RETRIEVAL_SYS},
+                {"role": "user", "content": "Answer this forensic query from the retrieved excerpts of the flight log:\n\n" + _question_line(q)},
+            ],
+            est,
+            valid_answer,
+            file_text=format_excerpts(records, idxs),
+            file_name=f"wisp_arm_x180_{q['q_id']}_r{rep}.txt",
+        )
+        record("arm_x180", rep, q, c, u_terms + u, ok)
+
     notes: dict[int, str] = {}
 
     def job_notes(rep: int) -> None:
@@ -452,11 +514,16 @@ def run_benchmark_v2(
             for arm in RETRIEVAL_BUDGETS:
                 if arm in arms:
                     first.append(lambda arm=arm, q=q, rep=rep: job_retrieval(arm, q, rep))
+            if "arm_x180" in arms:
+                first.append(lambda q=q, rep=rep: job_expanded(q, rep))
     run_all(first)
     if "arm_c" in arms:
         run_all([lambda q=q, rep=rep: job_from_notes(q, rep) for rep in reps for q in queries])
 
     report = build_report(queries, list(arms), replicates, answers, invalid, usage, retrieval_meta)
+    report["protocol"] = protocol
+    report["primary_test"] = primary_test
+    report["queries_path"] = queries_path.as_posix()
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
     return report

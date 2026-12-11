@@ -273,3 +273,27 @@ def test_v2_report_uses_majority_and_fails_unparsed_answers() -> None:
     assert a["replicates"]["3"]["N01"]["valid"] is False
     t = rep["statistical_tests"]["arm_a_vs_arm_b_all_positives"]
     assert (t["a_only"], t["other_only"]) == (1, 0)
+
+
+def test_v3_search_terms_are_parsed_capped_and_rejected_when_empty() -> None:
+    from uncompact.targeted_bench_v2 import MAX_SEARCH_TERMS, valid_terms
+
+    many = '{"terms": [' + ",".join(f'"t{i}"' for i in range(60)) + "]}"
+    assert valid_terms(many) == [f"t{i}" for i in range(MAX_SEARCH_TERMS)]
+    assert valid_terms('```json\n{"terms": ["grim", "zero-byte png"]}\n```') == ["grim", "zero-byte png"]
+    assert valid_terms('{"terms": []}') is None
+    assert valid_terms("no json here") is None
+
+
+def test_v3_rewording_check_catches_banned_words_and_their_variants() -> None:
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from build_reworded_queries import violations
+
+    banned = ["publish", "matrix", "tmp"]
+    assert violations("Was the grid script put in a scratch folder? cite origin and violation", banned) == []
+    assert violations("Was the Matrix script kept in /tmp?", banned) == ["matrix", "tmp"]
+    # "publisher" shares its first five letters with the banned "publish".
+    assert violations("Was the publisher daemon running?", banned) == ["publisher"]
