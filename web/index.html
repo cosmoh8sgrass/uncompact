@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en" data-mode="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Uncompact — Agent Flight Recorder & Compaction Autopsy</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="Uncompact loads a coding agent's entire uncompacted session history into one prompt and reports what compaction dropped, with every finding cited to the exact records."
     />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <title>Uncompact — read the whole tape, not the summary</title>
   </head>
-  <body class="bg-[#07090d] text-slate-100 antialiased selection:bg-[#ff5a1f]/30 selection:text-white">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,283 +1,219 @@
-import React, { useState } from 'react';
-import {
-  Activity,
-  Flame,
-  FlaskConical,
-  Gauge,
-  Radio,
-  Share2,
-  ShieldCheck,
-  Terminal,
-} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import type { AuditReport, BenchmarkReport, FleetReport, GoldItem } from './types';
-import { FlightTimeline, fmtTok } from './components/FlightTimeline';
-import { FindingsInspector } from './components/FindingsInspector';
-import { CompactionHeatmap } from './components/CompactionHeatmap';
-import { BenchmarkView } from './components/BenchmarkView';
-import { FleetCalibrationView } from './components/FleetCalibrationView';
-import { ScorecardModal } from './components/ScorecardModal';
+import { computeSharedMetrics, fmtInt, fmtTok } from './lib/metrics';
+import { Mark, PixelWord } from './components/Pixel';
+import { Tape } from './components/Tape';
+import { ShareCard } from './components/ShareCard';
+import { Erasure } from './sections/Erasure';
+import { Benchmark } from './sections/Benchmark';
+import { Fleet } from './sections/Fleet';
+import { Findings } from './sections/Findings';
+import { RunIt } from './sections/RunIt';
 
 import auditData from './data/audit.json';
 import benchmarkData from './data/benchmark.json';
 import fleetData from './data/fleet.json';
 import goldData from './data/gold.json';
 
-type TabId = 'recorder' | 'heatmap' | 'benchmark' | 'fleet';
+type Mode = 'light' | 'dark';
+
+const REPO = 'https://github.com/cosmoh8sgrass/uncompact';
+const NAV: Array<[string, string]> = [
+  ['erasure', 'Erasure'],
+  ['benchmark', 'Benchmark'],
+  ['fleet', 'Fleet'],
+  ['findings', 'Findings'],
+  ['run', 'Run it'],
+];
+
+function initialMode(): Mode {
+  const q = new URLSearchParams(window.location.search).get('mode');
+  if (q === 'light' || q === 'dark') return q;
+  try {
+    const saved = window.localStorage.getItem('uncompact-mode');
+    if (saved === 'light' || saved === 'dark') return saved;
+  } catch {
+    /* storage can be blocked; the page still works */
+  }
+  return 'light';
+}
 
 export function App() {
   const audit = auditData as unknown as AuditReport;
   const benchmark = benchmarkData as unknown as BenchmarkReport;
   const fleet = fleetData as unknown as FleetReport;
   const goldItems = (goldData as unknown as { items: GoldItem[] }).items;
+  const m = useMemo(() => computeSharedMetrics(audit, benchmark, fleet, goldItems), [audit, benchmark, fleet, goldItems]);
 
-  const [activeTab, setActiveTab] = useState<TabId>('recorder');
-  const [selectedFindingId, setSelectedFindingId] = useState<string | null>(
-    audit.findings[0]?.id ?? null
-  );
-  const [scorecardOpen, setScorecardOpen] = useState(false);
+  const params = new URLSearchParams(window.location.search);
+  const [mode, setMode] = useState<Mode>(initialMode);
+  const [uncompacted, setUncompacted] = useState(params.get('tape') === 'full');
+  const [cardOpen, setCardOpen] = useState(params.get('card') === '1');
+  const [here, setHere] = useState<string>('');
+  const [copied, setCopied] = useState(false);
 
-  const maxGroundedSpan = Math.max(0, ...audit.findings.map((f) => f.token_distance ?? 0));
-  const maxBenchSpan = Math.max(
-    0,
-    ...goldItems
-      .filter((g) => benchmark.arms.find((a) => a.arm_id === 'arm_a_full')?.matched_gold_ids.includes(g.id))
-      .map((g) => g.token_distance)
-  );
-  const armA = benchmark.arms.find((a) => a.arm_id === 'arm_a_full');
-  const armB = benchmark.arms.find((a) => a.arm_id === 'arm_b_chunked');
+  useEffect(() => {
+    document.documentElement.setAttribute('data-mode', mode);
+    try {
+      window.localStorage.setItem('uncompact-mode', mode);
+    } catch {
+      /* ignore */
+    }
+  }, [mode]);
 
-  const tabs: Array<{ id: TabId; label: string; badge?: string; icon: React.ReactNode }> = [
-    {
-      id: 'recorder',
-      label: 'Flight Recorder',
-      badge: `${audit.snap_verified_findings_count} verified`,
-      icon: <Activity className="h-4 w-4" />,
-    },
-    {
-      id: 'heatmap',
-      label: 'Compaction Heatmap',
-      badge: `${audit.compaction_count} walls`,
-      icon: <Flame className="h-4 w-4" />,
-    },
-    {
-      id: 'benchmark',
-      label: '4M vs 180K Benchmark',
-      badge: `${Math.round((armA?.recall_cross_window ?? 0) * 100)}% vs ${Math.round((armB?.recall_cross_window ?? 0) * 100)}%`,
-      icon: <FlaskConical className="h-4 w-4" />,
-    },
-    {
-      id: 'fleet',
-      label: '2M Fleet & Calibration',
-      badge: `${fmtTok(fleet.savant_prompt_tokens || fleet.total_est_tokens)} tok`,
-      icon: <Gauge className="h-4 w-4" />,
-    },
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k === 'escape') setCardOpen(false);
+      else if (k === 'u') setUncompacted((v) => !v);
+      else if (k === 't') setMode((v) => (v === 'light' ? 'dark' : 'light'));
+      else if (k === 'x') setCardOpen((v) => !v);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  useEffect(() => {
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setHere(e.target.id);
+        });
+      },
+      { rootMargin: '-30% 0px -60% 0px' }
+    );
+    NAV.forEach(([id]) => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+    return () => obs.disconnect();
+  }, []);
+
+  const cli = 'uncompact audit ./sessions --dry-run';
+  const copyCli = () => {
+    navigator.clipboard?.writeText(cli).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  };
+
+  const glance: Array<[string, string, string, boolean?]> = [
+    ['Kept by Claude Code’s own summaries', `${m.nativeSurvived} / ${m.nativeChecked}`, '#erasure', true],
+    ['Pinned down by rolling compaction', `${m.armC?.gold_matched_total} / 24`, '#benchmark', true],
+    ['Pinned down by full 1.31M context', `${m.armA?.gold_matched_total} / 24`, '#benchmark'],
+    ['Pinned down by 180K chunks + merge', `${m.armB?.gold_matched_total} / 24`, '#benchmark'],
+    ['Largest single prompt', `${fmtInt(m.fleetPromptTokens)} tok`, '#fleet'],
+    ['Unprompted findings that held up', `${m.snapVerifiedCount} / ${m.proposedCount}`, '#findings'],
   ];
 
   return (
-    <div className="min-h-screen text-slate-100">
-      {/* Top Aviation Black-Box Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#07090d]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1380px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#ff5a1f] text-[#07090d] shadow-[0_0_20px_rgba(255,90,31,0.45)]">
-              <Radio className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight text-white">UNCOMPACT</h1>
-                <span className="rounded border border-[#ff5a1f]/40 bg-[#ff5a1f]/15 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#ff8a5b]">
-                  FLIGHT RECORDER
-                </span>
-              </div>
-              <p className="font-mono text-[11px] text-slate-400">
-                SubQ Savant 1.4 (4M ctx) + SubQ Snap 1.3 (Probabilistic Decisions)
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div className="hidden items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0c1017] px-3 py-1.5 font-mono text-[11px] text-slate-400 md:flex">
-              <Terminal className="h-3.5 w-3.5 text-cyan-400" />
-              <code>uv run uncompact audit ./logs --dry-run</code>
-            </div>
-            <button
-              onClick={() => setScorecardOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#ff5a1f] px-3 py-1.5 font-mono text-xs font-semibold text-[#07090d] transition hover:bg-[#ff703d]"
-            >
-              <Share2 className="h-3.5 w-3.5" />
-              X Launch Card
+    <>
+      <header className="top">
+        <div className="top-in">
+          <a className="brand" href="#top" aria-label="Uncompact, back to top">
+            <Mark />
+            uncompact
+          </a>
+          <nav className="top-nav" aria-label="Sections">
+            {NAV.map(([id, label], i) => (
+              <a key={id} href={`#${id}`} className={here === id ? 'is-here' : ''}>
+                <span>{String(i + 1).padStart(2, '0')}</span>
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div className="top-actions">
+            <button type="button" className="btn btn-quiet" onClick={() => setCardOpen(true)} title="Open the share card (X)">
+              SHARE CARD <kbd className="kbd">X</kbd>
             </button>
+            <button
+              type="button"
+              className="btn btn-quiet"
+              onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}
+              title="Switch light and dark (T)"
+            >
+              {mode === 'light' ? 'DARK' : 'LIGHT'} <kbd className="kbd">T</kbd>
+            </button>
+            <a className="btn btn-ink" href={REPO} target="_blank" rel="noreferrer">
+              GITHUB ↗
+            </a>
           </div>
-        </div>
-
-        {/* Tab Nav */}
-        <div className="mx-auto flex max-w-[1380px] items-center gap-1 overflow-x-auto px-4 sm:px-6">
-          {tabs.map((t) => {
-            const active = activeTab === t.id;
-            return (
-              <button
-                key={t.id}
-                onClick={() => setActiveTab(t.id)}
-                className={`flex shrink-0 items-center gap-2 border-b-2 px-3.5 py-2.5 font-mono text-xs font-medium transition ${
-                  active
-                    ? 'border-[#ff5a1f] text-white'
-                    : 'border-transparent text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <span className={active ? 'text-[#ff5a1f]' : 'text-slate-500'}>{t.icon}</span>
-                <span>{t.label}</span>
-                {t.badge && (
-                  <span
-                    className={`rounded px-1.5 py-0.5 text-[10px] ${
-                      active ? 'bg-[#ff5a1f]/20 text-[#ff8a5b]' : 'bg-slate-800/80 text-slate-400'
-                    }`}
-                  >
-                    {t.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1380px] space-y-5 px-4 py-5 sm:px-6">
-        {/* Global Telemetry Strip */}
-        <section className="grid grid-cols-2 gap-3 md:grid-cols-6">
-          <div className="rounded-xl border border-slate-800/90 bg-[#0b0f17]/95 p-3.5">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-              Savant Full Context
-            </div>
-            <div className="mt-1 font-mono text-xl font-bold tabular-nums text-cyan-300">
-              {fmtTok(audit.savant_prompt_tokens || audit.est_tokens)}
-            </div>
-            <div className="mt-0.5 font-mono text-[10px] text-slate-500">
-              {audit.total_records.toLocaleString()} records · {audit.api_usage.length} passes
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-800/90 bg-[#0b0f17]/95 p-3.5">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-              Compactions Crossed
-            </div>
-            <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#ff7d4d]">
-              {audit.compaction_count}
-            </div>
-            <div className="mt-0.5 font-mono text-[10px] text-slate-500">
-              Real Claude Code walls
+      <main className="frame" id="top">
+        <section className="hero">
+          <div className="hero-copy">
+            <p className="label">An agent flight recorder · built on SubQ Savant 1.4 and Snap 1.3</p>
+            <h1 className="h1">
+              Read the <em>whole tape</em>,
+              <br />
+              not the <PixelWord text="summary" cell={6} fadeTo={0.22} className="h1-pixel" />
+            </h1>
+            <p className="lede">
+              Coding agents forget every time they compact. Uncompact loads an agent's entire session history into one
+              prompt, {fmtTok(m.wispPromptTokens)} tokens here, and reports what the summaries
+              dropped: lost rules, “done” claims that were not, mistakes made twice. Every finding points at the exact
+              records.
+            </p>
+            <div className="cli">
+              <span className="cli-p">$</span>
+              <code>{cli}</code>
+              <button type="button" className="btn btn-quiet" onClick={copyCli}>
+                {copied ? 'COPIED' : 'COPY'}
+              </button>
             </div>
           </div>
 
-          <div className="rounded-xl border border-emerald-500/30 bg-emerald-950/15 p-3.5">
-            <div className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-emerald-300">
-              <ShieldCheck className="h-3 w-3" /> Snap-Verified
-            </div>
-            <div className="mt-1 font-mono text-xl font-bold tabular-nums text-emerald-400">
-              {audit.snap_verified_findings_count}{' '}
-              <span className="text-xs font-normal text-slate-400">
-                / {audit.grounded_findings_count}
-              </span>
-            </div>
-            <div className="mt-0.5 font-mono text-[10px] text-slate-400">
-              {audit.dropped_ungrounded_count} ungrounded dropped
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-800/90 bg-[#0b0f17]/95 p-3.5">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-              Max Audited Span
-            </div>
-            <div className="mt-1 font-mono text-xl font-bold tabular-nums text-white">
-              {fmtTok(Math.max(maxBenchSpan, maxGroundedSpan))} tok
-            </div>
-            <div className="mt-0.5 font-mono text-[10px] text-slate-500">
-              4 compactions · unprompted {fmtTok(maxGroundedSpan)}
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-800/90 bg-[#0b0f17]/95 p-3.5">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-              Local PII Scrubbed
-            </div>
-            <div className="mt-1 font-mono text-xl font-bold tabular-nums text-amber-300">
-              {audit.redaction.total_replacements}
-            </div>
-            <div className="mt-0.5 font-mono text-[10px] text-slate-500">
-              Redacted before API send
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-slate-800/90 bg-[#0b0f17]/95 p-3.5">
-            <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-              Fleet Context Scale
-            </div>
-            <div className="mt-1 font-mono text-xl font-bold tabular-nums text-purple-300">
-              {fmtTok(fleet.savant_prompt_tokens || fleet.total_est_tokens)}
-            </div>
-            <div className="mt-0.5 font-mono text-[10px] text-slate-500">
-              {fleet.num_trials} SWE-smith trials · 99.996% P2 cache
-            </div>
+          <div className="glance">
+            <p className="label">Results at a glance · the unflattering ones included</p>
+            <ul>
+              {glance.map(([what, value, href, bad]) => (
+                <li key={what}>
+                  <a href={href}>
+                    <span>{what}</span>
+                    <i aria-hidden="true" />
+                    <b className={bad ? 'crit' : ''}>{value}</b>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="glance-note">
+              Two public MIT archives. No model judges the benchmark. Questions and scorer were committed before the
+              first run.
+            </p>
           </div>
         </section>
 
-        {/* Active View */}
-        {activeTab === 'recorder' && (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800/80 bg-[#0b0f17]/90 px-4 py-2.5 font-mono text-[11px] text-slate-400">
-              <span>
-                <strong className="text-slate-200">Unprompted Discovery Funnel (1.31M tok):</strong>{' '}
-                <span className="text-white">{audit.total_proposed_findings}</span> Savant proposed →{' '}
-                <span className="text-cyan-300">{audit.grounded_findings_count}</span> verbatim-grounded ({audit.dropped_ungrounded_count} dropped) →{' '}
-                <span className="text-emerald-400">{audit.snap_verified_findings_count}</span> Snap-verified ({audit.dropped_snap_rejected_count} rejected)
-              </span>
-              <button
-                onClick={() => setActiveTab('benchmark')}
-                className="text-[#ff8a5b] underline-offset-2 hover:underline"
-              >
-                See 32-query targeted benchmark →
-              </button>
-            </div>
-            <FlightTimeline
-              report={audit}
-              selectedFindingId={selectedFindingId}
-              onSelectFinding={setSelectedFindingId}
-            />
-            <FindingsInspector
-              report={audit}
-              selectedFindingId={selectedFindingId}
-              onSelectFinding={setSelectedFindingId}
-            />
-          </div>
-        )}
+        <Tape
+          audit={audit}
+          benchmark={benchmark}
+          goldItems={goldItems}
+          uncompacted={uncompacted}
+          onToggle={() => setUncompacted((v) => !v)}
+        />
 
-        {activeTab === 'heatmap' && <CompactionHeatmap report={audit} />}
+        <Erasure audit={audit} benchmark={benchmark} />
+        <Benchmark benchmark={benchmark} goldItems={goldItems} />
+        <Fleet fleet={fleet} />
+        <Findings audit={audit} />
+        <RunIt audit={audit} />
 
-        {activeTab === 'benchmark' && <BenchmarkView benchmark={benchmark} goldItems={goldItems} />}
-
-        {activeTab === 'fleet' && <FleetCalibrationView fleet={fleet} />}
-
-        {/* Attribution & Reproducibility Footer */}
-        <footer className="mt-8 rounded-xl border border-slate-800/80 bg-[#0b0f17]/80 px-5 py-4 font-mono text-[11px] text-slate-400">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <strong className="text-slate-200">Public MIT Datasets Only · Zero Private Data:</strong>{' '}
-              <code>crispwisp/wisp-claude-code-sessions</code> (MIT) &amp;{' '}
-              <code>SWE-bench/SWE-smith-trajectories</code> (MIT). Bundled artifacts contain only hand-reviewed,
-              PII-redacted quote excerpts and record UUIDs.
-            </div>
-            <div className="text-[#ff7d4d]">#BuiltWithSavant #contest · @subquadratic</div>
-          </div>
+        <footer className="foot">
+          <span className="brand">
+            <Mark />
+            uncompact
+          </span>
+          <span>Built for the Contextmaxxing Competition · MIT licence</span>
+          <a href={REPO} target="_blank" rel="noreferrer">
+            github.com/cosmoh8sgrass/uncompact ↗
+          </a>
         </footer>
       </main>
 
-      <ScorecardModal
-        open={scorecardOpen}
-        onClose={() => setScorecardOpen(false)}
-        audit={audit}
-        benchmark={benchmark}
-        fleet={fleet}
-      />
-    </div>
+      <ShareCard open={cardOpen} onClose={() => setCardOpen(false)} benchmark={benchmark} fleet={fleet} />
+    </>
   );
 }
 

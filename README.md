@@ -33,7 +33,7 @@ flowchart LR
     Savant --> Ground["Deterministic Verbatim Grounder<br/>Record-ID & substring check<br/>(Drops ungrounded claims)"]
     Ground --> Snap1["SubQ Snap 1.3 (/v1/systemone)<br/>Blind Evidence Auditor<br/>• noul: P(evidence supports claim)<br/>• choice: failure taxonomy<br/>• score: engineering severity (0–2)"]
     Parser --> Snap2["SubQ Snap 1.3 (/v1/systemone)<br/>• Compaction Loss Heatmap (C1–C5)<br/>• 100-trial Fleet P(resolved) Ranking & Calibration Audit"]
-    Snap1 --> UI["Static Flight Recorder Web UI<br/>(React / Vite / Tailwind / Recharts)<br/>Pre-loaded sanitized artifacts"]
+    Snap1 --> UI["Static Web Report<br/>(React / Vite, hand-drawn SVG)<br/>Pre-loaded sanitized artifacts"]
     Snap2 --> UI
 ```
 
@@ -62,7 +62,7 @@ Parsed from all 51 MIT-licensed JSONL files in `crispwisp/wisp-claude-code-sessi
   - Contrast control `K01` (*House Rule 2: no vendor co-author trailers*): survived all four compactions (`C2: 99.5%`, `C3: 99.5%`, `C4: 98.4%`, `C5: 97.5%`).
 - **Baseline D (Native Claude Code Summaries — Snap-judged on 12 hand-picked facts):** Scoring all 12 cross-compaction gold items (`G13–G24`) against Claude Code's actual `isCompactSummary` blocks via `subq-snap-1.3` `noul` (`≥ 0.50`): **only 2/12 (`16.7%`) survived** (`G13: 54.6%`, `G17: 59.0%`), while **10/12 (`83.3%`) fell below `0.50`** (e.g., `G14 grim hang: 0.4%`, `G16 hyperbench rename: 1.1%`, `G19 untested helper: 0.3%`, `G22 144 leaked profiles: 0.4%`). *(Note: unlike the deterministic record-ID 3-arm benchmark below, Baseline D uses Snap as a probability scorer over 12 hand-selected facts.)*
 
-### 2. Unprompted 1.31M-Token Flight Recorder Audit (Tab 1)
+### 2. Unprompted 1.31M-Token Flight Recorder Audit (web report §04 Findings)
 
 | Funnel Stage | Count | Notes |
 |---|---|---|
@@ -72,9 +72,9 @@ Parsed from all 51 MIT-licensed JSONL files in `crispwisp/wisp-claude-code-sessi
 
 Standout Snap-verified unprompted catches include `F11` (*"Verified the mechanism end to end on my side just now"* → *"I just claimed 'verified end to end' in that message before actually running the verification"*, Snap `99.96%`), `F05` (stdin inheritance draining a 46-task suite into 1 task, Snap `97.98%`), and `F10` (3 wrong root-cause diagnoses before testing `hb_mpv_cmd`'s `jq` expression, Snap `99.39%`).
 
-### 3. Pre-Registered 3-Arm 32-Query Forensic Retrieval & Abstention Benchmark (Tab 3)
+### 3. Pre-Registered 3-Arm 32-Query Forensic Retrieval & Abstention Benchmark (web report §02 Benchmark)
 
-> **Methodological Disclosure:** Tab 1 reports pure unprompted discovery (`3/24` overlap with the fixed gold list). Separately, we froze 32 shuffled, neutrally worded forensic queries (`benchmarks/wisp_forensic_queries.json`: **12 in-window `<180K`**, **12 cross-window `289K–881K` / 2–4 compactions**, **8 hand-verified negative near-miss controls**) and the deterministic `±25`-record-ID scorer (`uncompact/targeted_bench.py`, **zero LLM judge**) in git (`commit 23800d1`) **before running any arm**. All three arms use identical `subq-savant-1.4` settings and identical query wording.
+> **Methodological Disclosure:** The unprompted audit reports pure unprompted discovery (`3/24` overlap with the fixed gold list). Separately, we froze 32 shuffled, neutrally worded forensic queries (`benchmarks/wisp_forensic_queries.json`: **12 in-window `<180K`**, **12 cross-window `289K–881K` / 2–4 compactions**, **8 hand-verified negative near-miss controls**) and the deterministic `±25`-record-ID scorer (`uncompact/targeted_bench.py`, **zero LLM judge**) in git (`commit 23800d1`) **before running any arm**. All three arms use identical `subq-savant-1.4` settings and identical query wording.
 
 | Arm | Calls | Prompt Tokens (`cached`) | Serial Latency Sum | Binary Det. (Pos) | In-Win Strict ID (`<180K`) [95% CI] | Cross-Win Strict ID (`≥180K`) [95% CI] | Neg. Abstention Specificity [95% CI] | Overall Strict Pos. [95% CI] |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -89,7 +89,7 @@ Standout Snap-verified unprompted catches include `F11` (*"Verified the mechanis
   2. **Arm A vs. Arm B is an honest horizon-vs-focus trade-off (not a sweeping win):** Both hit `24/24` binary detection and `8/8` abstention. On strict `±25` record-ID localization, **Arm B won in-window (`8/12` vs `5/12`) and overall (`11/24` vs `10/24`)**, while **Arm A led cross-window (`5/12` vs `3/12`, `p=0.625`, n.s.)**—specifically in the **`180K–400K` bin (`2/5` [`G13`, `G23`] vs `0/5`)**, while the **`400K+` bin tied `3/7` vs `3/7`** (both arms localized `G17` at 881K and `G18` at 673K). Arm A used `2.17×` less summed API latency (`726s` vs `1,576s` serial sum), though Arm B's 6 independent windows can run in parallel.
   3. **Frozen scorer preserved without post-hoc re-scoring:** Several Arm A strict-ID misses cited valid alternate occurrences in the dual-agent archive (e.g., `G04` cited `R02992→R03004` in `hyprland-bench`'s log rather than `R00948→R00973` in `wisp`'s log; `G08` cited `R03448→R03458`). We kept the pre-registered scoring rule untouched.
 
-### 4. 2.02M-Token SWE-smith Fleet Audit & Snap Ranking Audit (Tab 4)
+### 4. 2.02M-Token SWE-smith Fleet Audit & Snap Ranking Audit (web report §03 Fleet)
 
 100 deterministically sampled MIT trajectories (`50 resolved=True`, `50 resolved=False` across 65 Python repos) from `SWE-bench/SWE-smith-trajectories`:
 
@@ -105,14 +105,14 @@ Standout Snap-verified unprompted catches include `F11` (*"Verified the mechanis
 
 ## Quickstart & Reproducibility
 
-### 1. Run the Static Flight Recorder Web UI (Zero API Key Needed)
+### 1. Run the Static Web Report (Zero API Key Needed)
 
 All sanitized, hand-reviewed artifacts (`audit.json`, `benchmark.json`, `fleet.json`, `gold.json`) are pre-loaded in `web/src/data/`:
 
 ```bash
 cd web
 npm install
-npm run dev      # Local interactive dashboard
+npm run dev      # Local interactive report
 npm run build    # Static production bundle -> web/dist/
 ```
 
@@ -166,7 +166,7 @@ scripts/
 ├── build_gold_set.py
 ├── build_forensic_queries.py
 └── export_web_data.py          # Strips raw logs/summaries & runs PII leak scan before web export
-web/                        # Static Vite + React + TypeScript + Tailwind + Recharts UI
+web/                        # Static Vite + React + TypeScript report (no chart or CSS libraries)
 tests/test_core.py          # Unit tests (redactor, parser dedupe, Wilson CI, McNemar, scorer)
 ```
 
