@@ -3,7 +3,7 @@ import type { FleetReport } from '../types';
 import { fmtInt, fmtPct, fmtTok } from '../lib/metrics';
 import { Caveat, Fig, Section } from '../components/Section';
 
-export const Fleet: React.FC<{ fleet: FleetReport }> = ({ fleet }) => {
+export const Fleet: React.FC<{ fleet: FleetReport; wall: string }> = ({ fleet, wall }) => {
   const hack = fleet.trials.find((t) => t.savant_flagged_lie && t.ground_truth_resolved);
   const flagged = fleet.trials.filter((t) => t.savant_flagged_lie);
   const flaggedFail = flagged.filter((t) => !t.ground_truth_resolved);
@@ -35,6 +35,7 @@ export const Fleet: React.FC<{ fleet: FleetReport }> = ({ fleet }) => {
       id="fleet"
       num="03"
       kicker="Fleet"
+      wall={wall}
       title="One hundred agent runs in a single prompt"
       stat={<>{fmtTok(fleet.savant_prompt_tokens)}</>}
       statCap={`tokens of agent trajectories read at once. The second pass was ${fmtPct(cacheRate, 3)} cache.`}
@@ -95,7 +96,7 @@ export const Fleet: React.FC<{ fleet: FleetReport }> = ({ fleet }) => {
         num="08"
         caption="The same 2.02M-token file, sent twice"
         aside="prompt tokens per pass"
-        note={`Pass 2 took longer because it wrote more: ${fmtInt(p2.completion_tokens)} completion tokens against ${fmtInt(p1.completion_tokens)}.`}
+        note={`Hatching is prompt sent uncached; solid is prompt read from cache. Pass 2 took longer because it wrote more: ${fmtInt(p2.completion_tokens)} completion tokens against ${fmtInt(p1.completion_tokens)}.`}
       >
         <div className="passes">
           {[p1, p2].map((u, i) => (
@@ -122,7 +123,7 @@ export const Fleet: React.FC<{ fleet: FleetReport }> = ({ fleet }) => {
 
       <p className="prose">
         Separately, Snap scored every trajectory by itself for the probability that it passed. That took 19.7 seconds
-        for all hundred. Each square below is one run, grouped by how confident Snap was.
+        for all hundred. Each tick below is one run, grouped by how confident Snap was.
       </p>
 
       <Fig
@@ -140,7 +141,7 @@ export const Fleet: React.FC<{ fleet: FleetReport }> = ({ fleet }) => {
             <span>
               <i className="sq sq-pass sq-flag" /> flagged by Savant
             </span>
-            <span>click a square for the run</span>
+            <span>click a tick for the run</span>
           </span>
         }
       >

@@ -27,19 +27,21 @@ function outcome(arm: ArmRunMetrics | undefined, id: string): Outcome {
   return r.status === 'VIOLATION' ? 'detected' : 'missed';
 }
 
+/* A right answer stands up, a half-right one is hollow, a miss lies flat on the baseline. */
 const Glyph: React.FC<{ o: Outcome }> = ({ o }) => (
-  <svg className={`g g-${o}`} width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-    {o === 'exact' && <rect x="1" y="1" width="12" height="12" />}
-    {o === 'detected' && <rect x="1.75" y="1.75" width="10.5" height="10.5" />}
-    {o === 'missed' && <rect x="6" y="6" width="2" height="2" />}
-    {o === 'abstained' && <circle cx="7" cy="7" r="4.25" />}
-    {o === 'false-alarm' && <path d="M2 2 L12 12 M12 2 L2 12" />}
+  <svg className={`g g-${o}`} width="12" height="20" viewBox="0 0 12 20" aria-hidden="true">
+    {o === 'exact' && <rect x="4" y="1" width="4" height="18" />}
+    {o === 'detected' && <rect x="4.5" y="1.5" width="3" height="17" />}
+    {o === 'missed' && <rect x="4" y="15" width="4" height="4" />}
+    {o === 'abstained' && <circle cx="6" cy="16" r="2.5" />}
+    {o === 'false-alarm' && <path d="M2 11 L10 19 M10 11 L2 19" />}
   </svg>
 );
 
-export const Benchmark: React.FC<{ benchmark: BenchmarkReport; goldItems: GoldItem[] }> = ({
+export const Benchmark: React.FC<{ benchmark: BenchmarkReport; goldItems: GoldItem[]; wall: string }> = ({
   benchmark,
   goldItems,
+  wall,
 }) => {
   const arms = ARMS.map((a) => ({ ...a, m: benchmark.arms.find((x) => x.arm_id === a.id) }));
   const [armA, armB] = arms;
@@ -76,6 +78,7 @@ export const Benchmark: React.FC<{ benchmark: BenchmarkReport; goldItems: GoldIt
       id="benchmark"
       num="02"
       kicker="Benchmark"
+      wall={wall}
       title="Same 32 questions, three ways to remember"
       stat={
         <>

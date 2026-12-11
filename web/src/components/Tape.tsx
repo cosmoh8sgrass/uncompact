@@ -1,19 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import type { AuditReport, BenchmarkReport, GoldItem } from '../types';
 import { cleanTitle, fmtInt, fmtPct, fmtTok } from '../lib/metrics';
-import { lit } from '../lib/dither';
-import { Dither } from './Pixel';
+import { Meter } from './Marks';
 
 const W = 1160;
 const PAD = 10;
-const CHIP_Y = 2;
-const BASE_Y = 214;
-const CELL_Y = BASE_Y + 12;
-const ROWS = 7;
-const SUB = 4;
-const PITCH_Y = 7;
-const AXIS_Y = CELL_Y + ROWS * PITCH_Y + 6;
-const H = AXIS_Y + 26;
+const LABEL_Y = 40;
+const BASE_Y = 244;
+const STRIP_Y = BASE_Y + 12;
+const STRIP_H = 46;
+const SLOTS = 8;
+const AXIS_Y = STRIP_Y + STRIP_H + 10;
+const H = AXIS_Y + 24;
 
 const CATEGORY: Record<string, string> = {
   compaction_erasure: 'compaction erasure',
@@ -60,38 +58,24 @@ export const Tape: React.FC<{
 
   const maxDist = Math.max(...facts.map((f) => f.token_distance));
   const maxCount = Math.max(...audit.timeline_buckets.map((b) => b.record_count));
-  const colW = (W - PAD * 2) / (audit.timeline_buckets.length * SUB);
-  const cell = Math.min(5, colW - 2);
+  const slotW = (W - PAD * 2) / (audit.timeline_buckets.length * SLOTS);
 
-  const summaryCols = new Set(
-    audit.compactions.map((c) => Math.min(159, Math.ceil(((c.cumulative_tokens / maxTok) * 160))))
-  );
-
-  const cells: React.ReactNode[] = [];
+  /* Stripe density is the data: a slice with more records gets more of its slots inked, spread evenly. */
+  const stripes: React.ReactNode[] = [];
   audit.timeline_buckets.forEach((b, bi) => {
-    const litCount = Math.max(1, Math.round((b.record_count / maxCount) * SUB * ROWS));
-    for (let k = 0; k < SUB * ROWS; k++) {
-      const row = Math.floor(k / SUB);
-      const sub = k % SUB;
-      const col = bi * SUB + sub;
-      const on = k < litCount;
-      const isSummary = summaryCols.has(col);
-      const ghost = on && lit(0.3, col, row);
-      let cls = 'tc tc-off';
-      if (on) cls = 'tc tc-on';
-      if (!uncompacted) {
-        if (isSummary) cls = 'tc tc-on';
-        else cls = ghost ? 'tc tc-ghost' : 'tc tc-off';
-      }
-      cells.push(
+    const inked = Math.max(1, Math.round((b.record_count / maxCount) * SLOTS));
+    for (let k = 0; k < SLOTS; k++) {
+      if (Math.floor(((k + 1) * inked) / SLOTS) === Math.floor((k * inked) / SLOTS)) continue;
+      const col = bi * SLOTS + k;
+      stripes.push(
         <rect
-          key={`${col}-${row}`}
-          x={PAD + col * colW + (colW - cell) / 2}
-          y={CELL_Y + (ROWS - 1 - row) * PITCH_Y}
-          width={cell}
-          height={cell}
-          className={cls}
-          style={{ transitionDelay: `${col * 3}ms` }}
+          key={col}
+          x={PAD + col * slotW}
+          y={STRIP_Y}
+          width={1.6}
+          height={STRIP_H}
+          className="ts"
+          style={{ transitionDelay: `${col * 1.5}ms` }}
         />
       );
     }
@@ -107,142 +91,144 @@ export const Tape: React.FC<{
 
 
   return (
-    <figure className={`fig tape ${uncompacted ? 'is-full' : 'is-compacted'}`} id="tape">
-      <div className="fig-head">
-        <figcaption className="cap">
-          <b>FIG. 01</b> — The tape · one real Claude Code workstation archive · {fmtInt(audit.total_records)}{' '}
-          records · {audit.compaction_count} compactions
-        </figcaption>
-        <button
-          type="button"
-          className="flip"
-          role="switch"
-          aria-checked={uncompacted}
-          onClick={onToggle}
-          title="Flip between the summaries and the whole tape (press U)"
-        >
-          <span className={`flip-label ${!uncompacted ? 'is-on' : ''}`}>COMPACTED</span>
-          <span className="flip-track" aria-hidden="true">
-            <span className="flip-knob" />
-          </span>
-          <span className={`flip-label ${uncompacted ? 'is-on' : ''}`}>UNCOMPACTED</span>
-          <kbd className="kbd">U</kbd>
-        </button>
-      </div>
+    <figure className={`tape ${uncompacted ? 'is-full' : 'is-compacted'}`} id="tape">
+      <div className="plate">
+        <div className="plate-head">
+          <div>
+            <p className="plate-title">
+              The tape: one real Claude Code workstation archive, {fmtInt(audit.total_records)} records,{' '}
+              {audit.compaction_count} compactions
+            </p>
+            <p className="tape-state" aria-live="polite">
+              {uncompacted ? (
+                <>
+                  The whole tape, in one Savant prompt: <strong>{fmtInt(audit.savant_prompt_tokens)} tokens</strong>.
+                  All {facts.length} origins are on it. Asked about each, full context pinned down{' '}
+                  <strong>
+                    {fullCount} of {facts.length}
+                  </strong>{' '}
+                  to the exact records; 180K chunks got {chunkCount}.
+                </>
+              ) : (
+                <>
+                  What Claude Code's own summaries kept: <strong>{fmtTok(sumTotal)} tokens</strong> out of{' '}
+                  {fmtTok(preTotal)} compacted. Of {facts.length} facts that mattered again later,{' '}
+                  <strong className="crit">{facts.length - keptCount} are gone</strong>.
+                </>
+              )}
+            </p>
+          </div>
+          <div className="flip-wrap">
+            <button
+              type="button"
+              className="flip"
+              role="switch"
+              aria-checked={uncompacted}
+              aria-label="Show the whole tape"
+              onClick={onToggle}
+            >
+              {uncompacted ? 'Compact it again' : 'Uncompact the tape'}
+            </button>
+            <span className="flip-key">or press U</span>
+          </div>
+        </div>
 
-      <p className="tape-state" aria-live="polite">
-        {uncompacted ? (
-          <>
-            The whole tape, in one Savant prompt: <strong>{fmtInt(audit.savant_prompt_tokens)} tokens</strong>. All{' '}
-            {facts.length} origins are on it. Asked about each, full context pinned down{' '}
-            <strong>
-              {fullCount} of {facts.length}
-            </strong>{' '}
-            to the exact records; 180K chunks got {chunkCount}.
-          </>
-        ) : (
-          <>
-            What Claude Code's own summaries kept: <strong>{fmtTok(sumTotal)} tokens</strong> out of{' '}
-            {fmtTok(preTotal)} compacted. Of {facts.length} facts that mattered again later,{' '}
-            <strong className="crit">
-              {facts.length - keptCount} are gone
-            </strong>
-            .
-          </>
-        )}
-      </p>
-
-      <div className="tape-scroll">
-        <svg className="tape-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Token tape with compaction walls and origin-to-failure arcs">
-          {audit.compactions.map((c) => {
-            const cx = x(c.cumulative_tokens);
-            const auto = c.trigger === 'auto';
-            return (
-              <g key={c.boundary_id} className={`wall ${auto ? 'is-auto' : ''}`}>
-                <line x1={cx} x2={cx} y1={CHIP_Y + 30} y2={AXIS_Y - 2} />
-                <rect x={cx - (auto ? 26 : 15)} y={CHIP_Y} width={auto ? 52 : 30} height={15} />
-                <text x={cx} y={CHIP_Y + 11} textAnchor="middle" className="wall-id">
-                  {c.boundary_id}
-                  {auto ? ' AUTO' : ''}
-                </text>
-                <text x={cx} y={CHIP_Y + 27} textAnchor="middle" className="wall-note">
-                  {fmtTok(c.pre_tokens)}→{fmtTok(c.summary_est_tokens)}
-                </text>
-              </g>
-            );
-          })}
-
-          {[...facts].sort((p, q) => Number(p.id === activeId) - Number(q.id === activeId)).map((f) => {
-            const x1 = x(f.origin_tokens);
-            const x2 = x(f.violation_tokens);
-            const ry = 26 + (f.token_distance / maxDist) * 142;
-            const d = `M ${x1} ${BASE_Y} A ${(x2 - x1) / 2} ${ry} 0 0 1 ${x2} ${BASE_Y}`;
-            const lost = f.kept < 0.5;
-            const isActive = f.id === activeId;
-            const cls = [
-              'arc',
-              isActive ? 'is-active' : '',
-              !uncompacted && lost ? 'is-lost' : '',
-              uncompacted && !f.foundFull ? 'is-faint' : '',
-            ].join(' ');
-            return (
-              <g
-                key={f.id}
-                className={cls}
-                onMouseEnter={() => setHoverId(f.id)}
-                onMouseLeave={() => setHoverId(null)}
-                onClick={() => setSelectedId(f.id)}
-              >
-                <path d={d} className="arc-hit" />
-                <path d={d} className="arc-line" />
-                <rect x={x2 - 3.5} y={BASE_Y - 3.5} width={7} height={7} className="arc-end" />
-                <g transform={`translate(${x1 - 5.5} ${BASE_Y - 5.5})`} className="arc-origin">
-                  <rect width={11} height={11} className="arc-origin-box" />
-                  {[0, 1, 2].map((gy) =>
-                    [0, 1, 2].map((gx) =>
-                      uncompacted || lit(f.kept, gx, gy) ? (
-                        <rect key={`${gx}-${gy}`} x={1 + gx * 3} y={1 + gy * 3} width={3} height={3} className="arc-origin-px" />
-                      ) : null
-                    )
-                  )}
+        <div className="tape-scroll">
+          <svg className="tape-svg" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Token tape with compaction walls and origin-to-failure arcs">
+            {audit.compactions.map((c, i) => {
+              const cx = x(c.cumulative_tokens);
+              const auto = c.trigger === 'auto';
+              /* Two pairs of compactions sit close together; the second label of a pair steps up a row. */
+              const prev = audit.compactions[i - 1];
+              const ly = prev && cx - x(prev.cumulative_tokens) < 80 ? LABEL_Y - 28 : LABEL_Y;
+              return (
+                <g key={c.boundary_id} className={`wall ${auto ? 'is-auto' : ''}`}>
+                  <line x1={cx} x2={cx} y1={ly + 20} y2={AXIS_Y} />
+                  <text x={cx} y={ly} textAnchor="middle" className="wall-id">
+                    {c.boundary_id}
+                    {auto ? ' auto' : ''}
+                  </text>
+                  <text x={cx} y={ly + 13} textAnchor="middle" className="wall-note">
+                    {fmtTok(c.pre_tokens)}→{fmtTok(c.summary_est_tokens)}
+                  </text>
                 </g>
+              );
+            })}
+
+            <g>{stripes}</g>
+            {audit.compactions.map((c) => (
+              <rect
+                key={c.boundary_id}
+                x={x(c.cumulative_tokens) + 1.5}
+                y={STRIP_Y}
+                width={Math.max(2, (c.summary_est_tokens / maxTok) * (W - PAD * 2))}
+                height={STRIP_H}
+                className="ts-sum"
+              />
+            ))}
+
+            {[...facts].sort((p, q) => Number(p.id === activeId) - Number(q.id === activeId)).map((f) => {
+              const x1 = x(f.origin_tokens);
+              const x2 = x(f.violation_tokens);
+              const ry = 26 + (f.token_distance / maxDist) * 142;
+              const d = `M ${x1} ${BASE_Y} A ${(x2 - x1) / 2} ${ry} 0 0 1 ${x2} ${BASE_Y}`;
+              const lost = f.kept < 0.5;
+              const isActive = f.id === activeId;
+              const cls = [
+                'arc',
+                isActive ? 'is-active' : '',
+                !uncompacted && lost ? 'is-lost' : '',
+                uncompacted && !f.foundFull ? 'is-faint' : '',
+              ].join(' ');
+              return (
+                <g
+                  key={f.id}
+                  className={cls}
+                  onMouseEnter={() => setHoverId(f.id)}
+                  onMouseLeave={() => setHoverId(null)}
+                  onClick={() => setSelectedId(f.id)}
+                >
+                  <path d={d} className="arc-hit" />
+                  <path d={d} className="arc-line" />
+                  <rect x={x2 - 1.5} y={BASE_Y - 7} width={3} height={14} className="arc-end" />
+                  <circle cx={x1} cy={BASE_Y} r={4.5} className="arc-ring" />
+                  <circle cx={x1} cy={BASE_Y} r={uncompacted ? 3 : 3 * Math.sqrt(f.kept)} className="arc-fill" />
+                </g>
+              );
+            })}
+
+            <line x1={PAD} x2={W - PAD} y1={AXIS_Y} y2={AXIS_Y} className="axis" />
+            {ticks.map((t) => (
+              <g key={t}>
+                <line x1={x(t)} x2={x(t)} y1={AXIS_Y} y2={AXIS_Y + 5} className="axis" />
+                <text x={x(t)} y={AXIS_Y + 18} textAnchor={t === 0 ? 'start' : 'middle'} className="axis-label">
+                  {t === 0 ? '0' : fmtTok(t)}
+                </text>
               </g>
-            );
-          })}
+            ))}
+            <line x1={W - PAD} x2={W - PAD} y1={AXIS_Y} y2={AXIS_Y + 5} className="axis" />
+            <text x={W - PAD} y={AXIS_Y + 18} textAnchor="end" className="axis-label">
+              {fmtTok(maxTok)}
+            </text>
+          </svg>
+        </div>
 
-          <g className="tape-cells">{cells}</g>
-
-          <line x1={PAD} x2={W - PAD} y1={AXIS_Y} y2={AXIS_Y} className="axis" />
-          {ticks.map((t) => (
-            <g key={t}>
-              <line x1={x(t)} x2={x(t)} y1={AXIS_Y} y2={AXIS_Y + 5} className="axis" />
-              <text x={x(t)} y={AXIS_Y + 18} textAnchor={t === 0 ? 'start' : 'middle'} className="axis-label">
-                {t === 0 ? '0' : fmtTok(t)}
-              </text>
-            </g>
+        <div className="tape-picker" role="group" aria-label="Pick a fact">
+          {facts.map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              className={`pick ${f.id === selectedId ? 'is-on' : ''}`}
+              onClick={() => setSelectedId(f.id)}
+              onMouseEnter={() => setHoverId(f.id)}
+              onMouseLeave={() => setHoverId(null)}
+              aria-pressed={f.id === selectedId}
+            >
+              {f.id}
+            </button>
           ))}
-          <line x1={W - PAD} x2={W - PAD} y1={AXIS_Y} y2={AXIS_Y + 5} className="axis" />
-          <text x={W - PAD} y={AXIS_Y + 18} textAnchor="end" className="axis-label">
-            {fmtTok(maxTok)}
-          </text>
-        </svg>
-      </div>
-
-      <div className="tape-picker" role="group" aria-label="Pick a fact">
-        {facts.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            className={`pick ${f.id === selectedId ? 'is-on' : ''}`}
-            onClick={() => setSelectedId(f.id)}
-            onMouseEnter={() => setHoverId(f.id)}
-            onMouseLeave={() => setHoverId(null)}
-            aria-pressed={f.id === selectedId}
-          >
-            {f.id}
-          </button>
-        ))}
-        <span className="tape-hint">hover an arc · origin ▫ to later failure ◾</span>
+          <span className="tape-hint">hover an arc: where a fact was set, to where it went wrong</span>
+        </div>
       </div>
 
       <div className="readout">
@@ -262,13 +248,12 @@ export const Tape: React.FC<{
         </dl>
         <dl className="readout-cell">
           <dt className="label">In the summaries</dt>
-          <dd className="readout-kept">
-            <Dither p={active.kept} cols={4} rows={4} cell={6} label={`P ${fmtPct(active.kept, 1)}`} />
-            <span>
-              <span className={`num-l ${active.kept < 0.5 ? 'crit' : ''}`}>{fmtPct(active.kept, 1)}</span>
-              <br />
-              {active.kept >= 0.5 ? 'still there' : 'not preserved'}
+          <dd className={active.kept < 0.5 ? 'is-gone' : ''}>
+            <span className="readout-kept">
+              <span className="num-l">{fmtPct(active.kept, 1)}</span>
+              <Meter p={active.kept} h={16} label={`P ${fmtPct(active.kept, 1)}`} />
             </span>
+            {active.kept >= 0.5 ? 'still there' : 'not preserved'}
           </dd>
         </dl>
         <dl className="readout-cell">
@@ -281,22 +266,28 @@ export const Tape: React.FC<{
         </dl>
       </div>
 
-      <p className="fig-note">
-        Dots are records per {fmtTok(maxTok / audit.timeline_buckets.length)}-token slice. Dashed lines are the five
-        real compactions, labelled with the context that went in and the summary that came out. Each arc joins where a
-        fact was established to where it went wrong, for the 12 hand-verified cross-compaction items (G13–G24). The
-        origin tile is dithered to Snap 1.3's P(fact is preserved in the native summaries). The axis is a
-        character-based estimate on the deduplicated transcript: {fmtTok(maxTok)} estimated is{' '}
-        {fmtInt(audit.savant_prompt_tokens)} real prompt tokens.
-      </p>
+      <figcaption className="figcap">
+        <b>Fig. 1</b>
+        <div>
+          <p>
+            <span className="figcap-title">The tape.</span> Stripe density is records per{' '}
+            {fmtTok(maxTok / audit.timeline_buckets.length)}-token slice. Dashed lines are the five real compactions,
+            labelled with the context that went in and the summary that came out; the solid sliver after each is that
+            summary, to scale. Each arc joins where a fact was established to where it went wrong, for the 12
+            hand-verified cross-compaction items (G13–G24). The origin ring is filled in proportion to Snap 1.3's
+            P(fact is preserved in the native summaries). The axis is a character-based estimate on the deduplicated
+            transcript: {fmtTok(maxTok)} estimated is {fmtInt(audit.savant_prompt_tokens)} real prompt tokens.
+          </p>
+        </div>
+      </figcaption>
     </figure>
   );
 };
 
 const Found: React.FC<{ ok: boolean; label: string }> = ({ ok, label }) => (
   <span className={`found ${ok ? 'is-ok' : ''}`}>
-    <svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true">
-      {ok ? <rect width="9" height="9" /> : <rect x="0.5" y="0.5" width="8" height="8" fill="none" />}
+    <svg width="4" height="12" viewBox="0 0 4 12" aria-hidden="true">
+      {ok ? <rect width="4" height="12" /> : <rect y="8" width="4" height="4" />}
     </svg>
     {label}
     <span className="sr">{ok ? ' — found' : ' — missed'}</span>

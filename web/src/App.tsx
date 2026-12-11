@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { AuditReport, BenchmarkReport, FleetReport, GoldItem } from './types';
 import { computeSharedMetrics, fmtInt, fmtTok } from './lib/metrics';
-import { Mark, PixelWord } from './components/Pixel';
+import { FadeWord, Mark } from './components/Marks';
 import { Tape } from './components/Tape';
 import { ShareCard } from './components/ShareCard';
 import { Erasure } from './sections/Erasure';
@@ -107,6 +107,11 @@ export function App() {
     ['Unprompted findings that held up', `${m.snapVerifiedCount} / ${m.proposedCount}`, '#findings'],
   ];
 
+  const walls = audit.compactions.map(
+    (c, i) =>
+      `Compaction ${i + 1} of ${audit.compactions.length} · ${c.trigger} · ${fmtInt(c.pre_tokens ?? 0)} → ${fmtInt(c.summary_est_tokens)} tokens`
+  );
+
   return (
     <>
       <header className="top">
@@ -116,40 +121,36 @@ export function App() {
             uncompact
           </a>
           <nav className="top-nav" aria-label="Sections">
-            {NAV.map(([id, label], i) => (
+            {NAV.map(([id, label]) => (
               <a key={id} href={`#${id}`} className={here === id ? 'is-here' : ''}>
-                <span>{String(i + 1).padStart(2, '0')}</span>
                 {label}
               </a>
             ))}
           </nav>
           <div className="top-actions">
-            <button type="button" className="btn btn-quiet" onClick={() => setCardOpen(true)} title="Open the share card (X)">
-              SHARE CARD <kbd className="kbd">X</kbd>
+            <button type="button" className="link-btn top-card" onClick={() => setCardOpen(true)}>
+              Share card
             </button>
-            <button
-              type="button"
-              className="btn btn-quiet"
-              onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}
-              title="Switch light and dark (T)"
-            >
-              {mode === 'light' ? 'DARK' : 'LIGHT'} <kbd className="kbd">T</kbd>
+            <button type="button" className="link-btn" onClick={() => setMode(mode === 'light' ? 'dark' : 'light')}>
+              {mode === 'light' ? 'Dark' : 'Light'}
             </button>
-            <a className="btn btn-ink" href={REPO} target="_blank" rel="noreferrer">
-              GITHUB ↗
+            <a className="btn btn-solid" href={REPO} target="_blank" rel="noreferrer">
+              GitHub ↗
             </a>
           </div>
         </div>
       </header>
 
-      <main className="frame" id="top">
+      <main className="wrap" id="top">
         <section className="hero">
           <div className="hero-copy">
-            <p className="label">An agent flight recorder · built on SubQ Savant 1.4 and Snap 1.3</p>
+            <p className="eyebrow">An agent flight recorder, built on SubQ Savant 1.4 and Snap 1.3</p>
             <h1 className="h1">
-              Read the <em>whole tape</em>,
+              Read the
               <br />
-              not the <PixelWord text="summary" cell={6} fadeTo={0.22} className="h1-pixel" />
+              <span className="whole">whole tape</span>,
+              <br />
+              not the <FadeWord text="summary" />
             </h1>
             <p className="lede">
               Coding agents forget every time they compact. Uncompact loads an agent's entire session history into one
@@ -160,20 +161,19 @@ export function App() {
             <div className="cli">
               <span className="cli-p">$</span>
               <code>{cli}</code>
-              <button type="button" className="btn btn-quiet" onClick={copyCli}>
-                {copied ? 'COPIED' : 'COPY'}
+              <button type="button" onClick={copyCli}>
+                {copied ? 'Copied' : 'Copy'}
               </button>
             </div>
           </div>
 
           <div className="glance">
-            <p className="label">Results at a glance · the unflattering ones included</p>
+            <p className="glance-title">Results at a glance, the unflattering ones included</p>
             <ul>
               {glance.map(([what, value, href, bad]) => (
                 <li key={what}>
                   <a href={href}>
                     <span>{what}</span>
-                    <i aria-hidden="true" />
                     <b className={bad ? 'crit' : ''}>{value}</b>
                   </a>
                 </li>
@@ -194,11 +194,11 @@ export function App() {
           onToggle={() => setUncompacted((v) => !v)}
         />
 
-        <Erasure audit={audit} benchmark={benchmark} />
-        <Benchmark benchmark={benchmark} goldItems={goldItems} />
-        <Fleet fleet={fleet} />
-        <Findings audit={audit} />
-        <RunIt audit={audit} />
+        <Erasure audit={audit} benchmark={benchmark} wall={walls[0]} />
+        <Benchmark benchmark={benchmark} goldItems={goldItems} wall={walls[1]} />
+        <Fleet fleet={fleet} wall={walls[2]} />
+        <Findings audit={audit} wall={walls[3]} />
+        <RunIt audit={audit} wall={walls[4]} />
 
         <footer className="foot">
           <span className="brand">
@@ -206,6 +206,7 @@ export function App() {
             uncompact
           </span>
           <span>Built for the Contextmaxxing Competition · MIT licence</span>
+          <span>Keys: U tape · T theme · X share card</span>
           <a href={REPO} target="_blank" rel="noreferrer">
             github.com/cosmoh8sgrass/uncompact ↗
           </a>

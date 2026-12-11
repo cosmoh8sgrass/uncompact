@@ -1,10 +1,14 @@
 import React from 'react';
 import type { AuditReport, BenchmarkReport } from '../types';
 import { cleanTitle, fmtInt, fmtPct, fmtTok } from '../lib/metrics';
-import { Dither } from '../components/Pixel';
+import { Meter } from '../components/Marks';
 import { Caveat, Fig, Section } from '../components/Section';
 
-export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport }> = ({ audit, benchmark }) => {
+export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport; wall: string }> = ({
+  audit,
+  benchmark,
+  wall,
+}) => {
   const comps = audit.compactions;
   const maxPre = Math.max(...comps.map((c) => c.pre_tokens ?? 0));
   const facts = audit.compaction_loss_matrix;
@@ -20,6 +24,7 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport 
       id="erasure"
       num="01"
       kicker="Erasure"
+      wall={wall}
       title="What the summaries dropped"
       stat={
         <>
@@ -37,8 +42,8 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport 
     >
       <p className="prose">
         A long agent session hits its context ceiling and compacts: hundreds of thousands of tokens become a summary of
-        about four thousand. This archive did that five times. Each row below is drawn to scale, and the blue sliver at
-        the left of each row is everything that came out the other side.
+        about four thousand. This archive did that five times. Each row below is drawn to scale: the hatching is the
+        context that went in, and the solid sliver at its left is everything that came out the other side.
       </p>
 
       <Fig
@@ -72,8 +77,8 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport 
 
       <p className="prose">
         To see what that costs, {facts.length} rules and lessons were taken verbatim from the transcript and Snap was
-        asked, for every later summary, how likely it is that the summary still carries the fact. A full tile means
-        it does. An empty tile means it almost certainly does not.
+        asked, for every later summary, how likely it is that the summary still carries the fact. Ten standing ticks
+        mean it does. Ten dots mean it almost certainly does not.
       </p>
 
       <Fig
@@ -82,8 +87,8 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport 
         aside={`${facts.length} facts × ${bounds.length} later summaries`}
         note={
           <>
-            Tiles are dithered to Snap 1.3's probability that the summary preserves the fact. A dot means the fact had
-            not been stated yet. No tracked fact predates C1.
+            Each tick is ten points of Snap 1.3's probability that the summary preserves the fact. A dash means the
+            fact had not been stated yet. No tracked fact predates C1.
           </>
         }
       >
@@ -115,14 +120,14 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport 
                     if (p == null) {
                       return (
                         <td key={b} className="hm-na" aria-label="not stated yet">
-                          ·
+                          —
                         </td>
                       );
                     }
                     const gone = p < 0.5;
                     return (
                       <td key={b} className={gone ? 'is-gone' : ''}>
-                        <Dither p={p} cols={8} rows={4} cell={5} />
+                        <Meter p={p} h={18} />
                         <span className="hm-p">{fmtPct(p, 1)}</span>
                       </td>
                     );
@@ -155,12 +160,12 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport 
         num="04"
         caption={`${checked} facts that mattered again, checked against the native summaries`}
         aside={`${kept} kept · ${checked - kept} lost`}
-        note="These are the same 12 cross-compaction items as the arcs in Fig. 01, scored against all five summaries."
+        note="These are the same 12 cross-compaction items as the arcs in Fig. 1, scored against all five summaries."
       >
         <ol className="kept-list">
           {details.map((d) => (
             <li key={d.gold_id} className={d.preserved_prob >= 0.5 ? 'is-kept' : ''}>
-              <Dither p={d.preserved_prob} cols={4} rows={4} cell={4} />
+              <Meter p={d.preserved_prob} h={14} />
               <span className="kept-p">{fmtPct(d.preserved_prob, 1)}</span>
               <span className="kept-id">{d.gold_id}</span>
               <span className="kept-title">{cleanTitle(d.title)}</span>

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { BenchmarkReport, FleetReport } from '../types';
 import { fmtTok } from '../lib/metrics';
-import { Dither, Mark, PixelWord } from './Pixel';
+import { FadeWord, Mark, Meter } from './Marks';
 
 const CARD_W = 1200;
 const CARD_H = 630;
@@ -36,9 +36,9 @@ export const ShareCard: React.FC<{
   return (
     <div className="card-scrim" role="dialog" aria-modal="true" aria-label="Share card" onClick={onClose}>
       <div className="card-bar" onClick={(e) => e.stopPropagation()}>
-        <span className="label">1200 × 630 · screenshot this for the post</span>
-        <button type="button" className="btn btn-quiet" onClick={onClose}>
-          CLOSE <kbd className="kbd">ESC</kbd>
+        <span>1200 × 630 · screenshot this for the post</span>
+        <button type="button" onClick={onClose}>
+          Close (Esc)
         </button>
       </div>
       <div
@@ -52,13 +52,14 @@ export const ShareCard: React.FC<{
               <Mark size={22} />
               uncompact
             </span>
-            <span className="label">Savant 1.4 + Snap 1.3 · public MIT data · open source</span>
+            <span className="card-url">github.com/cosmoh8sgrass/uncompact</span>
           </div>
           <h2 className="card-h">
-            Read the <em>whole tape</em>,
+            Read the <span className="whole">whole tape</span>,
             <br />
-            not the <PixelWord text="summary" cell={7} fadeTo={0.22} />
+            not the <FadeWord text="summary" />
           </h2>
+          <p className="card-sub">Built on SubQ Savant 1.4 and Snap 1.3. Public MIT data. Open source.</p>
           <div className="card-stats">
             <div>
               <b>
@@ -85,11 +86,11 @@ export const ShareCard: React.FC<{
           <div className="card-foot">
             <span className="card-tiles">
               {(base.details ?? []).map((d) => (
-                <Dither key={d.gold_id} p={d.preserved_prob} cols={4} rows={4} cell={5} />
+                <Meter key={d.gold_id} p={d.preserved_prob} h={22} />
               ))}
             </span>
-            <span className="label">the 12 facts, as the summaries hold them</span>
-            <span className="label card-url">github.com/cosmoh8sgrass/uncompact · #BuiltWithSavant</span>
+            <span>the 12 facts, as the summaries hold them</span>
+            <span className="card-tag">#BuiltWithSavant</span>
           </div>
         </div>
       </div>

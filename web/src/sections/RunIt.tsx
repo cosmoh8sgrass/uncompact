@@ -27,7 +27,7 @@ const STEPS: Array<[string, string, string]> = [
   ['Check', 'Snap 1.3', 'A second model scores each claim from the two quotes alone.'],
 ];
 
-export const RunIt: React.FC<{ audit: AuditReport }> = ({ audit }) => {
+export const RunIt: React.FC<{ audit: AuditReport; wall: string }> = ({ audit, wall }) => {
   const [copied, setCopied] = useState(false);
   const r = audit.redaction;
   const copy = () => {
@@ -42,6 +42,7 @@ export const RunIt: React.FC<{ audit: AuditReport }> = ({ audit }) => {
       id="run"
       num="05"
       kicker="Run it"
+      wall={wall}
       title="Point it at your own sessions"
       stat={<>{fmtInt(r.total_replacements)}</>}
       statCap="secrets and addresses were replaced locally in this archive before a single token was uploaded."
@@ -77,9 +78,9 @@ export const RunIt: React.FC<{ audit: AuditReport }> = ({ audit }) => {
 
       <div className="term">
         <div className="term-head">
-          <span className="label">Terminal</span>
-          <button type="button" className="btn btn-quiet" onClick={copy}>
-            {copied ? 'COPIED' : 'COPY ALL'}
+          <span>Terminal</span>
+          <button type="button" onClick={copy}>
+            {copied ? 'Copied' : 'Copy all'}
           </button>
         </div>
         <pre>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { AuditFinding, AuditReport } from '../types';
 import { fmtInt, fmtPct, fmtTok } from '../lib/metrics';
-import { Dither } from '../components/Pixel';
+import { Meter } from '../components/Marks';
 import { Caveat, Fig, Section } from '../components/Section';
 
 const KIND: Record<string, string> = {
@@ -28,7 +28,7 @@ const Sieve: React.FC<{ n: number; kind: 'open' | 'ink' | 'accent' | 'drop' }> =
   </>
 );
 
-export const Findings: React.FC<{ audit: AuditReport }> = ({ audit }) => {
+export const Findings: React.FC<{ audit: AuditReport; wall: string }> = ({ audit, wall }) => {
   const [openId, setOpenId] = useState<string | null>(audit.findings[0]?.id ?? null);
   const proposed = audit.total_proposed_findings;
   const grounded = audit.grounded_findings_count;
@@ -44,6 +44,7 @@ export const Findings: React.FC<{ audit: AuditReport }> = ({ audit }) => {
       id="findings"
       num="04"
       kicker="Findings"
+      wall={wall}
       title="What it found without being asked"
       stat={
         <>
@@ -101,7 +102,7 @@ export const Findings: React.FC<{ audit: AuditReport }> = ({ audit }) => {
         num="12"
         caption="All 12 grounded findings, with their receipts"
         aside="open a row to read both quotes"
-        note="Tiles are dithered to Snap's probability that the two quotes support the claim."
+        note="Each tick is ten points of Snap's probability that the two quotes support the claim."
       >
         <ul className="ledger">
           {audit.findings.map((f) => {
@@ -123,7 +124,7 @@ export const Findings: React.FC<{ audit: AuditReport }> = ({ audit }) => {
                     {(f.compaction_crossings ?? 0) > 0 ? ` · ${f.compaction_crossings} compactions` : ''}
                   </span>
                   <span className="ledger-p">
-                    <Dither p={p} cols={4} rows={2} cell={4} />
+                    <Meter p={p} h={12} />
                     {fmtPct(p, 1)}
                   </span>
                   <span className={`ledger-verdict ${ok ? 'is-ok' : ''}`}>{ok ? 'confirmed' : 'rejected'}</span>
