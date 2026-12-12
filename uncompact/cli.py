@@ -15,6 +15,7 @@ from rich.text import Text
 from uncompact.auditor import run_full_audit
 from uncompact.benchmark import run_three_arm_benchmark
 from uncompact.fleet import run_fleet_audit
+from uncompact.hooks import DEFAULT_HOOK_COMMAND, install_claude_hook, run_claude_compact_hook
 from uncompact.models import AuditReport, GoldItem
 from uncompact.parsers import format_records_for_prompt, parse_agent_logs, parse_claude_code_logs
 from uncompact.recover import recover_from_audit_report, run_live_recovery
@@ -505,6 +506,53 @@ def ask_cmd(
         on_chunk=lambda k, v: _progress(f"  [savant {k}] {v}"),
     )
     console.print(Panel(answer, title=f"Uncompact Answer (prompt={usage.prompt_tokens:,}, cached={usage.cached_tokens:,}, {usage.latency_s}s)"))
+
+
+@app.command("hook-install")
+def hook_install_cmd(
+    settings_path: Path = typer.Option(
+        Path(".claude/settings.local.json"),
+        help="Target Claude Code settings JSON path (defaults to project-local .claude/settings.local.json).",
+    ),
+    command: str = typer.Option(DEFAULT_HOOK_COMMAND, help="Command invoked by Claude Code after compaction."),
+    dry_run: bool = typer.Option(False, help="Print the merged settings JSON without writing to disk."),
+) -> None:
+    """Install a drop-in Claude Code SessionStart (`compact`) hook to auto-restore dropped rules."""
+    merged = install_claude_hook(settings_path, command=command, dry_run=dry_run)
+    pretty = json.dumps(merged, indent=2)
+    console.print(Panel(Text(pretty), title=f"Claude Code Compaction Hook ({settings_path})"))
+    if dry_run:
+        console.print("[yellow]Dry run complete — settings file not modified.[/yellow]")
+    else:
+        console.print(f"[green]✓[/green] Installed Uncompact SessionStart (`compact`) hook in [bold]{settings_path}[/bold].")
+
+
+@app.command("hook-run")
+def hook_run_cmd(
+    threshold: float = typer.Option(0.50, help="Snap survival threshold below which rules are restored."),
+    reasoning: str = typer.Option("low", help="Savant reasoning effort for hook recovery: low | high."),
+    out_handoff: Optional[Path] = typer.Option(None, help="Optional path to also write RECOVERY_HANDOFF.md."),
+    dry_run: bool = typer.Option(False, help="Emit offline compaction diagnostic without calling SubQ API."),
+) -> None:
+    """Execute the Claude Code SessionStart (`compact`) hook: reads JSON from stdin and emits additionalContext JSON."""
+    raw = sys.stdin.read().strip()
+    if not raw:
+        return
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError:
+        return
+    if not isinstance(payload, dict):
+        return
+    out = run_claude_compact_hook(
+        payload,
+        threshold=threshold,
+        reasoning_effort=reasoning,
+        dry_run=dry_run,
+        out_handoff=out_handoff,
+    )
+    if out:
+        sys.stdout.write(json.dumps(out, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":

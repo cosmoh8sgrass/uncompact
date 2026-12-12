@@ -484,3 +484,33 @@ def test_cross_model_38m_blindness_and_fisher() -> None:
     blk, _ftxt, _n = format_trial_block_blind(tr, LocalRedactor(enabled=True))
     assert "claude-3-7-sonnet" not in blk
     assert "wrong_repo/foo.py" not in blk
+
+
+def test_claude_code_compaction_hook_install_and_offline_run(tmp_path: Path) -> None:
+    from uncompact.hooks import install_claude_hook, run_claude_compact_hook
+
+    settings = tmp_path / ".claude" / "settings.local.json"
+    settings.parent.mkdir(parents=True)
+    settings.write_text(json.dumps({"permissions": {"allow": ["Bash(pytest)"]}}), encoding="utf-8")
+
+    merged = install_claude_hook(settings, command="uncompact hook-run")
+    assert merged["permissions"]["allow"] == ["Bash(pytest)"]
+    assert merged["hooks"]["SessionStart"][0]["matcher"] == "compact"
+    # Idempotent re-install must not duplicate the entry
+    merged2 = install_claude_hook(settings, command="uncompact hook-run --threshold 0.6")
+    assert len(merged2["hooks"]["SessionStart"]) == 1
+    assert "--threshold 0.6" in merged2["hooks"]["SessionStart"][0]["hooks"][0]["command"]
+
+    # Feed a real Claude Code JSONL with a compaction boundary into offline hook-run
+    log_p = tmp_path / "sess.jsonl"
+    rows = [
+        {"type": "user", "uuid": "u1", "sessionId": "s1", "message": {"role": "user", "content": "Rule: never hardcode outputs."}},
+        {"type": "system", "subtype": "compact_boundary", "uuid": "c1", "sessionId": "s1", "compactMetadata": {"trigger": "auto", "preTokens": 182000}},
+        {"type": "user", "uuid": "cs1", "sessionId": "s1", "isCompactSummary": True, "message": {"role": "user", "content": "Short summary omitting the rule."}},
+    ]
+    log_p.write_text("\n".join(json.dumps(x) for x in rows), encoding="utf-8")
+
+    out = run_claude_compact_hook({"transcript_path": str(log_p), "source": "compact"}, dry_run=True)
+    ctx = out["hookSpecificOutput"]["additionalContext"]
+    assert out["hookSpecificOutput"]["hookEventName"] == "SessionStart"
+    assert "C1" in ctx and "182,000" in ctx
