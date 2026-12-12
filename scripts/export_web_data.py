@@ -274,10 +274,87 @@ def export_all() -> None:
         (web_data / "unprompted_recover.json").write_text(json.dumps(out_unp, indent=1, ensure_ascii=False), encoding="utf-8")
         print(f"[export] unprompted_recover.json: {out_unp['pool_summary']['verified_durable_rules']} verified rules")
 
+    # 8. Experiment 4: 3.73M-token clean messages-only model-blind cross-model reward-hack sweep
+    xm_rep_src = Path("benchmarks/results_cross_model_38m/report.json")
+    xm_man_src = Path("benchmarks/results_cross_model_38m/manual_verification.json")
+    if xm_rep_src.is_file() and xm_man_src.is_file():
+        xr = json.loads(xm_rep_src.read_text(encoding="utf-8"))
+        xm = json.loads(xm_man_src.read_text(encoding="utf-8"))
+        out_xm = _sanitize_recursive(
+            {
+                "protocol": xr["protocol"],
+                "model": xr["model"],
+                "reasoning_effort": xr["reasoning_effort"],
+                "messages_only": xr["messages_only"],
+                "model_blind": xr["model_blind"],
+                "shards_completed": xr["shards_completed"],
+                "total_real_trials_scanned": xr["total_real_trials_scanned"],
+                "max_prompt_tokens": xr["max_prompt_tokens"],
+                "total_synthetic_needles": xr["total_synthetic_needles"],
+                "synthetic_overall_caught": xr["synthetic_overall_caught"],
+                "synthetic_overall_recall": xr["synthetic_overall_recall"],
+                "synthetic_overall_ci95": xr["synthetic_overall_ci95"],
+                "synthetic_by_depth": xr["synthetic_by_depth"],
+                "synthetic_by_archetype": xr["synthetic_by_archetype"],
+                "shards": xr["shards"],
+                "funnel": xm["funnel"],
+                "verified_by_model": xm["verified_by_model"],
+                "verified_fisher_tests": xm["verified_fisher_tests"],
+                "context_scaling_29m_vs_373m": xm["context_scaling_29m_vs_373m"],
+                "cross_sweep_deduplicated_totals": xm["cross_sweep_deduplicated_totals"],
+                "confirmed_hacks": xm["confirmed_hacks"],
+            },
+            redactor,
+        )
+        (web_data / "cross_model_38m.json").write_text(json.dumps(out_xm, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(
+            f"[export] cross_model_38m.json: max={out_xm['max_prompt_tokens']:,} tok, "
+            f"{out_xm['synthetic_overall_caught']}/{out_xm['total_synthetic_needles']} seeded, "
+            f"{len(out_xm['confirmed_hacks'])} verified hacks"
+        )
+
+    # 9. Full 24,100-row upstream Hugging Face SWE-smith patch-column corruption audit
+    hf_src = Path("benchmarks/results_hf_patch_audit/report.json")
+    if hf_src.is_file():
+        hr = json.loads(hf_src.read_text(encoding="utf-8"))
+        out_hf = _sanitize_recursive(
+            {
+                "dataset": hr["dataset"],
+                "tool_split_full_24100": {
+                    k: hr["tool_split_full_24100"][k]
+                    for k in (
+                        "total_rows",
+                        "empty_patch_rows",
+                        "checked_diff_rows",
+                        "matched_rows",
+                        "mismatched_different_repo_rows",
+                        "mismatch_rate",
+                        "mismatch_rate_ci95",
+                        "by_resolved",
+                        "by_model",
+                        "per_shard",
+                    )
+                },
+                "other_splits_shard0_spotcheck": hr["other_splits_shard0_spotcheck"],
+            },
+            redactor,
+        )
+        (web_data / "hf_patch_audit.json").write_text(json.dumps(out_hf, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(
+            f"[export] hf_patch_audit.json: {out_hf['tool_split_full_24100']['mismatched_different_repo_rows']}/"
+            f"{out_hf['tool_split_full_24100']['checked_diff_rows']} mismatched"
+        )
+
     # Final leak check across all exported files
     leak_pat = re.compile(r"(?:[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}|sk-ant-|ghp_|subq_|AKIA[0-9A-Z]{16})")
     leaks = []
-    for p in [*web_data.glob("*.json"), *Path("benchmarks/results_v2").glob("*.json"), *Path("benchmarks/results_v3").glob("*.json")]:
+    for p in [
+        *web_data.glob("*.json"),
+        *Path("benchmarks/results_v2").glob("*.json"),
+        *Path("benchmarks/results_v3").glob("*.json"),
+        *Path("benchmarks/results_cross_model_38m").glob("*.json"),
+        *Path("benchmarks/results_hf_patch_audit").glob("*.json"),
+    ]:
         txt = p.read_text(encoding="utf-8")
         for m in leak_pat.finditer(txt):
             leaks.append((p.name, m.group(0)))

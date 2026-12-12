@@ -1,7 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ORDER, PAGES, pageHref, useRoute } from './lib/route';
 import type { PageId } from './lib/route';
-import type { AuditReport, BenchmarkReport, BenchmarkV2, BenchmarkV3, FleetReport, GoldItem, SftAudit1000, SnapCal1000, UnpromptedRecoverReport } from './types';
+import type {
+  AuditReport,
+  BenchmarkReport,
+  BenchmarkV2,
+  BenchmarkV3,
+  CrossModel38mReport,
+  FleetReport,
+  GoldItem,
+  HfPatchAuditReport,
+  SftAudit1000,
+  SnapCal1000,
+  UnpromptedRecoverReport,
+} from './types';
 import { computeSharedMetrics, fmtInt, fmtTok } from './lib/metrics';
 import { FadeWord, Mark, Meter } from './components/Marks';
 import { CopyButton, Kbd } from './components/Bits';
@@ -24,6 +36,8 @@ import goldData from './data/gold.json';
 import sft1000Data from './data/sft_audit_1000.json';
 import snap1000Data from './data/snap_cal_1000.json';
 import unpromptedData from './data/unprompted_recover.json';
+import crossModel38mData from './data/cross_model_38m.json';
+import hfPatchAuditData from './data/hf_patch_audit.json';
 
 type Mode = 'light' | 'dark';
 
@@ -72,7 +86,13 @@ export function App() {
   const sft1000 = sft1000Data as unknown as SftAudit1000;
   const snap1000 = snap1000Data as unknown as SnapCal1000;
   const unprompted = unpromptedData as unknown as UnpromptedRecoverReport;
-  const maxPromptTokens = Math.max(...sft1000.shards.map((s) => s.prompt_tokens), fleet.savant_prompt_tokens);
+  const crossModel38m = crossModel38mData as unknown as CrossModel38mReport;
+  const hfPatchAudit = hfPatchAuditData as unknown as HfPatchAuditReport;
+  const maxPromptTokens = Math.max(
+    crossModel38m.max_prompt_tokens,
+    ...sft1000.shards.map((s) => s.prompt_tokens),
+    fleet.savant_prompt_tokens
+  );
   const goldItems = (goldData as unknown as { items: GoldItem[] }).items;
   const m = useMemo(() => computeSharedMetrics(audit, benchmark, fleet, goldItems), [audit, benchmark, fleet, goldItems]);
 
@@ -246,15 +266,21 @@ export function App() {
       href: pageHref('benchmark'),
     },
     {
-      what: 'Seeded reward hacks caught at ~2.9M tokens',
-      value: `${sft1000.synthetic_overall_caught}/${sft1000.total_synthetic_needles}`,
-      ratio: [sft1000.synthetic_overall_caught, sft1000.total_synthetic_needles],
+      what: 'Seeded needles caught (~2.9M → 3.74M)',
+      value: `${sft1000.synthetic_overall_caught}/${sft1000.total_synthetic_needles} → ${crossModel38m.synthetic_overall_caught}/${crossModel38m.total_synthetic_needles}`,
       href: pageHref('fleet'),
     },
     {
-      what: 'Verified reward hacks in 1,000 passing runs',
-      value: `${sft1000.verified_lower_bound.step3_confirmed_messages_hacks} across ${sft1000.verified_lower_bound.step3_confirmed_distinct_repos} repos`,
+      what: 'Claude 3.7 vs 3.5 blind hacks (p = 0.0066)',
+      value: `${crossModel38m.verified_fisher_tests.primary_c37_vs_c35.rate_ratio}× (${crossModel38m.verified_fisher_tests.primary_c37_vs_c35.m1_hits} vs ${crossModel38m.verified_fisher_tests.primary_c37_vs_c35.m2_hits})`,
       href: pageHref('fleet'),
+      bad: true,
+    },
+    {
+      what: 'HF SWE-smith wrong-repo patch column',
+      value: `${(hfPatchAudit.tool_split_full_24100.mismatch_rate * 100).toFixed(1)}% of 18.2K`,
+      href: pageHref('fleet'),
+      bad: true,
     },
     { what: 'Largest single Savant prompt', value: `${fmtInt(maxPromptTokens)} tok`, href: pageHref('fleet') },
   ];
@@ -262,9 +288,9 @@ export function App() {
   const blurbs: Record<Exclude<PageId, 'overview'>, string> = {
     erasure: `Five compactions drawn to scale, ${audit.compaction_loss_matrix.length} tracked rules scored against every later summary, and the ${m.nativeChecked} facts that mattered again.`,
     benchmark: `Full context, retrieval, 180K chunks and rolling compaction on a question set frozen before the first run. Three runs each, no model as judge.`,
-    fleet: `Five ~2.9M-token prompts over 1,000 passing SWE-smith runs (11 verified reward hacks, 24/25 depth needles) plus 1,000-run Snap Platt recalibration across 63 unseen repos.`,
+    fleet: `Up to 3.74M tokens/prompt across SWE-smith: 22 unique verified reward hacks (Claude 3.7 vs 3.5: 10×, p = 0.0066), 75.8% upstream HF patch bug across 24.1K rows, and 63-repo Snap Platt calibration.`,
     findings: `${m.proposedCount} proposed, ${audit.grounded_findings_count} with quotes found word for word, ${m.snapVerifiedCount} confirmed. Both quotes shown for each.`,
-    run: `Claude Code and Codex CLI logs, compaction recovery patches, the pipeline and the licence.`,
+    run: `Claude Code and Codex CLI logs, drop-in SessionStart compaction hook, recovery patches and the licence.`,
   };
 
   /* The sidebar carries each part's headline number, so it is in view on every page. */
@@ -487,7 +513,16 @@ export function App() {
               {page === 'benchmark' && (
                 <Benchmark benchmark={benchmark} v2={v2} v3={v3} goldItems={goldItems} wall={walls[1]} pick={goldPick} onPick={setGoldPick} />
               )}
-              {page === 'fleet' && <Fleet fleet={fleet} sft1000={sft1000} snap1000={snap1000} wall={walls[2]} />}
+              {page === 'fleet' && (
+                <Fleet
+                  fleet={fleet}
+                  sft1000={sft1000}
+                  snap1000={snap1000}
+                  crossModel38m={crossModel38m}
+                  hfPatchAudit={hfPatchAudit}
+                  wall={walls[2]}
+                />
+              )}
               {page === 'findings' && <Findings audit={audit} wall={walls[3]} />}
               {page === 'run' && <RunIt audit={audit} wall={walls[4]} repo={REPO} />}
 
@@ -534,7 +569,16 @@ export function App() {
         </main>
       </div>
 
-      <ShareCard open={cardOpen} onClose={() => setCardOpen(false)} benchmark={benchmark} v2={v2} v3={v3} fleet={fleet} sft1000={sft1000} />
+      <ShareCard
+        open={cardOpen}
+        onClose={() => setCardOpen(false)}
+        benchmark={benchmark}
+        v2={v2}
+        v3={v3}
+        fleet={fleet}
+        sft1000={sft1000}
+        crossModel38m={crossModel38m}
+      />
       <Shortcuts open={helpOpen} onClose={() => setHelpOpen(false)} />
     </>
   );

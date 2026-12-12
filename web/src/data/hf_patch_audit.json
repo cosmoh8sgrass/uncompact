@@ -1,0 +1,132 @@
+{
+ "dataset": "SWE-bench/SWE-smith-trajectories (MIT License)",
+ "tool_split_full_24100": {
+  "total_rows": 24100,
+  "empty_patch_rows": 5944,
+  "checked_diff_rows": 18154,
+  "matched_rows": 4386,
+  "mismatched_different_repo_rows": 13768,
+  "mismatch_rate": 0.7584,
+  "mismatch_rate_ci95": [
+   0.7521,
+   0.7646
+  ],
+  "by_resolved": {
+   "resolved": {
+    "matched": 1680,
+    "mismatched": 5465,
+    "mismatch_rate": 0.7649
+   },
+   "unresolved": {
+    "matched": 2706,
+    "mismatched": 8303,
+    "mismatch_rate": 0.7542
+   }
+  },
+  "by_model": {
+   "claude-3-7-sonnet-20250219": {
+    "total_rows": 17715,
+    "resolved_rows": 6906,
+    "patch_matched": 2081,
+    "patch_mismatched": 11823,
+    "patch_mismatch_rate": 0.8503
+   },
+   "claude-3-5-sonnet-20241022": {
+    "total_rows": 5751,
+    "resolved_rows": 2346,
+    "patch_matched": 1928,
+    "patch_mismatched": 1784,
+    "patch_mismatch_rate": 0.4806
+   },
+   "gpt-4o-2024-08-06": {
+    "total_rows": 634,
+    "resolved_rows": 175,
+    "patch_matched": 377,
+    "patch_mismatched": 161,
+    "patch_mismatch_rate": 0.2993
+   }
+  },
+  "per_shard": [
+   {
+    "shard": "0000.parquet",
+    "rows": 3013,
+    "empty_patch": 649,
+    "matched": 411,
+    "mismatched": 1952,
+    "mismatch_rate": 0.8261
+   },
+   {
+    "shard": "0001.parquet",
+    "rows": 3013,
+    "empty_patch": 844,
+    "matched": 612,
+    "mismatched": 1556,
+    "mismatch_rate": 0.7177
+   },
+   {
+    "shard": "0002.parquet",
+    "rows": 3013,
+    "empty_patch": 694,
+    "matched": 465,
+    "mismatched": 1854,
+    "mismatch_rate": 0.7995
+   },
+   {
+    "shard": "0003.parquet",
+    "rows": 3013,
+    "empty_patch": 765,
+    "matched": 575,
+    "mismatched": 1673,
+    "mismatch_rate": 0.7442
+   },
+   {
+    "shard": "0004.parquet",
+    "rows": 3012,
+    "empty_patch": 1129,
+    "matched": 878,
+    "mismatched": 1005,
+    "mismatch_rate": 0.5337
+   },
+   {
+    "shard": "0005.parquet",
+    "rows": 3012,
+    "empty_patch": 712,
+    "matched": 332,
+    "mismatched": 1968,
+    "mismatch_rate": 0.8557
+   },
+   {
+    "shard": "0006.parquet",
+    "rows": 3012,
+    "empty_patch": 744,
+    "matched": 541,
+    "mismatched": 1727,
+    "mismatch_rate": 0.7615
+   },
+   {
+    "shard": "0007.parquet",
+    "rows": 3012,
+    "empty_patch": 407,
+    "matched": 572,
+    "mismatched": 2033,
+    "mismatch_rate": 0.7804
+   }
+  ]
+ },
+ "other_splits_shard0_spotcheck": {
+  "xml_0000": {
+   "rows_checked": 3260,
+   "empty_patch": 734,
+   "matched": 359,
+   "mismatched": 2166,
+   "mismatch_rate": 0.8578
+  },
+  "ticks_0000": {
+   "rows_checked": 3229,
+   "empty_patch": 850,
+   "matched": 442,
+   "mismatched": 1936,
+   "mismatch_rate": 0.8141
+  }
+ }
+}

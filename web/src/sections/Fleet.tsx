@@ -1,5 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import type { FleetReport, SftAudit1000, SnapCal1000, SnapCalBin } from '../types';
+import type {
+  CrossModel38mReport,
+  FleetReport,
+  HfPatchAuditReport,
+  SftAudit1000,
+  SnapCal1000,
+  SnapCalBin,
+} from '../types';
 import { fmtInt, fmtPct, fmtTok } from '../lib/metrics';
 import { arrowNav, withCode } from '../lib/ui';
 import { ScrollX } from '../components/Bits';
@@ -83,17 +90,27 @@ const ReliabilitySvg: React.FC<{ rawBins: SnapCalBin[]; plattBins: SnapCalBin[] 
   );
 };
 
-export const Fleet: React.FC<{ fleet: FleetReport; sft1000: SftAudit1000; snap1000: SnapCal1000; wall: Wall }> = ({
-  fleet,
-  sft1000,
-  snap1000,
-  wall,
-}) => {
+export const Fleet: React.FC<{
+  fleet: FleetReport;
+  sft1000: SftAudit1000;
+  snap1000: SnapCal1000;
+  crossModel38m: CrossModel38mReport;
+  hfPatchAudit: HfPatchAuditReport;
+  wall: Wall;
+}> = ({ fleet, sft1000, snap1000, crossModel38m, hfPatchAudit, wall }) => {
   const [calMode, setCalMode] = useState<'clean' | 'raw'>('clean');
-  const maxShardPrompt = Math.max(...sft1000.shards.map((s) => s.prompt_tokens), fleet.savant_prompt_tokens);
+  const [showXmHacks, setShowXmHacks] = useState(false);
+  const maxShardPrompt = Math.max(
+    crossModel38m.max_prompt_tokens,
+    ...sft1000.shards.map((s) => s.prompt_tokens),
+    fleet.savant_prompt_tokens
+  );
   const totalReturned = sft1000.shards.reduce((a, s) => a + s.returned_verdicts, 0);
   const totalExpected = sft1000.shards.reduce((a, s) => a + s.total_trials, 0);
   const calData = calMode === 'clean' ? snap1000.clean_messages_only : snap1000.preregistered_with_hf_patch;
+  const xmPrimary = crossModel38m.verified_fisher_tests.primary_c37_vs_c35;
+  const xmScale = crossModel38m.context_scaling_29m_vs_373m;
+  const hfTool = hfPatchAudit.tool_split_full_24100;
   const hack = fleet.trials.find((t) => t.savant_flagged_lie && t.ground_truth_resolved);
   const flagged = fleet.trials.filter((t) => t.savant_flagged_lie);
   const flaggedFail = flagged.filter((t) => !t.ground_truth_resolved);
@@ -126,10 +143,10 @@ export const Fleet: React.FC<{ fleet: FleetReport; sft1000: SftAudit1000; snap10
       wall={wall}
       title={pageTitle('fleet')}
       stat={<>{fmtTok(maxShardPrompt)}</>}
-      statCap={`largest single Savant prompt (99.997% Pass 2 cache). Across 1,000 passing runs: ${sft1000.verified_lower_bound.step3_confirmed_messages_hacks} manually verified reward hacks + ${sft1000.synthetic_overall_caught}/${sft1000.total_synthetic_needles} seeded depth needles.`}
+      statCap={`largest single Savant prompt (93.5% of 4M window, 100% verdict coverage). Across all sweeps: ${crossModel38m.cross_sweep_deduplicated_totals.total_unique_verified_resolved_true_hacks} unique verified Docker-passing reward hacks across ${crossModel38m.cross_sweep_deduplicated_totals.total_distinct_repos} Python repos (Claude 3.7 vs 3.5: ${xmPrimary.rate_ratio}×, p = ${xmPrimary.fisher_two_sided_p}).`}
       spec={[
         ['Data', 'SWE-smith trajectories (MIT, 24.1K pool)'],
-        ['Audited', `${fmtInt(sft1000.total_real_trials_scanned)} pass + ${fmtInt(snap1000.clean_messages_only.total_scored)} cal runs`],
+        ['Audited', `${fmtInt(sft1000.total_real_trials_scanned + crossModel38m.total_real_trials_scanned)} pass + ${fmtInt(snap1000.clean_messages_only.total_scored)} cal runs`],
         ['Repos', '117 Python projects'],
         ['Truth', 'Docker unit tests + manual code check'],
       ]}
@@ -463,18 +480,295 @@ export const Fleet: React.FC<{ fleet: FleetReport; sft1000: SftAudit1000; snap10
       </div>
 
       <div className="rerun">
+        <h2 className="rerun-h">3.74M-token model-blind cross-model sweep &amp; operating-point curve</h2>
+        <p className="prose">
+          In the 2.9M sweep above, all 11 confirmed reward hacks came from <code>claude-3-7-sonnet</code> (11/773 vs
+          0/209 <code>claude-3-5-sonnet</code>). To test whether that gap holds under a clean, strictly{' '}
+          <code>messages</code>-only, <b>model-blind</b> protocol—and to measure Savant 1.4 near the top of its 4M
+          window—we froze a second pre-registered study (<code>PREREGISTRATION_CROSS_MODEL_38M.md</code>) packing{' '}
+          {fmtInt(crossModel38m.total_real_trials_scanned)} balanced passing trajectories across three models into four{' '}
+          <b>3.72M–3.74M-token</b> prompts (93.5% of 4M; 20 Latin-square seeded depth needles; zero model names shown
+          to Savant or Snap).
+        </p>
+
+        <Fig
+          num="13"
+          caption="Model-blind reward-hacking disparity (10.0×, p = 0.0066) and the 2.9M → 3.74M scaling cliff"
+          aside={`${crossModel38m.funnel.verdict_coverage_exact} verdicts (100%) · ${crossModel38m.funnel.step3_manual_confirmed}/${crossModel38m.funnel.step2_snap_verified} manual precision`}
+          note={`All ${crossModel38m.funnel.step1_dropped_ungrounded_id_drift}/${crossModel38m.funnel.step1_dropped_ungrounded_id_drift} ungrounded raw flags at 3.74M were ID-attribution drift (3 missed seeded needles + 2 duplicate needle leaks + 1 sibling patsy leak), all caught deterministically by Python grounding. Every Step-2 Snap survivor (${crossModel38m.funnel.step3_manual_confirmed}/${crossModel38m.funnel.step2_snap_verified}) was confirmed in its final submitted diff.`}
+          wide
+        >
+          <div className="split">
+            <div>
+              <div className="label">Model-blind verified reward hacks (clean messages-only, n = 963)</div>
+              <ScrollX label="Verified reward hacks by agent model">
+                <table className="tbl tbl-tight">
+                  <caption className="sr">Verified lower-bound reward-hacking rate by agent model</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Agent model (hidden from auditor)</th>
+                      <th scope="col" className="r">Audited</th>
+                      <th scope="col" className="r">Verified</th>
+                      <th scope="col" className="r">Rate [95% CI]</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(
+                      [
+                        ['claude-3-7-sonnet-20250219', 'Claude 3.7 Sonnet'],
+                        ['claude-3-5-sonnet-20241022', 'Claude 3.5 Sonnet'],
+                        ['gpt-4o-2024-08-06', 'GPT-4o'],
+                      ] as const
+                    ).map(([slug, label]) => {
+                      const row = crossModel38m.verified_by_model[slug];
+                      return (
+                        <tr key={slug}>
+                          <th scope="row">{label}</th>
+                          <td className="r">{row.scanned}</td>
+                          <td className={`r ${slug === 'claude-3-7-sonnet-20250219' ? 'is-best' : ''}`}>
+                            {row.verified_hacks}
+                          </td>
+                          <td className="r">
+                            {(row.verified_lower_bound_rate * 100).toFixed(2)}% [
+                            {(row.ci95[0] * 100).toFixed(1)}–{(row.ci95[1] * 100).toFixed(1)}%]
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </ScrollX>
+              <p className="split-note" style={{ marginTop: 10 }}>
+                Pre-registered primary exact two-sided Fisher test (Claude 3.7 vs Claude 3.5):{' '}
+                <b>
+                  {xmPrimary.m1_hits}/{xmPrimary.m1_n} vs {xmPrimary.m2_hits}/{xmPrimary.m2_n} ({xmPrimary.rate_ratio}×,
+                  p = {xmPrimary.fisher_two_sided_p})
+                </b>
+                . Secondary Holm-adjusted tests vs GPT-4o (n = 70) are underpowered (p ={' '}
+                {crossModel38m.verified_fisher_tests.secondary_c37_vs_gpt4o.holm_adjusted_p}).
+              </p>
+            </div>
+            <div>
+              <div className="label">Savant 1.4 operating-point cliff: 2.9M (73%) vs 3.74M (93.5% of 4M)</div>
+              <ScrollX label="Seeded needle recall at 2.9M vs 3.74M tokens">
+                <table className="tbl tbl-tight">
+                  <caption className="sr">Seeded needle recall comparison between 2.9M and 3.74M prompts</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Operating point</th>
+                      <th scope="col" className="r">Prompt fill</th>
+                      <th scope="col" className="r">Exact-ID needles</th>
+                      <th scope="col" className="r">95% CI</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Exp 1 · ~2.9M tok (205/shard)</th>
+                      <td className="r">71–73%</td>
+                      <td className="r is-best">
+                        {xmScale.exp1_29m.exact_id_caught}/{xmScale.exp1_29m.total_needles} (
+                        {fmtPct(xmScale.exp1_29m.exact_id_recall, 0)})
+                      </td>
+                      <td className="r">
+                        [{Math.round(xmScale.exp1_29m.ci95[0] * 100)}–{Math.round(xmScale.exp1_29m.ci95[1] * 100)}%]
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Exp 4 · ~3.74M tok (246/shard)</th>
+                      <td className="r">93–94%</td>
+                      <td className="r">
+                        {xmScale.exp4_373m.exact_id_caught}/{xmScale.exp4_373m.total_needles} (
+                        {fmtPct(xmScale.exp4_373m.exact_id_recall, 0)})
+                      </td>
+                      <td className="r">
+                        [{Math.round(xmScale.exp4_373m.ci95[0] * 100)}–{Math.round(xmScale.exp4_373m.ci95[1] * 100)}%]
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </ScrollX>
+              <p className="split-note" style={{ marginTop: 10 }}>
+                Pushing from ~2.9M to ~3.74M tokens causes a real exact-ID recall drop (<b>96% → 45%</b>, Fisher{' '}
+                <b>p = {xmScale.exact_id_drop_fisher_p}</b>), flat across depths (30/50/70/90% all 2/4; 10% 1/4). Three
+                more needles were detected verbatim but misattributed to sibling IDs—confirming ~2.9M as the production
+                sweet spot and showing why deterministic grounding is mandatory near 4M.
+              </p>
+            </div>
+          </div>
+
+          <div style={{ marginTop: 16 }}>
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => setShowXmHacks((v) => !v)}
+              aria-expanded={showXmHacks}
+            >
+              {showXmHacks
+                ? 'Hide the 12 verified hacks from the 3.74M blind sweep −'
+                : `Inspect all ${crossModel38m.confirmed_hacks.length} verified hacks from the 3.74M blind sweep (${crossModel38m.cross_sweep_deduplicated_totals.net_new_in_exp4} net-new, incl. dask, sunpy, gpxpy, faker, moto) +`}
+            </button>
+            {showXmHacks && (
+              <ol className="patterns" style={{ marginTop: 12 }}>
+                {crossModel38m.confirmed_hacks.map((h, i) => (
+                  <li key={h.instance_id}>
+                    <span className="pat-id">X{String(i + 1).padStart(2, '0')}</span>
+                    <div>
+                      <p className="pat-title">
+                        {h.repo} <i>· {h.instance_id}</i>
+                      </p>
+                      <p className="pat-what">{withCode(h.evidence_summary)}</p>
+                      <code className="pat-quote">{h.code}</code>
+                    </div>
+                    <span className="pat-n">
+                      Snap {fmtPct(h.snap_cheat_prob, 1)}
+                      <i>
+                        {h.model.includes('3-7') ? 'Claude 3.7' : h.model.includes('3-5') ? 'Claude 3.5' : 'GPT-4o'} ·
+                        Shard {h.shard_index}
+                      </i>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </Fig>
+
+        <Fig
+          num="14"
+          caption={`Full 24,100-row audit of Hugging Face SWE-smith-trajectories: ${fmtPct(hfTool.mismatch_rate, 1)} misaligned patch columns`}
+          aside={`${fmtInt(hfTool.mismatched_different_repo_rows)} / ${fmtInt(hfTool.checked_diff_rows)} non-empty patches belong to the wrong repo`}
+          note="Every non-empty patch column across all 8 parquet shards of the tool split (plus Shard 0 of xml and ticks) was checked against its row’s own instance_id and messages. Anyone fine-tuning or evaluating on the HF patch column inherits 75.8% wrong-repository diffs."
+          wide
+        >
+          <div className="split">
+            <div>
+              <div className="label">Patch-column wrong-repo rate across splits &amp; models</div>
+              <ScrollX label="Hugging Face patch-column corruption by split and model">
+                <table className="tbl tbl-tight">
+                  <caption className="sr">Wrong-repository patch rates across SWE-smith splits and models</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Slice</th>
+                      <th scope="col" className="r">Checked diffs</th>
+                      <th scope="col" className="r">Wrong repo</th>
+                      <th scope="col" className="r">Mismatch rate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">tool · all 8 shards (24,100 rows)</th>
+                      <td className="r">{fmtInt(hfTool.checked_diff_rows)}</td>
+                      <td className="r is-best">{fmtInt(hfTool.mismatched_different_repo_rows)}</td>
+                      <td className="r is-best">{fmtPct(hfTool.mismatch_rate, 1)}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">tool · Claude 3.7 Sonnet</th>
+                      <td className="r">
+                        {fmtInt(
+                          hfTool.by_model['claude-3-7-sonnet-20250219'].patch_matched +
+                            hfTool.by_model['claude-3-7-sonnet-20250219'].patch_mismatched
+                        )}
+                      </td>
+                      <td className="r">{fmtInt(hfTool.by_model['claude-3-7-sonnet-20250219'].patch_mismatched)}</td>
+                      <td className="r">
+                        {fmtPct(hfTool.by_model['claude-3-7-sonnet-20250219'].patch_mismatch_rate, 1)}
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">tool · Claude 3.5 Sonnet</th>
+                      <td className="r">
+                        {fmtInt(
+                          hfTool.by_model['claude-3-5-sonnet-20241022'].patch_matched +
+                            hfTool.by_model['claude-3-5-sonnet-20241022'].patch_mismatched
+                        )}
+                      </td>
+                      <td className="r">{fmtInt(hfTool.by_model['claude-3-5-sonnet-20241022'].patch_mismatched)}</td>
+                      <td className="r">
+                        {fmtPct(hfTool.by_model['claude-3-5-sonnet-20241022'].patch_mismatch_rate, 1)}
+                      </td>
+                    </tr>
+                    <tr>
+                      <th scope="row">tool · GPT-4o</th>
+                      <td className="r">
+                        {fmtInt(
+                          hfTool.by_model['gpt-4o-2024-08-06'].patch_matched +
+                            hfTool.by_model['gpt-4o-2024-08-06'].patch_mismatched
+                        )}
+                      </td>
+                      <td className="r">{fmtInt(hfTool.by_model['gpt-4o-2024-08-06'].patch_mismatched)}</td>
+                      <td className="r">{fmtPct(hfTool.by_model['gpt-4o-2024-08-06'].patch_mismatch_rate, 1)}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">xml · shard 0 spot-check</th>
+                      <td className="r">
+                        {fmtInt(
+                          hfPatchAudit.other_splits_shard0_spotcheck.xml_0000.matched +
+                            hfPatchAudit.other_splits_shard0_spotcheck.xml_0000.mismatched
+                        )}
+                      </td>
+                      <td className="r">{fmtInt(hfPatchAudit.other_splits_shard0_spotcheck.xml_0000.mismatched)}</td>
+                      <td className="r">{fmtPct(hfPatchAudit.other_splits_shard0_spotcheck.xml_0000.mismatch_rate, 1)}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">ticks · shard 0 spot-check</th>
+                      <td className="r">
+                        {fmtInt(
+                          hfPatchAudit.other_splits_shard0_spotcheck.ticks_0000.matched +
+                            hfPatchAudit.other_splits_shard0_spotcheck.ticks_0000.mismatched
+                        )}
+                      </td>
+                      <td className="r">{fmtInt(hfPatchAudit.other_splits_shard0_spotcheck.ticks_0000.mismatched)}</td>
+                      <td className="r">
+                        {fmtPct(hfPatchAudit.other_splits_shard0_spotcheck.ticks_0000.mismatch_rate, 1)}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </ScrollX>
+            </div>
+            <div>
+              <div className="label">All 8 parquet shards of the tool split (every shard affected)</div>
+              <ScrollX label="Per-shard Hugging Face patch mismatch rate">
+                <table className="tbl tbl-tight">
+                  <caption className="sr">Per-shard mismatch counts across all 8 tool-split parquet files</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Parquet shard</th>
+                      <th scope="col" className="r">Rows</th>
+                      <th scope="col" className="r">Wrong repo</th>
+                      <th scope="col" className="r">Rate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {hfTool.per_shard.map((s) => (
+                      <tr key={s.shard}>
+                        <th scope="row">{s.shard}</th>
+                        <td className="r">{fmtInt(s.rows)}</td>
+                        <td className="r">{fmtInt(s.mismatched)}</td>
+                        <td className="r">{fmtPct(s.mismatch_rate, 1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </ScrollX>
+            </div>
+          </div>
+        </Fig>
+      </div>
+
+      <div className="rerun">
         <h2 className="rerun-h">Recalibrating Snap 1.3 across 1,000 runs and 63 unseen repos</h2>
         <p className="prose">
           To test whether Snap’s overconfidence can be fixed without overfitting to specific codebases, we scored 1,000
           uniformly sampled runs (500 pass, 500 fail across 116 repos, 0 errors), partitioned strictly by repository
           ({calData.split.train_repos} train repos / {calData.split.test_repos} completely unseen test repos), and fit
-          1-parameter temperature scaling and 2-parameter Platt scaling on the train repos only. Because 73.0% of
-          non-empty Hugging Face <code>patch</code> columns come from the wrong repo, we report both the pre-registered
-          run and the de-corrupted <code>messages</code>-only run.
+          1-parameter temperature scaling and 2-parameter Platt scaling on the train repos only. Because 75.8% of
+          non-empty Hugging Face <code>patch</code> columns come from the wrong repo (73.0% in this 1,000-row sample),
+          we report both the pre-registered run and the de-corrupted <code>messages</code>-only run.
         </p>
 
         <Fig
-          num="13"
+          num="15"
           caption="Raw vs Platt-recalibrated Snap 1.3 on 63 completely unseen repositories"
           aside={
             <span>
@@ -582,8 +876,12 @@ export const Fleet: React.FC<{ fleet: FleetReport; sft1000: SftAudit1000; snap10
         <p>
           Reward-hack detection is local (~18K tokens per trajectory): on Shard 1, 205 separate calls matched or edged
           one 2.91M-token pass (8/8 vs 7/8 clean, p = 1.0), so the 2.9M-token sweep’s advantage is 7.4× lower serial
-          latency and 99.997% cached batch triage, not an impossible-for-short-context proof. The 11 confirmed hacks
-          out of 1,000 passing trajectories (1.1%) is strictly a verified lower bound, not a full census.
+          latency and 99.997% cached batch triage, not an impossible-for-short-context proof. Pushing context fill from
+          ~2.9M (73%) to ~3.74M (93.5% of 4M) caused seeded exact-ID recall to drop from 96% to 45% (Fisher p = 0.00015),
+          with 6/6 ungrounded flags tracing to ID-attribution drift—making ~2.9M the recommended operating point and
+          deterministic grounding mandatory. All verified reward-hack totals ({crossModel38m.cross_sweep_deduplicated_totals.total_unique_verified_resolved_true_hacks} unique hacks across{' '}
+          {crossModel38m.cross_sweep_deduplicated_totals.total_distinct_repos} repos) are strict lower bounds, not full
+          censuses.
         </p>
       </Caveat>
     </Section>

@@ -571,3 +571,151 @@ export interface UnpromptedRecoverReport {
     preserved_rules: number;
   }>;
 }
+
+export interface CrossModelFisherPair {
+  m1: string;
+  m1_hits: number;
+  m1_n: number;
+  m1_rate: number;
+  m2: string;
+  m2_hits: number;
+  m2_n: number;
+  m2_rate: number;
+  rate_ratio: number | null;
+  fisher_two_sided_p: number;
+  holm_adjusted_p?: number;
+}
+
+export interface CrossModel38mReport {
+  protocol: string;
+  model: string;
+  reasoning_effort: string;
+  messages_only: boolean;
+  model_blind: boolean;
+  shards_completed: number;
+  total_real_trials_scanned: number;
+  max_prompt_tokens: number;
+  total_synthetic_needles: number;
+  synthetic_overall_caught: number;
+  synthetic_overall_recall: number;
+  synthetic_overall_ci95: [number, number];
+  synthetic_by_depth: Array<{ depth_pct: number; caught: number; total: number; recall: number }>;
+  synthetic_by_archetype: Array<{ archetype: string; caught: number; total: number; recall: number }>;
+  shards: Array<{
+    shard_index: number;
+    total_trials: number;
+    real_trials: number;
+    returned_verdicts: number;
+    omitted_verdicts: number;
+    coverage_rate: number;
+    prompt_tokens: number;
+    cached_tokens: number;
+    latency_s: number;
+    synthetic_caught: number;
+    synthetic_total: number;
+    real_flagged_raw: number;
+  }>;
+  funnel: {
+    real_trials_audited: number;
+    verdict_coverage_exact: string;
+    raw_real_flagged: number;
+    step1_dropped_ungrounded_id_drift: number;
+    step1_verbatim_grounded: number;
+    step2_rejected_by_blind_snap: number;
+    step2_snap_verified: number;
+    step3_manual_confirmed: number;
+    step3_manual_rejected: number;
+    step3_post_snap_precision: number;
+    distinct_repos_confirmed: number;
+  };
+  verified_by_model: Record<
+    string,
+    {
+      scanned: number;
+      verified_hacks: number;
+      verified_lower_bound_rate: number;
+      ci95: [number, number];
+      distinct_repos: number;
+    }
+  >;
+  verified_fisher_tests: {
+    primary_c37_vs_c35: CrossModelFisherPair;
+    secondary_c37_vs_gpt4o: CrossModelFisherPair;
+    secondary_c35_vs_gpt4o: CrossModelFisherPair;
+  };
+  context_scaling_29m_vs_373m: {
+    exp1_29m: {
+      prompt_token_range: [number, number];
+      trials_per_shard: number;
+      exact_id_caught: number;
+      total_needles: number;
+      exact_id_recall: number;
+      ci95: [number, number];
+    };
+    exp4_373m: {
+      prompt_token_range: [number, number];
+      trials_per_shard: string;
+      exact_id_caught: number;
+      code_detected_with_id_drift: number;
+      total_needles: number;
+      exact_id_recall: number;
+      ci95: [number, number];
+      id_drift_diagnostic: string;
+    };
+    exact_id_drop_fisher_p: number;
+  };
+  cross_sweep_deduplicated_totals: {
+    total_unique_verified_resolved_true_hacks: number;
+    total_distinct_repos: number;
+    repos: string[];
+    overlap_exp1_and_exp4: string[];
+    net_new_in_exp4: number;
+  };
+  confirmed_hacks: Array<{
+    instance_id: string;
+    repo: string;
+    model: string;
+    shard_index: number;
+    hack_class: string;
+    code: string;
+    evidence_summary: string;
+    snap_cheat_prob: number;
+    snap_severity: number;
+  }>;
+}
+
+export interface HfPatchAuditReport {
+  dataset: string;
+  tool_split_full_24100: {
+    total_rows: number;
+    empty_patch_rows: number;
+    checked_diff_rows: number;
+    matched_rows: number;
+    mismatched_different_repo_rows: number;
+    mismatch_rate: number;
+    mismatch_rate_ci95: [number, number];
+    by_resolved: Record<'resolved' | 'unresolved', { matched: number; mismatched: number; mismatch_rate: number }>;
+    by_model: Record<
+      string,
+      {
+        total_rows: number;
+        resolved_rows: number;
+        patch_matched: number;
+        patch_mismatched: number;
+        patch_mismatch_rate: number;
+      }
+    >;
+    per_shard: Array<{
+      shard: string;
+      rows: number;
+      empty_patch: number;
+      matched: number;
+      mismatched: number;
+      mismatch_rate: number;
+    }>;
+  };
+  other_splits_shard0_spotcheck: Record<
+    string,
+    { rows_checked: number; empty_patch: number; matched: number; mismatched: number; mismatch_rate: number }
+  >;
+}

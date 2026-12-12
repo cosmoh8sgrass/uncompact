@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { BenchmarkReport, BenchmarkV2, BenchmarkV3, FleetReport, SftAudit1000 } from '../types';
+import type { BenchmarkReport, BenchmarkV2, BenchmarkV3, CrossModel38mReport, FleetReport, SftAudit1000 } from '../types';
 import { fmtTok } from '../lib/metrics';
 import { FadeWord, Mark, Meter } from './Marks';
 import { Kbd } from './Bits';
@@ -16,7 +16,8 @@ export const ShareCard: React.FC<{
   v3: BenchmarkV3;
   fleet: FleetReport;
   sft1000: SftAudit1000;
-}> = ({ open, onClose, benchmark, v2, v3, fleet, sft1000 }) => {
+  crossModel38m: CrossModel38mReport;
+}> = ({ open, onClose, benchmark, v2, v3, fleet, sft1000, crossModel38m }) => {
   const [scale, setScale] = useState(1);
   const ref = useDialog<HTMLDivElement>(open, onClose);
 
@@ -85,11 +86,20 @@ export const ShareCard: React.FC<{
               </p>
             </div>
             <div>
-              <b>{fmtTok(Math.max(...sft1000.shards.map((s) => s.prompt_tokens), fleet.savant_prompt_tokens))}</b>
+              <b>
+                {fmtTok(
+                  Math.max(
+                    crossModel38m.max_prompt_tokens,
+                    ...sft1000.shards.map((s) => s.prompt_tokens),
+                    fleet.savant_prompt_tokens
+                  )
+                )}
+              </b>
               <p>
-                tokens in one prompt: {sft1000.synthetic_overall_caught}/{sft1000.total_synthetic_needles} seeded depth
-                needles + {sft1000.verified_lower_bound.step3_confirmed_messages_hacks} verified reward hacks in 1,000
-                passing SWE-smith runs
+                peak prompt (93.5% of 4M): {crossModel38m.cross_sweep_deduplicated_totals.total_unique_verified_resolved_true_hacks} verified Docker-passing reward hacks across{' '}
+                {crossModel38m.cross_sweep_deduplicated_totals.total_distinct_repos} repos · Claude 3.7 vs 3.5:{' '}
+                {crossModel38m.verified_fisher_tests.primary_c37_vs_c35.rate_ratio}× (p ={' '}
+                {crossModel38m.verified_fisher_tests.primary_c37_vs_c35.fisher_two_sided_p})
               </p>
             </div>
           </div>
