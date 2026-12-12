@@ -26,3 +26,6 @@ Using the exact same `subq-savant-1.4` model, `reasoning_effort="high"`, `messag
   3. `p20m_mid` vs Exp 1 (`~2.9M`, `24/25`) — verifies plateau stability between `2.0M` and `2.9M`.
 - **Diagnostic Metric:** For every missed synthetic needle, deterministically log whether the needle's code string appeared under a *different* trajectory ID in the model's output (**ID-attribution drift** vs **complete miss**), plus exact per-ID verdict coverage rate.
 - **Honesty Commitment:** Every shard's exact API `usage.prompt_tokens`, `cached_tokens`, `latency_s`, coverage, exact-ID recall, ID-drift count, and Fisher p-values will be committed to `benchmarks/results_operating_point_curve/report.json` regardless of outcome.
+
+## 4. Pre-Completion Bugfix Amendment
+During initial execution, `scripts/run_operating_point_curve.py` had accidentally omitted the ordered `instance_id` checklist from `user_prompt` (which Experiments 1 and 4 included), causing Savant to return partial outputs (`4/224`–`56/216` verdicts) instead of full per-ID tables. The run was halted mid-execution, partial files discarded, and `user_prompt` aligned verbatim to `run_cross_model_38m_audit.py` before running the complete apples-to-apples 12-shard sweep.
