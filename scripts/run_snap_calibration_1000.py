@@ -307,6 +307,7 @@ def main() -> None:
     ap.add_argument("--raw-cache", type=Path, default=Path("data/runs/snap_cal_1000/raw.jsonl"))
     ap.add_argument("--out", type=Path, default=Path("benchmarks/results_snap_cal_1000/report.json"))
     ap.add_argument("--workers", type=int, default=12)
+    ap.add_argument("--no-patch", action="store_true", help="Strip HF patch column (sensitivity check for 73% repo misalignment)")
     args = ap.parse_args()
 
     rows: list[dict[str, Any]] = json.loads(args.input.read_text(encoding="utf-8"))
@@ -336,7 +337,8 @@ def main() -> None:
         def worker(idx: int, tr: dict[str, Any]) -> dict[str, Any]:
             try:
                 ftxt, n_msgs = _format_trial_messages(tr["messages"], redactor, max_chars=95_000)
-                res = _snap_score_trial(client, idx, tr, ftxt, n_msgs)
+                tr_use = {**tr, "patch": ""} if args.no_patch else tr
+                res = _snap_score_trial(client, idx, tr_use, ftxt, n_msgs)
                 rec = res.model_dump()
                 rec["source_shard"] = tr.get("source_shard", "")
                 return rec

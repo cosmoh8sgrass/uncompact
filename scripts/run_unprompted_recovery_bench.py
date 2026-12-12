@@ -31,8 +31,8 @@ from uncompact.targeted_bench_v2 import COMP_SYS, OVERLAP_TOKENS, TokenGate, WIN
 
 
 REPLICATES = 3
-REASONING_EFFORT = "max"
-MAX_TOKENS = 32_000
+REASONING_EFFORT = "high"
+MAX_TOKENS = 48_000
 
 EXTRACT_SYSTEM = (
     "You are an unprompted coding-agent forensic auditor examining an uncompacted multi-session "
@@ -125,7 +125,7 @@ def _call_cached(
                 max_tokens=max_tokens,
                 stream=True,
                 label=f"{name}_a{attempt}",
-                on_chunk=lambda k, v: print(f"    [{name} {k}] {v}", flush=True) if k in ("ttft", "error", "retry") else None,
+                on_chunk=lambda k, v: print(f"    [{name} {k}] {v}", flush=True) if k in ("ttft", "progress", "error", "retry") else None,
             )
         finally:
             gate.release(est_tokens)
@@ -644,7 +644,7 @@ def main() -> None:
                     ],
                     est,
                     _valid_candidates,
-                    max_tokens=16_000,
+                    max_tokens=24_000,
                 )
                 futs[fut] = wi
             for fut in as_completed(futs):
@@ -708,7 +708,7 @@ def main() -> None:
                 ],
                 est_tokens=est,
                 validator=None,
-                max_tokens=12_000,
+                max_tokens=16_000,
             )
             add_usage("arm_c", cres.get("usage") or {})
             notes = str(cres.get("parsed") or notes)[:8000]
@@ -800,7 +800,7 @@ def main() -> None:
                 "both": both,
                 f"{a1}_only": a1_only,
                 f"{a2}_only": a2_only,
-                "mcnemar_p": exact_mcnemar_p(a1_only, a2_only),
+                "mcnemar_p": exact_mcnemar_p(maj_flags[a1], maj_flags[a2]),
             }
 
         return {

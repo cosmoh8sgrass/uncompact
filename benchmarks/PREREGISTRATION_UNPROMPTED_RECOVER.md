@@ -10,7 +10,7 @@ This experiment evaluates **zero-query, unprompted compaction recovery** across 
 
 ## Arms (Equal Model, Effort, Output Budget & Prompt Criteria)
 
-All three arms use `subq-savant-1.4`, `reasoning_effort = "max"`, `max_tokens = 32000`, `REPLICATES = 3` independent runs per arm, over the identical redacted 4,960-record Wisp corpus (`data/wisp_full`):
+All three arms use `subq-savant-1.4`, `reasoning_effort = "high"`, `max_tokens = 48000`, `REPLICATES = 3` independent runs per arm, over the identical redacted 4,960-record Wisp corpus (`data/wisp_full`). *(Pre-run operational note: the initial `arm_a_r1` attempt at `reasoning_effort = "max"` / `max_tokens = 32000` exhausted all 32,000 completion tokens on reasoning with `finish_reason = "length"` and empty JSON output; before any arm completed a single call, effort was set identically to `"high"` with `max_tokens = 48000` for all three arms.)*
 
 | Arm | What it sees | Calls per run | Total calls (3 runs) |
 |---|---|---:|---:|

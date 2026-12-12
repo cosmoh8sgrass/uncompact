@@ -262,7 +262,8 @@ class SubQClient:
         first_header_s: float | None = None
         first_content_s: float | None = None
 
-        with httpx.Client(timeout=httpx.Timeout(self.timeout_s, connect=30.0)) as client:
+        read_timeout = min(self.timeout_s, 180.0)
+        with httpx.Client(timeout=httpx.Timeout(connect=30.0, write=120.0, pool=60.0, read=read_timeout)) as client:
             with client.stream(
                 "POST",
                 f"{self.base_url}/chat/completions",
