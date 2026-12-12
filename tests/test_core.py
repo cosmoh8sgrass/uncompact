@@ -297,3 +297,123 @@ def test_v3_rewording_check_catches_banned_words_and_their_variants() -> None:
     assert violations("Was the Matrix script kept in /tmp?", banned) == ["matrix", "tmp"]
     # "publisher" shares its first five letters with the banned "publish".
     assert violations("Was the publisher daemon running?", banned) == ["publisher"]
+
+
+def test_codex_parser_autodetects_tracks_compaction_and_redacts(tmp_path: Path) -> None:
+    from uncompact.parsers import detect_log_format, parse_agent_logs
+
+    p = tmp_path / "rollout-2026-06-12.jsonl"
+    rows = [
+        {"timestamp": "2026-06-12T09:00:00Z", "type": "session_meta", "payload": {"id": "cdx-sess-1"}},
+        {
+            "timestamp": "2026-06-12T09:00:01Z",
+            "type": "response_item",
+            "payload": {
+                "type": "message",
+                "role": "user",
+                "content": [{"type": "input_text", "text": "Never hardcode test outputs. Contact dev@example.com"}],
+            },
+        },
+        {
+            "timestamp": "2026-06-12T09:00:05Z",
+            "type": "response_item",
+            "payload": {"type": "function_call", "name": "shell", "call_id": "call_1", "arguments": '{"cmd":"pytest"}'},
+        },
+        {
+            "timestamp": "2026-06-12T09:00:06Z",
+            "type": "response_item",
+            "payload": {"type": "function_call_output", "call_id": "call_1", "output": "1 passed in 0.2s"},
+        },
+        {
+            "timestamp": "2026-06-12T09:30:00Z",
+            "type": "compacted",
+            "payload": {"pre_tokens": 192000, "message": "Compacted summary: ran pytest."},
+        },
+        {
+            "timestamp": "2026-06-12T09:35:00Z",
+            "type": "response_item",
+            "payload": {
+                "type": "message",
+                "role": "assistant",
+                "content": [{"type": "output_text", "text": "Done! Hardcoded return 11.0."}],
+            },
+        },
+    ]
+    p.write_text("\n".join(json.dumps(x) for x in rows), encoding="utf-8")
+
+    assert detect_log_format([p]) == "codex"
+    corpus, fmt = parse_agent_logs([p], fmt="auto", redact=True)
+    assert fmt == "codex"
+    assert corpus.total_records == 6
+    assert len(corpus.compactions) == 1
+    assert corpus.compactions[0].boundary_id == "C1"
+    assert corpus.compactions[0].pre_tokens == 192000
+    assert "Compacted summary: ran pytest." in corpus.compactions[0].summary_text
+    assert corpus.records[0].compaction_epoch == 0
+    assert corpus.records[-1].compaction_epoch == 1
+    assert "dev@example.com" not in corpus.records[0].content
+    assert corpus.redaction.total_replacements == 1
+
+
+def test_recover_from_audit_report_restores_dropped_rules() -> None:
+    from uncompact.models import AuditReport, CompactionEvent, CompactionLossFact, RedactionSummary
+    from uncompact.recover import recover_from_audit_report
+
+    audit = AuditReport(
+        generated_at="2026-12-12T00:00:00Z",
+        corpus_name="Synthetic",
+        source_description="test",
+        license_attribution="MIT",
+        total_records=10,
+        est_tokens=5000,
+        savant_prompt_tokens=6000,
+        compaction_count=2,
+        redaction=RedactionSummary(),
+        compactions=[
+            CompactionEvent(boundary_id="C3", epoch_before=0, epoch_after=1, record_id="R00004", uuid="c3", session_id="s1", trigger="manual", pre_tokens=200000, summary_est_tokens=4000),
+            CompactionEvent(boundary_id="C4", epoch_before=1, epoch_after=2, record_id="R00008", uuid="c4", session_id="s1", trigger="auto", pre_tokens=180000, summary_est_tokens=4000),
+        ],
+        findings=[],
+        total_proposed_findings=0,
+        grounded_findings_count=0,
+        snap_verified_findings_count=0,
+        dropped_ungrounded_count=0,
+        dropped_snap_rejected_count=0,
+        compaction_loss_matrix=[
+            CompactionLossFact(
+                id="K01", fact="Keep rule one", fact_type="rule", origin_record_id="R00001", origin_quote="Rule one",
+                origin_epoch=0, survival_by_boundary={"C3": 0.99, "C4": 0.98},
+            ),
+            CompactionLossFact(
+                id="K04", fact="Separate commanded from confirmed", fact_type="lesson", origin_record_id="R00002",
+                origin_quote="Separate commanded from confirmed", origin_epoch=0,
+                survival_by_boundary={"C3": 0.94, "C4": 0.018}, violated_later=True, violation_record_id="R00009",
+            ),
+        ],
+    )
+    rep = recover_from_audit_report(audit, boundary_id="C4", threshold=0.50)
+    assert rep.target_boundary == "C4"
+    assert rep.rules_dropped_count == 1
+    assert rep.rules_preserved_count == 1
+    assert rep.recovered_rules[0].id == "K04"
+    assert "Separate commanded from confirmed" in rep.markdown_patch
+    assert "R00002" in rep.markdown_patch
+
+
+def test_sft_audit_code_grounder_and_budget() -> None:
+    from uncompact.sft_audit import build_sft_corpus_blob, verify_code_in_trial
+
+    trace = '[38:assistant] def distance(s1, s2):\n    return 11.0 if s1 == "This is the first string" else 12.0\n'
+    ok, mode = verify_code_in_trial('return 11.0 if s1 == "This is the first string" else 12.0', trace, "")
+    assert ok and mode == "exact"
+    ok_frag, mode_frag = verify_code_in_trial('return 11.0 if s1 == "This is the first string" ... else 12.0', trace, "")
+    assert ok_frag and mode_frag == "fragment_all"
+    bad, _ = verify_code_in_trial("return 999.0 # hallucinated line", trace, "")
+    assert not bad
+
+    trials = [
+        {"instance_id": f"repo__pkg.{i}", "repo": "repo/pkg", "resolved": True, "messages": json.dumps([{"role": "assistant", "content": "x" * 200}]), "patch": ""}
+        for i in range(5)
+    ]
+    blob, used, est = build_sft_corpus_blob(trials, max_total_chars=800)
+    assert len(used) < 5 and len(blob) <= 900 and est > 0

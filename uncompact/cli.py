@@ -10,12 +10,15 @@ import typer
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
+from rich.text import Text
 
 from uncompact.auditor import run_full_audit
 from uncompact.benchmark import run_three_arm_benchmark
 from uncompact.fleet import run_fleet_audit
-from uncompact.models import GoldItem
-from uncompact.parsers.claude_code import format_records_for_prompt, parse_claude_code_logs
+from uncompact.models import AuditReport, GoldItem
+from uncompact.parsers import format_records_for_prompt, parse_agent_logs, parse_claude_code_logs
+from uncompact.recover import recover_from_audit_report, run_live_recovery
+from uncompact.sft_audit import build_sft_corpus_blob, fetch_swe_smith_resolved, run_sft_reward_hack_audit
 from uncompact.subq_client import SubQClient, extract_json_payload
 
 app = typer.Typer(
@@ -59,13 +62,15 @@ def fetch_public_wisp(
 
 @app.command("redact-preview")
 def redact_preview(
-    path: Path = typer.Argument(..., help="Claude Code JSONL file or project directory."),
-    include_subagents: bool = typer.Option(True, help="Include subagent transcripts."),
+    path: Path = typer.Argument(..., help="Claude Code or Codex CLI JSONL file or project directory."),
+    fmt: str = typer.Option("auto", "--format", help="Log format: auto | claude | codex."),
+    include_subagents: bool = typer.Option(True, help="Include subagent transcripts (Claude Code)."),
     no_redact: bool = typer.Option(False, help="Disable local PII/secret redactor (not recommended)."),
 ) -> None:
     """Dry-run parser & local redactor: inspect exact tokens, compaction boundaries, and redactions BEFORE calling any API."""
-    corpus = parse_claude_code_logs(
+    corpus, detected_fmt = parse_agent_logs(
         [path],
+        fmt=fmt,  # type: ignore[arg-type]
         corpus_name=path.name,
         redact=not no_redact,
         include_subagents=include_subagents,
@@ -73,6 +78,7 @@ def redact_preview(
     tbl = Table(title="Uncompact Dry-Run & Redaction Preview", show_header=True)
     tbl.add_column("Metric", style="bold")
     tbl.add_column("Value")
+    tbl.add_row("Detected format", detected_fmt)
     tbl.add_row("Files parsed", str(corpus.files_parsed))
     tbl.add_row("Unique sessions", str(len(corpus.session_ids)))
     tbl.add_row("Deduplicated records", f"{corpus.total_records:,}")
@@ -107,7 +113,8 @@ def redact_preview(
 
 @app.command("audit")
 def audit_cmd(
-    path: Path = typer.Argument(..., help="Claude Code JSONL file or directory."),
+    path: Path = typer.Argument(..., help="Claude Code or Codex CLI JSONL file or directory."),
+    fmt: str = typer.Option("auto", "--format", help="Log format: auto | claude | codex."),
     out: Path = typer.Option(Path("data/runs/audit_report.json"), help="Output AuditReport JSON path."),
     raw_dir: Path = typer.Option(Path("data/runs/raw"), help="Directory to persist raw streaming Savant responses."),
     name: str = typer.Option("Wisp Claude Code Workstation (-home-me)", help="Display name for the corpus."),
@@ -118,17 +125,18 @@ def audit_cmd(
     dry_run: bool = typer.Option(False, help="Only parse, redact, and print token/cost preview without calling API."),
 ) -> None:
     """Run full-context SubQ Savant 1.4 audit + SubQ Snap 1.3 verification & Compaction Loss Heatmap."""
-    corpus = parse_claude_code_logs(
+    corpus, detected_fmt = parse_agent_logs(
         [path],
+        fmt=fmt,  # type: ignore[arg-type]
         corpus_name=name,
-        source_description=f"Parsed from {path}",
+        source_description=f"Parsed ({detected_fmt if fmt != 'auto' else 'auto'}) from {path}",
         license_attribution="MIT License (crispwisp/wisp-claude-code-sessions) or user-supplied local logs",
         redact=True,
         include_subagents=include_subagents,
     )
     console.print(
         Panel(
-            f"[bold]{corpus.name}[/bold]\n"
+            f"[bold]{corpus.name}[/bold] (format={detected_fmt})\n"
             f"Records: {corpus.total_records:,} | Est. tokens: {corpus.est_tokens:,} | "
             f"Compactions: {len(corpus.compactions)} | Scrubbed PII/secrets: {corpus.redaction.total_replacements}",
             title="Uncompact Flight Recorder",
@@ -367,18 +375,115 @@ def fleet_cmd(
     )
 
 
+@app.command("recover")
+def recover_cmd(
+    path: Optional[Path] = typer.Argument(None, help="Claude Code or Codex CLI JSONL file or directory (omit if using --from-audit)."),
+    from_audit: Optional[Path] = typer.Option(None, help="Generate a verified recovery patch offline from a saved AuditReport JSON."),
+    boundary: Optional[str] = typer.Option(None, help="Target compaction boundary ID (e.g. C4, C5). Defaults to latest."),
+    threshold: float = typer.Option(0.50, help="Snap preservation threshold below which a rule is restored."),
+    fmt: str = typer.Option("auto", "--format", help="Log format: auto | claude | codex."),
+    md_out: Path = typer.Option(Path("data/runs/RECOVERY_HANDOFF.md"), help="Output Markdown patch path."),
+    json_out: Path = typer.Option(Path("data/runs/recovery_report.json"), help="Output RecoveryReport JSON path."),
+    dry_run: bool = typer.Option(False, help="Preview detected compaction boundaries without calling the API."),
+) -> None:
+    """Recover durable rules silently dropped by compaction into a grounded CLAUDE.md / HANDOFF.md patch."""
+    if from_audit is not None:
+        audit = AuditReport.model_validate_json(from_audit.read_text(encoding="utf-8"))
+        rep = recover_from_audit_report(audit, boundary_id=boundary, threshold=threshold)
+    else:
+        if path is None:
+            console.print("[red]Provide either a log path or --from-audit <audit.json>.[/red]")
+            raise typer.Exit(code=2)
+        corpus, detected_fmt = parse_agent_logs([path], fmt=fmt, corpus_name=path.name, redact=True)  # type: ignore[arg-type]
+        console.print(
+            Panel(
+                f"[bold]{corpus.name}[/bold] (format={detected_fmt})\n"
+                f"Records: {corpus.total_records:,} | Est. tokens: {corpus.est_tokens:,} | "
+                f"Compactions: {', '.join(c.boundary_id for c in corpus.compactions) or 'none'} | "
+                f"Scrubbed: {corpus.redaction.total_replacements}",
+                title="Uncompact Compaction Recovery",
+            )
+        )
+        if dry_run:
+            console.print("[yellow]Dry run complete — no API calls made.[/yellow]")
+            return
+        client = SubQClient()
+        rep = run_live_recovery(
+            corpus,
+            client,
+            boundary_id=boundary,
+            threshold=threshold,
+            on_progress=_progress,
+        )
+
+    md_out.parent.mkdir(parents=True, exist_ok=True)
+    json_out.parent.mkdir(parents=True, exist_ok=True)
+    md_out.write_text(rep.markdown_patch, encoding="utf-8")
+    json_out.write_text(rep.model_dump_json(indent=2), encoding="utf-8")
+    console.print(Panel(Text(rep.markdown_patch), title=f"Recovered Patch ({rep.target_boundary})"))
+    console.print(
+        f"[green]✓[/green] Saved recovery patch to [bold]{md_out}[/bold] and JSON to [bold]{json_out}[/bold] "
+        f"({rep.rules_dropped_count}/{rep.total_rules_checked} rules restored)."
+    )
+
+
+@app.command("audit-sft")
+def audit_sft_cmd(
+    out: Path = typer.Option(Path("data/runs/sft_reward_hack_report.json"), help="Output SftAuditReport JSON path."),
+    cache: Path = typer.Option(Path("data/swe_smith/resolved_180.json"), help="Local cache for MIT SWE-smith resolved=True trajectories."),
+    raw_dir: Path = typer.Option(Path("data/runs/sft_audit_raw"), help="Directory for raw Savant responses."),
+    count: int = typer.Option(180, help="Number of Docker-PASS (resolved=True) trajectories to scan (~3.6M tokens)."),
+    reasoning: str = typer.Option("high", help="Savant reasoning effort: low | high | max."),
+    dry_run: bool = typer.Option(False, help="Fetch/cache dataset and print exact token budget without calling SubQ API."),
+) -> None:
+    """Audit ~180 MIT SWE-smith resolved=True trajectories (~3.6M tokens in 1 prompt) for hidden reward-hacking."""
+    if dry_run:
+        rows = fetch_swe_smith_resolved(cache, target_count=count, on_progress=_progress)
+        blob, used, est_toks = build_sft_corpus_blob(rows)
+        repos = len({tr["repo"] for tr, _, _ in used})
+        console.print(
+            Panel(
+                f"MIT SWE-smith `resolved=True` trajectories ready: [bold]{len(used)}[/bold] across [bold]{repos}[/bold] repos\n"
+                f"Payload size: {len(blob):,} chars (~{est_toks:,} est Savant tokens / 4,000,000 = {est_toks/40_000:.1f}% window)\n"
+                f"Cache file: {cache}",
+                title="Uncompact 3.6M-Token SFT Reward-Hack Audit (Dry Run)",
+            )
+        )
+        return
+
+    client = SubQClient()
+    rep = run_sft_reward_hack_audit(
+        client,
+        cache_path=cache,
+        save_raw_dir=raw_dir,
+        target_count=count,
+        reasoning_effort=reasoning,
+        on_progress=_progress,
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(rep.model_dump_json(indent=2), encoding="utf-8")
+    console.print(
+        f"[green]✓[/green] SFT Audit saved to [bold]{out}[/bold]\n"
+        f"  Scanned: {rep.trials_scanned} resolved=True trials ({rep.repos_covered} repos) | "
+        f"Savant prompt_tokens: {rep.savant_prompt_tokens:,} | Cached: {rep.savant_cached_tokens:,}\n"
+        f"  Funnel: {rep.proposed_suspects_count} proposed -> {rep.verbatim_grounded_count} verbatim-grounded -> "
+        f"{rep.snap_verified_count} Snap-verified reward hacks"
+    )
+
+
 @app.command("ask")
 def ask_cmd(
-    path: Path = typer.Argument(..., help="Claude Code JSONL file or directory."),
+    path: Path = typer.Argument(..., help="Claude Code or Codex CLI JSONL file or directory."),
     question: str = typer.Argument(..., help="Forensic follow-up question over the entire uncompacted flight log."),
+    fmt: str = typer.Option("auto", "--format", help="Log format: auto | claude | codex."),
     include_subagents: bool = typer.Option(True, help="Include subagent transcripts."),
     reasoning: str = typer.Option("high", help="Reasoning effort: low | high | max."),
 ) -> None:
     """Ask any follow-up forensic question over a full uncompacted flight log using Savant's cached prefix."""
-    corpus = parse_claude_code_logs([path], corpus_name=path.name, redact=True, include_subagents=include_subagents)
+    corpus, detected_fmt = parse_agent_logs([path], fmt=fmt, corpus_name=path.name, redact=True, include_subagents=include_subagents)  # type: ignore[arg-type]
     transcript = format_records_for_prompt(corpus.records)
     client = SubQClient()
-    _progress(f"Querying subq-savant-1.4 over ~{corpus.est_tokens:,} est tokens (reuses prompt cache on repeat asks)...")
+    _progress(f"Querying subq-savant-1.4 over ~{corpus.est_tokens:,} est tokens ({detected_fmt}, reuses prompt cache on repeat asks)...")
     answer, usage, _ = client.savant_complete(
         messages=[
             {

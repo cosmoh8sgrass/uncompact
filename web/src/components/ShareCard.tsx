@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { BenchmarkReport, BenchmarkV2, FleetReport } from '../types';
+import type { BenchmarkReport, BenchmarkV2, BenchmarkV3, FleetReport } from '../types';
 import { fmtTok } from '../lib/metrics';
 import { FadeWord, Mark, Meter } from './Marks';
 import { Kbd } from './Bits';
@@ -13,8 +13,9 @@ export const ShareCard: React.FC<{
   onClose: () => void;
   benchmark: BenchmarkReport;
   v2: BenchmarkV2;
+  v3: BenchmarkV3;
   fleet: FleetReport;
-}> = ({ open, onClose, benchmark, v2, fleet }) => {
+}> = ({ open, onClose, benchmark, v2, v3, fleet }) => {
   const [scale, setScale] = useState(1);
   const ref = useDialog<HTMLDivElement>(open, onClose);
 
@@ -32,7 +33,8 @@ export const ShareCard: React.FC<{
   const base = benchmark.natural_compaction_baseline;
   const checked = base.cross_compaction_gold_checked ?? 12;
   const kept = base.preserved_in_native_summaries ?? 0;
-  const exact = (id: string) => v2.arms.find((a) => a.arm_id === id)?.positives.majority_correct;
+  const exactV2 = (id: string) => v2.arms.find((a) => a.arm_id === id)?.positives.majority_correct;
+  const exactV3 = (id: string) => v3.arms.find((a) => a.arm_id === id)?.positives.majority_correct;
 
   return (
     <div className="card-scrim scrim" role="dialog" aria-modal="true" aria-label="Share card" onClick={onClose} ref={ref}>
@@ -73,12 +75,12 @@ export const ShareCard: React.FC<{
             </div>
             <div>
               <b>
-                {exact('arm_c')}
+                {exactV3('arm_a')}
                 <span>/24</span>
               </b>
               <p>
-                exact answers from rolling compaction. Full 1.31M context: {exact('arm_a')}/24. 180K retrieval:{' '}
-                {exact('arm_r180')}/24
+                exact on reworded questions in full 1.31M context. Plain 180K search: {exactV3('arm_r180')}/24.
+                Compaction: {exactV2('arm_c')}/24. Smart search: {exactV3('arm_x180')}/24
               </p>
             </div>
             <div>

@@ -64,6 +64,7 @@ export function App() {
   const v2 = benchmarkV2Data as unknown as BenchmarkV2;
   const v3 = benchmarkV3Data as unknown as BenchmarkV3;
   const v2Exact = (id: string) => v2.arms.find((a) => a.arm_id === id)?.positives.majority_correct ?? 0;
+  const v3Exact = (id: string) => v3.arms.find((a) => a.arm_id === id)?.positives.majority_correct ?? 0;
   const fleet = fleetData as unknown as FleetReport;
   const goldItems = (goldData as unknown as { items: GoldItem[] }).items;
   const m = useMemo(() => computeSharedMetrics(audit, benchmark, fleet, goldItems), [audit, benchmark, fleet, goldItems]);
@@ -213,21 +214,28 @@ export function App() {
       bad: true,
     },
     {
-      what: 'Pinned down by full 1.31M context',
-      value: `${v2Exact('arm_a')}/24`,
-      ratio: [v2Exact('arm_a'), 24],
+      what: 'Pinned down by full 1.31M context, reworded',
+      value: `${v3Exact('arm_a')}/24`,
+      ratio: [v3Exact('arm_a'), 24],
       href: pageHref('benchmark'),
     },
     {
-      what: 'Pinned down by keyword retrieval into 180K',
-      value: `${v2Exact('arm_r180')}/24`,
-      ratio: [v2Exact('arm_r180'), 24],
+      what: 'Pinned down by plain 180K search, reworded',
+      value: `${v3Exact('arm_r180')}/24`,
+      ratio: [v3Exact('arm_r180'), 24],
+      href: pageHref('benchmark'),
+      bad: true,
+    },
+    {
+      what: 'Model-written search terms into 180K, reworded',
+      value: `${v3Exact('arm_x180')}/24`,
+      ratio: [v3Exact('arm_x180'), 24],
       href: pageHref('benchmark'),
     },
     {
-      what: 'Pinned down by 180K chunks + merge',
-      value: `${v2Exact('arm_b')}/24`,
-      ratio: [v2Exact('arm_b'), 24],
+      what: 'Pinned down by 180K chunks + merge, reworded',
+      value: `${v3Exact('arm_b')}/24`,
+      ratio: [v3Exact('arm_b'), 24],
       href: pageHref('benchmark'),
     },
     {
@@ -244,7 +252,7 @@ export function App() {
     benchmark: `Full context, retrieval, 180K chunks and rolling compaction on a question set frozen before the first run. Three runs each, no model as judge.`,
     fleet: `A ${fmtTok(m.fleetPromptTokens)}-token prompt, a hardcoded “pass” the benchmark scored as solved, and how far to trust Snap’s confidence.`,
     findings: `${m.proposedCount} proposed, ${audit.grounded_findings_count} with quotes found word for word, ${m.snapVerifiedCount} confirmed. Both quotes shown for each.`,
-    run: `The pipeline, the commands, the data and the licence.`,
+    run: `Claude Code and Codex CLI logs, compaction recovery patches, the pipeline and the licence.`,
   };
 
   /* The sidebar carries each part's headline number, so it is in view on every page. */
@@ -514,7 +522,7 @@ export function App() {
         </main>
       </div>
 
-      <ShareCard open={cardOpen} onClose={() => setCardOpen(false)} benchmark={benchmark} v2={v2} fleet={fleet} />
+      <ShareCard open={cardOpen} onClose={() => setCardOpen(false)} benchmark={benchmark} v2={v2} v3={v3} fleet={fleet} />
       <Shortcuts open={helpOpen} onClose={() => setHelpOpen(false)} />
     </>
   );

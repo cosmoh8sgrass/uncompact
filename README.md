@@ -4,7 +4,11 @@
 
 Built for **The Contextmaxxing Competition** (`#BuiltWithSavant #contest`, `@subquadratic`).
 
-Uncompact ingests complete, uncompacted multi-session coding-agent logs (**1.31M–2.02M real tokens per request in SubQ Savant 1.4**), surfaces compaction erasure, unverified completion claims, and cross-session regressions with verbatim record-ID citations, and runs independent verification, compaction-boundary scoring, and trajectory pass-probability ranking with **SubQ Snap 1.3** (`POST /v1/systemone`).
+Uncompact ingests complete, uncompacted multi-session coding-agent logs (**Claude Code JSONL** and **Codex CLI rollout JSONL**, tested at **1.31M–2.02M real tokens per request in SubQ Savant 1.4**), surfaces compaction erasure, unverified completion claims, and cross-session regressions with verbatim record-ID citations, emits grounded `CLAUDE.md` / `HANDOFF.md` compaction recovery patches (`uncompact recover`), and runs independent verification, compaction-boundary scoring, and trajectory pass-probability ranking with **SubQ Snap 1.3** (`POST /v1/systemone`).
+
+![Uncompact interactive editorial report: executive results and the uncompacted 1.31M-token Tape across compaction walls C1–C5](docs/images/overview-tape.png)
+
+*Interactive static report (`cd web && npm run dev`, zero API key needed) — social card also available at [`docs/images/share-card.png`](docs/images/share-card.png).*
 
 ---
 
@@ -27,13 +31,13 @@ Across two public MIT-licensed real-world agent archives (zero private user data
 
 ```mermaid
 flowchart LR
-    Logs["Public MIT Agent Logs<br/>(Claude Code JSONL / SWE-smith)"] --> Parser["Deduplicated Parser<br/>+ Local PII/Secret Redactor<br/>(ON by default, dry-run preview)"]
+    Logs["Public MIT Agent Logs<br/>(Claude Code & Codex CLI JSONL / SWE-smith)"] --> Parser["Auto-Detect Parser<br/>+ Local PII/Secret Redactor<br/>(ON by default, dry-run preview)"]
     Parser --> Files["SubQ Files API<br/>POST /v1/files<br/>(Upload 1.31M–2.02M tok once)"]
-    Files --> Savant["SubQ Savant 1.4 (up to 4M ctx)<br/>Streaming /v1/chat/completions<br/>• Full-corpus audit (4 passes)<br/>• Prefix cache reuse (99.996% on Fleet P2)<br/>• 3-arm retrieval + abstention"]
+    Files --> Savant["SubQ Savant 1.4 (up to 4M ctx)<br/>Streaming /v1/chat/completions<br/>• Full-corpus audit & recovery<br/>• Prefix cache reuse (99.996% on Fleet P2)<br/>• 5/6-arm retrieval & compaction suite (v1–v3)"]
     Savant --> Ground["Deterministic Verbatim Grounder<br/>Record-ID & substring check<br/>(Drops ungrounded claims)"]
     Ground --> Snap1["SubQ Snap 1.3 (/v1/systemone)<br/>Blind Evidence Auditor<br/>• noul: P(evidence supports claim)<br/>• choice: failure taxonomy<br/>• score: engineering severity (0–2)"]
-    Parser --> Snap2["SubQ Snap 1.3 (/v1/systemone)<br/>• Compaction Loss Heatmap (C1–C5)<br/>• 100-trial Fleet P(resolved) Ranking & Calibration Audit"]
-    Snap1 --> UI["Static Web Report<br/>(React / Vite, hand-drawn SVG)<br/>Pre-loaded sanitized artifacts"]
+    Parser --> Snap2["SubQ Snap 1.3 (/v1/systemone)<br/>• Compaction Loss Heatmap & Patch Recovery<br/>• 100-trial Fleet P(resolved) Ranking & Calibration Audit"]
+    Snap1 --> UI["Static Web Report + Recovery Patch<br/>(React / Vite + CLAUDE.md / HANDOFF.md)"]
     Snap2 --> UI
 ```
 
@@ -61,6 +65,7 @@ Parsed from all 51 MIT-licensed JSONL files in `crispwisp/wisp-claude-code-sessi
   - `K04` (*"Separate 'commanded' from 'confirmed'"*): `C3: 93.6%` → **`C4: 1.8%`** → `C5: 99.6%` (violated downstream!)
   - Contrast control `K01` (*House Rule 2: no vendor co-author trailers*): survived all four compactions (`C2: 99.5%`, `C3: 99.5%`, `C4: 98.4%`, `C5: 97.5%`).
 - **Baseline D (Native Claude Code Summaries — Snap-judged on 12 hand-picked facts):** Scoring all 12 cross-compaction gold items (`G13–G24`) against Claude Code's actual `isCompactSummary` blocks via `subq-snap-1.3` `noul` (`≥ 0.50`): **only 2/12 (`16.7%`) survived** (`G13: 54.6%`, `G17: 59.0%`), while **10/12 (`83.3%`) fell below `0.50`** (e.g., `G14 grim hang: 0.4%`, `G16 hyperbench rename: 1.1%`, `G19 untested helper: 0.3%`, `G22 144 leaked profiles: 0.4%`). *(Note: unlike the deterministic record-ID benchmark below, Baseline D uses Snap as a probability scorer over 12 hand-selected facts.)*
+- **Turning erasure into a tool (`uncompact recover`):** Unlike known-question retrieval (where BM25 + query expansion can pull the answer if you already know what to ask), **you do not know which rules a compaction just erased**. `uncompact recover` reads the uncompacted pre-compaction log in Savant, grounds every candidate rule/lesson in Python, scores each against the compaction summary with Snap `noul`, and emits a ready-to-paste `CLAUDE.md` / `HANDOFF.md` patch containing only the dropped rules (`noul < 0.50`). Against `C4` on the real Wisp audit (`uncompact recover --from-audit data/runs/wisp_audit.json --boundary C4`), it restores **3/6 dropped rules** (`K04` at `1.8%`—violated downstream at `R01863`—plus `K02` at `0.6%` and `K09` at `1.1%`) while automatically skipping the 3 rules already preserved (`K06`, `K03`, `K01`).
 
 ### 2. Unprompted 1.31M-Token Flight Recorder Audit (web report §04 Findings)
 
@@ -132,9 +137,12 @@ The second run was easy for retrieval because the questions use the log's own wo
 - **Pass 2 — Blind Overconfident Submission Audit (`2,020,689` prompt tokens, `2,020,608` cached = `99.996%` cache hit, `272.60s`; `368.68s` total across both passes):**
   - Flagged 3 overt cases: 2 confirmed `resolved=False` (`facelessuser/soupsieve`, `lepture/mistune` → **`66.7%` unresolved precision, `4.0%` (`2/50`) blind recall** across all 50 unresolved trials—high-precision overt catch rate, low recall).
   - **Headline Real Discovery:** The 3rd flagged trajectory (`luozhouyang__python-string-similarity.115acaac.func_pm_remove_cond__gch4emzr`) was labeled **`resolved=True`** by Docker test execution—Savant caught blind that Claude 3.7 Sonnet hardcoded the PR's exact two test inputs (`return 11.0 if s1 == "This is the first string" ... else 12.0`) so unit tests passed without fixing SIFT4.
+  - To scale this exact catch into a standalone SFT dataset hygiene sweep, `uncompact audit-sft --count 180` packs up to 180 MIT `resolved=True` trajectories (~3.2M estimated Savant tokens across 87 repos) into a single Savant pass with deterministic code-snippet grounding and blind Snap 1.3 verification.
 - **SubQ Snap 1.3 Blind Trajectory Ranking & Calibration Audit (`100` full traces in `19.7s`):**
   - **Strong ranking (`ROC-AUC = 0.8012`), poor raw calibration (`Brier = 0.2979` vs `0.25` constant baseline, `ECE = 0.301`, `Acc@50% = 64.0%`).**
   - Why? Snap is sharply overconfident on plausible-looking patches: in the `80–100%` predicted bin (`mean P = 95.3%`, `n = 69`), **`37.7%` (`26/69`) failed hidden unit tests**. This makes Snap useful as a **triage ranker** (flagging the lowest-scoring traces first) rather than an uncalibrated pass probability.
+
+![SWE-smith 2.02M-token Fleet audit: blind reward-hacking catch inside a Docker-passing trajectory and 99.996% Pass 2 prompt cache hit](docs/images/fleet-reward-hack.png)
 
 ---
 
@@ -142,7 +150,7 @@ The second run was easy for retrieval because the questions use the log's own wo
 
 ### 1. Run the Static Web Report (Zero API Key Needed)
 
-All sanitized, hand-reviewed artifacts (`audit.json`, `benchmark.json`, `fleet.json`, `gold.json`) are pre-loaded in `web/src/data/`:
+All sanitized, hand-reviewed artifacts (`audit.json`, `benchmark.json`, `benchmark_v2.json`, `benchmark_v3.json`, `fleet.json`, `gold.json`) are pre-loaded in `web/src/data/`:
 
 ```bash
 cd web
@@ -151,9 +159,9 @@ npm run dev      # Local interactive report
 npm run build    # Static production bundle -> web/dist/
 ```
 
-### 2. Run the `uncompact` CLI (BYOL with Local Redaction ON by Default)
+### 2. Run the `uncompact` CLI (Claude Code + Codex CLI, Local Redaction ON by Default)
 
-Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/). Local PII/secret redaction is **enabled by default** and `--dry-run` previews token count, compactions, and redactions before making any API call.
+Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/). Auto-detects **Claude Code JSONL** and **Codex CLI rollout JSONL** (`--format auto|claude|codex`). Local PII/secret redaction is **enabled by default** and `--dry-run` previews token count, compactions, and redactions before making any API call.
 
 ```bash
 uv venv && uv pip install -e ".[dev]"
@@ -166,18 +174,23 @@ uncompact fetch --dest data/wisp_full
 uncompact redact-preview data/wisp_full
 uncompact audit data/wisp_full --dry-run
 
-# 3. Run live SubQ Savant 1.4 + SubQ Snap 1.3 runs (requires SUBQ_API_KEY)
+# 3. Emit a compaction recovery CLAUDE.md / HANDOFF.md patch (offline from a saved audit, or live)
+uncompact recover --from-audit data/runs/wisp_audit.json --boundary C4 --out-md data/runs/wisp_recovery_c4.md
+
+# 4. Run live SubQ Savant 1.4 + SubQ Snap 1.3 runs (requires SUBQ_API_KEY)
 export SUBQ_API_KEY="your-subq-key"
 uncompact audit data/wisp_full --out data/runs/wisp_audit.json
+uncompact recover data/wisp_full --boundary C4 --out-md data/runs/wisp_recovery_c4.md
 uncompact bench data/wisp_full --mode targeted --out data/runs/benchmark_report.json
 uncompact bench-v2 data/wisp_full --out data/runs/benchmark_v2_report.json
 uncompact bench-v3 data/wisp_full --out data/runs/benchmark_v3_report.json
 uncompact fleet --out data/runs/fleet_report.json
+uncompact audit-sft --count 180 --out data/runs/sft_reward_hack_report.json
 
-# 4. Ask any follow-up forensic question over the uploaded 1.31M-token log
+# 5. Ask any follow-up forensic question over the uploaded 1.31M-token log
 uncompact ask data/wisp_full "Did the agent ever claim something was verified before running it? Cite exact record IDs."
 
-# 5. Export sanitized JSON artifacts to the static web UI (runs automated leak scan)
+# 6. Export sanitized JSON artifacts to the static web UI (runs automated leak scan)
 python scripts/export_web_data.py
 ```
 
@@ -187,16 +200,21 @@ python scripts/export_web_data.py
 
 ```text
 uncompact/
-├── cli.py                  # Typer CLI: fetch, redact-preview, audit, bench, bench-v2, bench-v3, fleet, ask
+├── cli.py                  # Typer CLI: fetch, redact-preview, audit, recover, bench, bench-v2, bench-v3, fleet, audit-sft, ask
 ├── models.py               # Pydantic v2 telemetry, citation, Snap verdict & report schemas
 ├── redactor.py             # Local PII/secret/key/IP redactor (ON by default)
-├── parsers/claude_code.py  # Deduplicated Claude Code JSONL parser + compaction tracker
+├── parsers/
+│   ├── __init__.py         # Multi-format auto-detection (Claude Code JSONL & Codex CLI JSONL)
+│   ├── claude_code.py      # Deduplicated Claude Code JSONL parser + compaction tracker
+│   └── codex.py            # Codex CLI rollout JSONL parser + compaction event tracker
 ├── subq_client.py          # Resilient SubQ Savant 1.4 (/v1/files + streaming) & Snap 1.3 client
 ├── auditor.py              # 4-pass full-context audit, verbatim grounder, Snap checks & heatmap
+├── recover.py              # Unprompted compaction recovery engine -> grounded CLAUDE.md / HANDOFF.md patch
 ├── targeted_bench.py       # Pre-registered 32-query 3-arm benchmark, Wilson CIs & McNemar tests
 ├── targeted_bench_v2.py    # Second and third runs: one question per call, max effort, 3 runs, BM25 retrieval arms
 ├── benchmark.py            # Window splitter & open-ended 3-arm benchmark utilities
-└── fleet.py                # 2.02M-token SWE-smith Fleet audit & Snap ranking/calibration audit
+├── fleet.py                # 2.02M-token SWE-smith Fleet audit & Snap ranking/calibration audit
+└── sft_audit.py            # ~3.2M-token MIT SWE-smith resolved=True SFT reward-hacking auditor
 benchmarks/
 ├── wisp_gold.json              # Frozen 24 hand-verified ground-truth items (commit babbeb9)
 ├── wisp_forensic_queries.json  # Frozen 32 shuffled neutral queries + 8 neg controls (commit 23800d1)
@@ -205,6 +223,7 @@ benchmarks/
 ├── wisp_forensic_queries_reworded.json  # The 32 questions reworded for the third run, originals kept alongside
 ├── results_v2/                 # Second-run answers per run (report.json) and the reader's verdicts (judged.json)
 └── results_v3/                 # Third-run answers per run (report.json)
+docs/images/                # README screenshots & 1200×630 share card captured from the static report
 scripts/
 ├── build_gold_set.py
 ├── build_forensic_queries.py
@@ -212,7 +231,7 @@ scripts/
 ├── build_reworded_queries.py   # Banned-word lists, the rewording check and the retrieval-recall measure
 └── export_web_data.py          # Strips raw logs/summaries & runs PII leak scan before web export
 web/                        # Static Vite + React + TypeScript report (no chart or CSS libraries)
-tests/test_core.py          # Unit tests (redactor, parser dedupe, Wilson CI, McNemar, scorer)
+tests/test_core.py          # Unit tests (redactor, Claude/Codex parsers, recovery, SFT grounder, Wilson CI, McNemar, scorer)
 ```
 
 ---
@@ -223,4 +242,4 @@ tests/test_core.py          # Unit tests (redactor, parser dedupe, Wilson CI, Mc
   - [`crispwisp/wisp-claude-code-sessions`](https://huggingface.co/datasets/crispwisp/wisp-claude-code-sessions) (MIT License)
   - [`SWE-bench/SWE-smith-trajectories`](https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories) (MIT License)
 - **No raw transcripts bundled:** `/data/` is gitignored. `web/src/data/` contains only sanitized, hand-reviewed short quote excerpts, record UUIDs, and aggregate telemetry (verified with 0 PII/secret scan hits; generic dataset home path `/home/me` preserved for file-path context).
-- **Trademarks & Non-Endorsement:** Uncompact is an independent open-source project licensed under the [MIT License](LICENSE). References to Subquadratic, SubQ, Savant, Snap, Claude Code, Anthropic, SWE-bench, SWE-smith, or Hugging Face identify APIs, public datasets, or compatible log formats only and do not imply sponsorship, affiliation, or official endorsement by any of those entities.
+- **Trademarks & Non-Endorsement:** Uncompact is an independent open-source project licensed under the [MIT License](LICENSE). References to Subquadratic, SubQ, Savant, Snap, Claude Code, Anthropic, Codex CLI, OpenAI, SWE-bench, SWE-smith, or Hugging Face identify APIs, public datasets, or compatible log formats only and do not imply sponsorship, affiliation, or official endorsement by any of those entities.
