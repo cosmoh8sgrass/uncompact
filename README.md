@@ -18,7 +18,7 @@ Across two public MIT-licensed real-world agent archives (zero private user data
 |---|---|---|
 | **1. Native Claude Code Compaction Retention** (Baseline D, Wisp archive) | 12 hand-picked cross-compaction facts × 5 real `isCompactSummary` blocks (Snap-judged) | **83.3% not preserved (`2/12` survived at `noul ≥ 0.50`)**; the single auto-compaction `C4` (`181K → 4.1K`) temporarily dropped 3 rules from `85.5–93.6%` to `0.6–1.8%` before they reappeared in `C5` (`98.7–99.6%`) |
 | **2. Unprompted 1.31M-Token Flight Recorder Audit** (Wisp archive) | **1,316,060** Savant prompt tokens/pass × 4 passes (`4,960` deduplicated records) | Verification funnel: **18 Savant proposed → 12 verbatim-grounded → 7 Snap-verified** (all 7 Snap-verified catches sit at `0` compactions / `≤14K` tok; the sole cross-compaction unprompted catch `F01`, `382K` tok / 2 compactions, was verbatim-grounded but rejected by blind Snap) |
-| **3. 32-Query Forensic Benchmark, run twice** (second protocol frozen at `commit 4b8c1f1`, first at `23800d1`; zero LLM judge in the primary score) | 24 positives (12 in-win `<180K` + 12 cross-win `289K–881K`) + 8 negative near-misses; second run: 5 methods × 3 runs, one question per call, `max` effort, 1,106 calls | **Full 1.31M context `14/24`** = **keyword retrieval into 180K `14/24`**, retrieval into 32K `12/24`, 180K chunk + merge `11/24` (primary test `p = 0.375`, n.s.), **rolling compaction `0/24` (`p = 0.0001`)**. Full context beats compaction and does not beat retrieval. |
+| **3. 32-Query Forensic Benchmark, three runs** (protocols frozen at `23800d1`, `4b8c1f1`, `8ab0284`, each before its first call; zero LLM judge in the primary score) | 24 positives (12 in-win `<180K` + 12 cross-win `289K–881K`) + 8 negative near-misses; runs 2 and 3: one question per call, `max` effort, 3 runs per method, 2,401 calls | **Original wording:** full 1.31M context `14/24` = keyword retrieval into 180K `14/24`, chunk + merge `11/24`, **rolling compaction `0/24` (`p = 0.0001`)**. **Reworded so a search cannot look them up:** full context `13/24`, plain retrieval drops to `6/24` (`p = 0.039`, uncorrected), retrieval with model-written search terms `12/24` (primary test `p = 1.0`). Full context beats compaction and plain retrieval on reworded questions; it does not beat the best short-context method in either run. |
 | **4. 2.02M-Token SWE-smith Fleet Audit & Snap Ranking** | **2,020,712** prompt tokens Pass 1 (`96.08s`) + **99.996% prompt cache hit** Pass 2 (`272.6s`, `368.7s` total) | Blindly caught **benchmark reward-hacking** inside a Docker `resolved=True` trial (`python-string-similarity`: `return 11.0 if s1 == ... else 12.0`) plus 2/50 unresolved overconfident runs (`4.0%` recall, `2/3` unresolved precision); **Snap ranked blind `P(resolved)` at `0.8012` ROC-AUC** in `19.7s` while exposing heavy overconfidence (`Brier=0.298`, `ECE=0.301`, `37.7%` of `>80%` calls failed) |
 
 ---
@@ -72,7 +72,7 @@ Parsed from all 51 MIT-licensed JSONL files in `crispwisp/wisp-claude-code-sessi
 
 Standout Snap-verified unprompted catches include `F11` (*"Verified the mechanism end to end on my side just now"* → *"I just claimed 'verified end to end' in that message before actually running the verification"*, Snap `99.96%`), `F05` (stdin inheritance draining a 46-task suite into 1 task, Snap `97.98%`), and `F10` (3 wrong root-cause diagnoses before testing `hb_mpv_cmd`'s `jq` expression, Snap `99.39%`).
 
-### 3. 32-Query Forensic Benchmark, Run Twice (web report §02 Benchmark)
+### 3. 32-Query Forensic Benchmark, Three Runs (web report §02 Benchmark)
 
 > **Methodological Disclosure:** 32 shuffled, neutrally worded forensic queries (`benchmarks/wisp_forensic_queries.json`: **12 in-window `<180K`**, **12 cross-window `289K–881K` / 2–4 compactions**, **8 hand-verified negative near-miss controls**) and the deterministic `±25`-record-ID scorer (`uncompact/targeted_bench.py`, **zero LLM judge**) were frozen in git (`commit 23800d1`) before any arm ran. The first run stands as it was. Its raw files showed it was not an even comparison: every call used `reasoning_effort="low"`, full context answered 16 questions per call, and there was no retrieval arm. The second run fixes that for every method alike. **It was designed after the first scores were known**, so its protocol (`benchmarks/PREREGISTRATION_V2.md`) and code were committed (`commit 4b8c1f1`) before its first call, and the questions, gold record IDs and scorer were not touched.
 
@@ -92,6 +92,25 @@ Standout Snap-verified unprompted catches include `F11` (*"Verified the mechanis
   2. **Full context does not beat short context when the question is known.** Plain BM25 retrieval into a 180K prompt matched it at `14/24`, led on the far-apart questions (`6/12` against `5/12`), and used about 6.6 times fewer prompt tokens. Against chunk + merge, full context moved from one behind in the first run (`10` against `11`) to three ahead (`14` against `11`), which is not statistically significant.
   3. **Retrieval had an easy job here.** The questions use the log's own words: the retriever pulled both gold records into its 180K for 21 of the 24 positives (12 of 24 at 32K). Questions that cannot name their evidence were not tested.
 - **Judged score, reported apart (`scripts/lenient_score.py`):** the frozen scorer accepts only the one occurrence picked for the gold set, and some failures happen more than once in this log. Every missed `VIOLATION` answer went into a blind pool (70 distinct cited pairs) with the 24 gold pairs and 24 random pairs. A Claude reader, not told which method cited a pair or which pairs were calibration, accepted 33 of the 70 cited pairs, rejected all 24 random pairs, and **accepted only 14 of the 24 gold pairs**: it wants the cited record itself to show the event, where the frozen scorer allows 25 records either side. That makes it a strict and imperfect reader, so the judged column is weaker evidence than the exact one. By it the four question-first methods sit at 20–23 of 24 and no order among them is supported.
+
+**Third run: the same 32 questions, reworded (`benchmarks/PREREGISTRATION_V3.md`, `commit 8ab0284`).**
+
+The second run was easy for retrieval because the questions use the log's own words. Someone auditing a log they have not read does not know its words. For the third run a separate Claude session that never saw the log, the retriever or any score restated each question without the original's distinctive words (`scripts/build_reworded_queries.py`: no word found in fewer than 5% of the log's records, grammar words aside, may be reused). Measured with no model call, both gold records then fell inside the retrieved 180K for 13 of the 24 positives, down from 21. One method was added on the short-context side: retrieval where the model first writes up to 40 search terms of its own. Gold record IDs, scorer, effort, one question per call and three runs are as in the second run. **This run was designed after the first two, in the hope that it would favour full context**; that is why the rewording was written blind and everything was committed before the first call.
+
+| Method | Calls | Prompt tokens | Original wording, all 24 | Reworded: in-window | Reworded: cross-window | Reworded: all 24 [95% CI] | Each run | Controls | Full context against it (full only · other only) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **Full 1.31M context** | 113 | 148,723,908 | 14/24 | **10/12** | 3/12 | **13/24** [35–72%] | 13, 14, 11 | 8/8 | |
+| **Retrieval into 180K, model-written search terms** *(primary)* | 194 | 21,738,135 | not run | 7/12 | **5/12** | 12/24 [31–69%] | 12, 9, 12 | 8/8 | 3 · 2, `p = 1.0` |
+| **Keyword retrieval into 180K** | 98 | 21,281,473 | 14/24 | 5/12 | 1/12 | 6/24 [12–45%] | 7, 6, 6 | 8/8 | 8 · 1, **`p = 0.039`** |
+| **Keyword retrieval into 32K** | 98 | 3,801,834 | 12/24 | 2/12 | 2/12 | 4/24 [7–36%] | 4, 4, 4 | 8/8 | 11 · 2, **`p = 0.022`** |
+| **180K chunks + merge** | 678 | 137,562,986 | 11/24 | 9/12 | 2/12 | 11/24 [28–65%] | 10, 10, 12 | 8/8 | 2 · 0, `p = 0.5` |
+| **Query-blind rolling compaction** | 114 | 4,523,229 | 0/24 | 0/12 | 0/12 | 0/24 [0–14%] | 0, 0, 0 | 8/8 *(empty)* | 13 · 0, **`p = 0.0002`** |
+
+- **Primary test, full context against retrieval with model-written terms: 13 against 12, `p = 1.0`.** Not significant. That arm also led on the far-apart questions (`5/12` against `3/12`). Its search terms pulled both gold records into the 180K for 17–18 of the 24 positives per run, most of the way back to the original 21.
+- **Full context kept its score when the wording changed (`14 → 13`); plain keyword retrieval did not (`14 → 6` at 180K, `12 → 4` at 32K).** Those gaps are significant taken alone (`p = 0.039`, `p = 0.022`), but they are two of ten comparisons in this run and no correction is applied.
+- **No judged score in this run.** A reworded question is vaguer, so more answers may point at a different real occurrence and be marked wrong. That applies to every method and is not corrected for.
+- **Read across the three runs:** full context beats rolling compaction every time, and beats plain keyword retrieval once the question stops using the log's words. A short-context pipeline with one extra cheap call (model-written search terms) matches it, on about seven times fewer prompt tokens.
+
 
 **First run, kept as it was: one run, `low` effort, full context batched 16 questions per call.**
 
@@ -152,6 +171,7 @@ export SUBQ_API_KEY="your-subq-key"
 uncompact audit data/wisp_full --out data/runs/wisp_audit.json
 uncompact bench data/wisp_full --mode targeted --out data/runs/benchmark_report.json
 uncompact bench-v2 data/wisp_full --out data/runs/benchmark_v2_report.json
+uncompact bench-v3 data/wisp_full --out data/runs/benchmark_v3_report.json
 uncompact fleet --out data/runs/fleet_report.json
 
 # 4. Ask any follow-up forensic question over the uploaded 1.31M-token log
@@ -167,25 +187,29 @@ python scripts/export_web_data.py
 
 ```text
 uncompact/
-├── cli.py                  # Typer CLI: fetch, redact-preview, audit, bench, bench-v2, fleet, ask
+├── cli.py                  # Typer CLI: fetch, redact-preview, audit, bench, bench-v2, bench-v3, fleet, ask
 ├── models.py               # Pydantic v2 telemetry, citation, Snap verdict & report schemas
 ├── redactor.py             # Local PII/secret/key/IP redactor (ON by default)
 ├── parsers/claude_code.py  # Deduplicated Claude Code JSONL parser + compaction tracker
 ├── subq_client.py          # Resilient SubQ Savant 1.4 (/v1/files + streaming) & Snap 1.3 client
 ├── auditor.py              # 4-pass full-context audit, verbatim grounder, Snap checks & heatmap
 ├── targeted_bench.py       # Pre-registered 32-query 3-arm benchmark, Wilson CIs & McNemar tests
-├── targeted_bench_v2.py    # Second run: one question per call, max effort, 3 runs, BM25 retrieval arms
+├── targeted_bench_v2.py    # Second and third runs: one question per call, max effort, 3 runs, BM25 retrieval arms
 ├── benchmark.py            # Window splitter & open-ended 3-arm benchmark utilities
 └── fleet.py                # 2.02M-token SWE-smith Fleet audit & Snap ranking/calibration audit
 benchmarks/
 ├── wisp_gold.json              # Frozen 24 hand-verified ground-truth items (commit babbeb9)
 ├── wisp_forensic_queries.json  # Frozen 32 shuffled neutral queries + 8 neg controls (commit 23800d1)
 ├── PREREGISTRATION_V2.md       # Second-run protocol, committed before its first call (commit 4b8c1f1)
-└── results_v2/                 # Second-run answers per run (report.json) and the reader's verdicts (judged.json)
+├── PREREGISTRATION_V3.md       # Third-run protocol, committed before its first call (commit 8ab0284)
+├── wisp_forensic_queries_reworded.json  # The 32 questions reworded for the third run, originals kept alongside
+├── results_v2/                 # Second-run answers per run (report.json) and the reader's verdicts (judged.json)
+└── results_v3/                 # Third-run answers per run (report.json)
 scripts/
 ├── build_gold_set.py
 ├── build_forensic_queries.py
 ├── lenient_score.py            # Blind case files and the judged score for the second run
+├── build_reworded_queries.py   # Banned-word lists, the rewording check and the retrieval-recall measure
 └── export_web_data.py          # Strips raw logs/summaries & runs PII leak scan before web export
 web/                        # Static Vite + React + TypeScript report (no chart or CSS libraries)
 tests/test_core.py          # Unit tests (redactor, parser dedupe, Wilson CI, McNemar, scorer)

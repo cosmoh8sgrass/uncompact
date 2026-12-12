@@ -273,6 +273,19 @@ export interface BenchmarkV2 {
   cited_pairs: { total: number; accepted: number };
 }
 
+export interface BenchmarkV3 {
+  protocol: string;
+  reasoning_effort: string;
+  replicates: number;
+  arms: Array<Omit<V2Arm, 'judged' | 'items' | 'total_cached_tokens' | 'total_completion_tokens'>>;
+  tests: Record<string, V2Test>;
+  gold_retrieved: {
+    original_wording_180k: number;
+    reworded_180k: number;
+    reworded_model_terms_180k_per_run: number[];
+  };
+}
+
 export interface FleetTrialResult {
   trial_index: number;
   instance_id: string;

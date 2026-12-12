@@ -2039,6 +2039,24 @@ main:focus {
   color: var(--ink);
 }
 
+/* A later run of the same benchmark, set under the figure it follows. */
+.rerun {
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.rerun-h {
+  margin: 0 0 14px;
+  font-family: var(--mono);
+  font-size: var(--t-title);
+  font-weight: 500;
+}
+
+.rerun .tbl-scores {
+  margin: 24px 0 28px;
+}
+
 .split-note {
   margin: 10px 0 0;
   font-size: var(--t-small);

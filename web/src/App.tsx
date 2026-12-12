@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ORDER, PAGES, pageHref, useRoute } from './lib/route';
 import type { PageId } from './lib/route';
-import type { AuditReport, BenchmarkReport, BenchmarkV2, FleetReport, GoldItem } from './types';
+import type { AuditReport, BenchmarkReport, BenchmarkV2, BenchmarkV3, FleetReport, GoldItem } from './types';
 import { computeSharedMetrics, fmtInt, fmtTok } from './lib/metrics';
 import { FadeWord, Mark, Meter } from './components/Marks';
 import { CopyButton, Kbd } from './components/Bits';
@@ -18,6 +18,7 @@ import { RunIt } from './sections/RunIt';
 import auditData from './data/audit.json';
 import benchmarkData from './data/benchmark.json';
 import benchmarkV2Data from './data/benchmark_v2.json';
+import benchmarkV3Data from './data/benchmark_v3.json';
 import fleetData from './data/fleet.json';
 import goldData from './data/gold.json';
 
@@ -61,6 +62,7 @@ export function App() {
   const audit = auditData as unknown as AuditReport;
   const benchmark = benchmarkData as unknown as BenchmarkReport;
   const v2 = benchmarkV2Data as unknown as BenchmarkV2;
+  const v3 = benchmarkV3Data as unknown as BenchmarkV3;
   const v2Exact = (id: string) => v2.arms.find((a) => a.arm_id === id)?.positives.majority_correct ?? 0;
   const fleet = fleetData as unknown as FleetReport;
   const goldItems = (goldData as unknown as { items: GoldItem[] }).items;
@@ -463,7 +465,7 @@ export function App() {
 
               {page === 'erasure' && <Erasure audit={audit} benchmark={benchmark} wall={walls[0]} />}
               {page === 'benchmark' && (
-                <Benchmark benchmark={benchmark} v2={v2} goldItems={goldItems} wall={walls[1]} pick={goldPick} onPick={setGoldPick} />
+                <Benchmark benchmark={benchmark} v2={v2} v3={v3} goldItems={goldItems} wall={walls[1]} pick={goldPick} onPick={setGoldPick} />
               )}
               {page === 'fleet' && <Fleet fleet={fleet} wall={walls[2]} />}
               {page === 'findings' && <Findings audit={audit} wall={walls[3]} />}

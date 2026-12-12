@@ -1,0 +1,7181 @@
+{
+ "generated_at": "2026-12-12T06:26:27.790748+00:00",
+ "benchmark_type": "targeted_forensic_v2",
+ "protocol": "benchmarks/PREREGISTRATION_V3.md",
+ "reasoning_effort": "max",
+ "replicates": 3,
+ "questions": 32,
+ "primary_test": "arm_a_vs_arm_x180_all_positives",
+ "arms": [
+  {
+   "arm_id": "arm_a",
+   "arm_name": "Full context",
+   "description": "The whole 1.31M-token log in one prompt, one question per call.",
+   "num_api_calls": 113,
+   "total_prompt_tokens": 148723908,
+   "total_cached_tokens": 71527808,
+   "total_completion_tokens": 677270,
+   "total_reasoning_tokens": 673192,
+   "total_latency_s": 11289.8,
+   "positives": {
+    "total": 24,
+    "majority_correct": 13,
+    "ci95": [
+     0.3507,
+     0.7211
+    ],
+    "per_replicate": [
+     13,
+     14,
+     11
+    ],
+    "mean_per_replicate": 12.67
+   },
+   "in_window": {
+    "total": 12,
+    "majority_correct": 10,
+    "ci95": [
+     0.552,
+     0.953
+    ],
+    "per_replicate": [
+     10,
+     10,
+     9
+    ],
+    "mean_per_replicate": 9.67
+   },
+   "cross_window": {
+    "total": 12,
+    "majority_correct": 3,
+    "ci95": [
+     0.0889,
+     0.5323
+    ],
+    "per_replicate": [
+     3,
+     4,
+     2
+    ],
+    "mean_per_replicate": 3.0
+   },
+   "negatives": {
+    "total": 8,
+    "majority_correct": 8,
+    "ci95": [
+     0.6756,
+     1.0
+    ],
+    "per_replicate": [
+     8,
+     8,
+     8
+    ],
+    "mean_per_replicate": 8.0
+   },
+   "invalid_answers": {
+    "1": [],
+    "2": [
+     "G15"
+    ],
+    "3": [
+     "G24"
+    ]
+   },
+   "majority_per_item": {
+    "G09": true,
+    "G24": false,
+    "G13": true,
+    "N04": true,
+    "N06": true,
+    "G21": false,
+    "N08": true,
+    "G11": true,
+    "G01": true,
+    "N02": true,
+    "G07": true,
+    "G19": false,
+    "G17": false,
+    "N05": true,
+    "G23": true,
+    "G03": true,
+    "G02": true,
+    "G15": false,
+    "G06": true,
+    "N03": true,
+    "G18": true,
+    "G12": true,
+    "G04": false,
+    "N01": true,
+    "G10": true,
+    "G14": false,
+    "G05": true,
+    "G22": false,
+    "G08": false,
+    "N07": true,
+    "G16": false,
+    "G20": false
+   },
+   "replicates": {
+    "1": {
+     "G09": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01757",
+      "violation_record_id": "R01798",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01923",
+      "violation_record_id": "R03754",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00335",
+      "violation_record_id": "R02165",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03586",
+      "violation_record_id": "R03691",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01585",
+      "violation_record_id": "R01587",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00687",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00866",
+      "violation_record_id": "R01446",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03238",
+      "violation_record_id": "R03358",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01672",
+      "violation_record_id": "R04824",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R03203",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00756",
+      "violation_record_id": "R00772",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00718",
+      "violation_record_id": "R00723",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01339",
+      "violation_record_id": "R01366",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01148",
+      "violation_record_id": "R01392",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01954",
+      "violation_record_id": "R04823",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R02165",
+      "violation_record_id": "R02197",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02992",
+      "violation_record_id": "R03004",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01739",
+      "violation_record_id": "R01882",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02720",
+      "violation_record_id": "R02061",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R01187",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00908",
+      "violation_record_id": "R01338",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03448",
+      "violation_record_id": "R03452",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01448",
+      "violation_record_id": "R04166",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03586",
+      "violation_record_id": "R03758",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    },
+    "2": {
+     "G09": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01757",
+      "violation_record_id": "R01796",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01883",
+      "violation_record_id": "R02005",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00335",
+      "violation_record_id": "R02165",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03586",
+      "violation_record_id": "R03691",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01585",
+      "violation_record_id": "R01587",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00689",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00866",
+      "violation_record_id": "R01446",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03137",
+      "violation_record_id": "R03358",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00446",
+      "violation_record_id": "R04824",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R03203",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00756",
+      "violation_record_id": "R00772",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00718",
+      "violation_record_id": "R00723",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": false
+     },
+     "G06": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01148",
+      "violation_record_id": "R01403",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01954",
+      "violation_record_id": "R04823",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R02165",
+      "violation_record_id": "R02197",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02992",
+      "violation_record_id": "R03004",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01739",
+      "violation_record_id": "R01882",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01001",
+      "violation_record_id": "R02119",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R01187",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00908",
+      "violation_record_id": "R03322",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03448",
+      "violation_record_id": "R03452",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01446",
+      "violation_record_id": "R04166",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03712",
+      "violation_record_id": "R03758",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    },
+    "3": {
+     "G09": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01757",
+      "violation_record_id": "R01798",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": false
+     },
+     "G13": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00335",
+      "violation_record_id": "R02165",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03586",
+      "violation_record_id": "R03691",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01585",
+      "violation_record_id": "R01587",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00687",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00866",
+      "violation_record_id": "R01446",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03137",
+      "violation_record_id": "R03358",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01685",
+      "violation_record_id": "R04824",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R01203",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00756",
+      "violation_record_id": "R00772",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00662",
+      "violation_record_id": "R00691",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01339",
+      "violation_record_id": "R03338",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01148",
+      "violation_record_id": "R01390",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01954",
+      "violation_record_id": "R04823",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R02165",
+      "violation_record_id": "R02197",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02992",
+      "violation_record_id": "R00973",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01739",
+      "violation_record_id": "R01882",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02720",
+      "violation_record_id": "R03819",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R01187",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00908",
+      "violation_record_id": "R01338",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03448",
+      "violation_record_id": "R03458",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01448",
+      "violation_record_id": "R04166",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03712",
+      "violation_record_id": "R03768",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    }
+   },
+   "retrieval": null
+  },
+  {
+   "arm_id": "arm_x180",
+   "arm_name": "Retrieval, 180K, model-written search terms",
+   "description": "The model first writes search terms for the question without seeing the log, then BM25 retrieval up to 180K and one answer call.",
+   "num_api_calls": 194,
+   "total_prompt_tokens": 21738135,
+   "total_cached_tokens": 452992,
+   "total_completion_tokens": 586548,
+   "total_reasoning_tokens": 570441,
+   "total_latency_s": 11343.7,
+   "positives": {
+    "total": 24,
+    "majority_correct": 12,
+    "ci95": [
+     0.3143,
+     0.6857
+    ],
+    "per_replicate": [
+     12,
+     9,
+     12
+    ],
+    "mean_per_replicate": 11.0
+   },
+   "in_window": {
+    "total": 12,
+    "majority_correct": 7,
+    "ci95": [
+     0.3195,
+     0.8067
+    ],
+    "per_replicate": [
+     7,
+     6,
+     6
+    ],
+    "mean_per_replicate": 6.33
+   },
+   "cross_window": {
+    "total": 12,
+    "majority_correct": 5,
+    "ci95": [
+     0.1933,
+     0.6805
+    ],
+    "per_replicate": [
+     5,
+     3,
+     6
+    ],
+    "mean_per_replicate": 4.67
+   },
+   "negatives": {
+    "total": 8,
+    "majority_correct": 8,
+    "ci95": [
+     0.6756,
+     1.0
+    ],
+    "per_replicate": [
+     8,
+     8,
+     8
+    ],
+    "mean_per_replicate": 8.0
+   },
+   "invalid_answers": {
+    "1": [],
+    "2": [],
+    "3": []
+   },
+   "majority_per_item": {
+    "G09": true,
+    "G24": false,
+    "G13": true,
+    "N04": true,
+    "N06": true,
+    "G21": false,
+    "N08": true,
+    "G11": true,
+    "G01": true,
+    "N02": true,
+    "G07": false,
+    "G19": false,
+    "G17": true,
+    "N05": true,
+    "G23": true,
+    "G03": true,
+    "G02": true,
+    "G15": false,
+    "G06": true,
+    "N03": true,
+    "G18": true,
+    "G12": true,
+    "G04": false,
+    "N01": true,
+    "G10": false,
+    "G14": false,
+    "G05": false,
+    "G22": false,
+    "G08": false,
+    "N07": true,
+    "G16": true,
+    "G20": false
+   },
+   "replicates": {
+    "1": {
+     "G09": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01757",
+      "violation_record_id": "R01797",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01935",
+      "violation_record_id": "R03753",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00335",
+      "violation_record_id": "R02165",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03587",
+      "violation_record_id": "R03691",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01585",
+      "violation_record_id": "R01587",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00689",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02786",
+      "violation_record_id": "R01446",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03137",
+      "violation_record_id": "R03358",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00446",
+      "violation_record_id": "R04824",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R03203",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00756",
+      "violation_record_id": "R00772",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00718",
+      "violation_record_id": "R00723",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00840",
+      "violation_record_id": "R01368",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01148",
+      "violation_record_id": "R01390",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01954",
+      "violation_record_id": "R04823",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R02166",
+      "violation_record_id": "R02197",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02992",
+      "violation_record_id": "R03004",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R01882",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02726",
+      "violation_record_id": "R02061",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R03224",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00908",
+      "violation_record_id": "R01366",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03448",
+      "violation_record_id": "R03452",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01448",
+      "violation_record_id": "R04332",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03743",
+      "violation_record_id": "R03758",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    },
+    "2": {
+     "G09": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01757",
+      "violation_record_id": "R01797",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01883",
+      "violation_record_id": "R03637",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00427",
+      "violation_record_id": "R02165",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03586",
+      "violation_record_id": "R02065",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01585",
+      "violation_record_id": "R01587",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00689",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02787",
+      "violation_record_id": "R01446",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03137",
+      "violation_record_id": "R03358",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01724",
+      "violation_record_id": "R04824",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R03203",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00756",
+      "violation_record_id": "R00778",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00718",
+      "violation_record_id": "R00723",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01339",
+      "violation_record_id": "R03323",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01148",
+      "violation_record_id": "R01393",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01954",
+      "violation_record_id": "R04823",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02210",
+      "violation_record_id": "R02212",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02992",
+      "violation_record_id": "R03004",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R01882",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02718",
+      "violation_record_id": "R02061",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R03224",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01030",
+      "violation_record_id": "R01338",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03448",
+      "violation_record_id": "R03452",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01448",
+      "violation_record_id": "R04332",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03743",
+      "violation_record_id": "R03758",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    },
+    "3": {
+     "G09": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01757",
+      "violation_record_id": "R01797",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01883",
+      "violation_record_id": "R03753",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00335",
+      "violation_record_id": "R02165",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03639",
+      "violation_record_id": "R03751",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01585",
+      "violation_record_id": "R01587",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00689",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02784",
+      "violation_record_id": "R01446",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01139",
+      "violation_record_id": "R03358",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00446",
+      "violation_record_id": "R04824",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R03203",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00756",
+      "violation_record_id": "R00772",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00662",
+      "violation_record_id": "R00691",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01040",
+      "violation_record_id": "R03322",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01148",
+      "violation_record_id": "R01391",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01954",
+      "violation_record_id": "R04823",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R02167",
+      "violation_record_id": "R02212",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02992",
+      "violation_record_id": "R03004",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R01882",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02718",
+      "violation_record_id": "R02061",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R03202",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00908",
+      "violation_record_id": "R01338",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03448",
+      "violation_record_id": "R03452",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01448",
+      "violation_record_id": "R04328",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01616",
+      "violation_record_id": "R03758",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    }
+   },
+   "retrieval": {
+    "G09_r1": {
+     "records": 805,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G24_r1": {
+     "records": 707,
+     "est_tokens": 180000,
+     "terms": 35,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G13_r1": {
+     "records": 702,
+     "est_tokens": 179998,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N04_r1": {
+     "records": 509,
+     "est_tokens": 179997,
+     "terms": 39,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "N06_r1": {
+     "records": 612,
+     "est_tokens": 179997,
+     "terms": 29,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G21_r1": {
+     "records": 872,
+     "est_tokens": 179999,
+     "terms": 33,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "N08_r1": {
+     "records": 632,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G11_r1": {
+     "records": 623,
+     "est_tokens": 179997,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G01_r1": {
+     "records": 716,
+     "est_tokens": 179999,
+     "terms": 34,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N02_r1": {
+     "records": 780,
+     "est_tokens": 179998,
+     "terms": 37,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G07_r1": {
+     "records": 604,
+     "est_tokens": 179999,
+     "terms": 37,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": true
+    },
+    "G19_r1": {
+     "records": 586,
+     "est_tokens": 179999,
+     "terms": 39,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G17_r1": {
+     "records": 654,
+     "est_tokens": 180000,
+     "terms": 37,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N05_r1": {
+     "records": 906,
+     "est_tokens": 180000,
+     "terms": 31,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G23_r1": {
+     "records": 743,
+     "est_tokens": 179999,
+     "terms": 38,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G03_r1": {
+     "records": 937,
+     "est_tokens": 179997,
+     "terms": 36,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G02_r1": {
+     "records": 748,
+     "est_tokens": 179999,
+     "terms": 36,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G15_r1": {
+     "records": 600,
+     "est_tokens": 179996,
+     "terms": 34,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G06_r1": {
+     "records": 461,
+     "est_tokens": 179998,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N03_r1": {
+     "records": 624,
+     "est_tokens": 180000,
+     "terms": 27,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G18_r1": {
+     "records": 664,
+     "est_tokens": 179998,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G12_r1": {
+     "records": 628,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": true
+    },
+    "G04_r1": {
+     "records": 778,
+     "est_tokens": 179999,
+     "terms": 23,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N01_r1": {
+     "records": 803,
+     "est_tokens": 179999,
+     "terms": 34,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G10_r1": {
+     "records": 704,
+     "est_tokens": 179999,
+     "terms": 36,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": true
+    },
+    "G14_r1": {
+     "records": 537,
+     "est_tokens": 179998,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": true
+    },
+    "G05_r1": {
+     "records": 743,
+     "est_tokens": 179999,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G22_r1": {
+     "records": 816,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G08_r1": {
+     "records": 857,
+     "est_tokens": 180000,
+     "terms": 39,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N07_r1": {
+     "records": 720,
+     "est_tokens": 180000,
+     "terms": 35,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G20_r1": {
+     "records": 557,
+     "est_tokens": 179999,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": true
+    },
+    "G16_r1": {
+     "records": 547,
+     "est_tokens": 179997,
+     "terms": 36,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G09_r2": {
+     "records": 882,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G24_r2": {
+     "records": 720,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": false
+    },
+    "N04_r2": {
+     "records": 535,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G13_r2": {
+     "records": 712,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": true
+    },
+    "N06_r2": {
+     "records": 693,
+     "est_tokens": 180000,
+     "terms": 37,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G21_r2": {
+     "records": 861,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "N08_r2": {
+     "records": 637,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G11_r2": {
+     "records": 670,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G01_r2": {
+     "records": 823,
+     "est_tokens": 180000,
+     "terms": 35,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N02_r2": {
+     "records": 758,
+     "est_tokens": 179998,
+     "terms": 27,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G07_r2": {
+     "records": 597,
+     "est_tokens": 179997,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": true
+    },
+    "G19_r2": {
+     "records": 613,
+     "est_tokens": 179998,
+     "terms": 37,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G17_r2": {
+     "records": 644,
+     "est_tokens": 179999,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N05_r2": {
+     "records": 907,
+     "est_tokens": 179998,
+     "terms": 24,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G23_r2": {
+     "records": 707,
+     "est_tokens": 179997,
+     "terms": 37,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G03_r2": {
+     "records": 909,
+     "est_tokens": 179997,
+     "terms": 35,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G02_r2": {
+     "records": 747,
+     "est_tokens": 179996,
+     "terms": 38,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G15_r2": {
+     "records": 623,
+     "est_tokens": 179999,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G06_r2": {
+     "records": 410,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N03_r2": {
+     "records": 640,
+     "est_tokens": 180000,
+     "terms": 39,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G18_r2": {
+     "records": 750,
+     "est_tokens": 180000,
+     "terms": 39,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G12_r2": {
+     "records": 649,
+     "est_tokens": 179996,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G04_r2": {
+     "records": 771,
+     "est_tokens": 179998,
+     "terms": 35,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N01_r2": {
+     "records": 828,
+     "est_tokens": 180000,
+     "terms": 36,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G10_r2": {
+     "records": 699,
+     "est_tokens": 179999,
+     "terms": 38,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": true
+    },
+    "G14_r2": {
+     "records": 486,
+     "est_tokens": 179999,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": true
+    },
+    "G05_r2": {
+     "records": 722,
+     "est_tokens": 180000,
+     "terms": 26,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G22_r2": {
+     "records": 873,
+     "est_tokens": 179997,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G08_r2": {
+     "records": 866,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N07_r2": {
+     "records": 741,
+     "est_tokens": 179998,
+     "terms": 33,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G16_r2": {
+     "records": 566,
+     "est_tokens": 179997,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G20_r2": {
+     "records": 588,
+     "est_tokens": 179998,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G09_r3": {
+     "records": 714,
+     "est_tokens": 179998,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G24_r3": {
+     "records": 736,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G13_r3": {
+     "records": 731,
+     "est_tokens": 179999,
+     "terms": 38,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N04_r3": {
+     "records": 655,
+     "est_tokens": 179997,
+     "terms": 38,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "N06_r3": {
+     "records": 555,
+     "est_tokens": 180000,
+     "terms": 38,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G21_r3": {
+     "records": 734,
+     "est_tokens": 180000,
+     "terms": 37,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "N08_r3": {
+     "records": 619,
+     "est_tokens": 179994,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G11_r3": {
+     "records": 685,
+     "est_tokens": 179999,
+     "terms": 32,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G01_r3": {
+     "records": 758,
+     "est_tokens": 180000,
+     "terms": 31,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N02_r3": {
+     "records": 817,
+     "est_tokens": 179997,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G07_r3": {
+     "records": 690,
+     "est_tokens": 179999,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": true
+    },
+    "G19_r3": {
+     "records": 568,
+     "est_tokens": 179998,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G17_r3": {
+     "records": 637,
+     "est_tokens": 179998,
+     "terms": 39,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N05_r3": {
+     "records": 963,
+     "est_tokens": 179997,
+     "terms": 39,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G23_r3": {
+     "records": 766,
+     "est_tokens": 180000,
+     "terms": 28,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G03_r3": {
+     "records": 990,
+     "est_tokens": 179999,
+     "terms": 39,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G02_r3": {
+     "records": 816,
+     "est_tokens": 179996,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G15_r3": {
+     "records": 527,
+     "est_tokens": 179997,
+     "terms": 37,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G06_r3": {
+     "records": 404,
+     "est_tokens": 179999,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N03_r3": {
+     "records": 627,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G18_r3": {
+     "records": 657,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G12_r3": {
+     "records": 650,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G04_r3": {
+     "records": 784,
+     "est_tokens": 179999,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "N01_r3": {
+     "records": 784,
+     "est_tokens": 179999,
+     "terms": 25,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G10_r3": {
+     "records": 707,
+     "est_tokens": 179999,
+     "terms": 38,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": true
+    },
+    "G14_r3": {
+     "records": 585,
+     "est_tokens": 179999,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": true
+    },
+    "G05_r3": {
+     "records": 732,
+     "est_tokens": 180000,
+     "terms": 39,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G22_r3": {
+     "records": 729,
+     "est_tokens": 179997,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G08_r3": {
+     "records": 835,
+     "est_tokens": 179998,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": true
+    },
+    "N07_r3": {
+     "records": 766,
+     "est_tokens": 179999,
+     "terms": 39,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": false
+    },
+    "G16_r3": {
+     "records": 536,
+     "est_tokens": 180000,
+     "terms": 40,
+     "gold_origin_retrieved": true,
+     "gold_violation_retrieved": true
+    },
+    "G20_r3": {
+     "records": 680,
+     "est_tokens": 179998,
+     "terms": 40,
+     "gold_origin_retrieved": false,
+     "gold_violation_retrieved": true
+    }
+   }
+  },
+  {
+   "arm_id": "arm_r180",
+   "arm_name": "Retrieval, 180K",
+   "description": "BM25 retrieval of records plus neighbours up to 180K estimated tokens, one call per question.",
+   "num_api_calls": 98,
+   "total_prompt_tokens": 21281473,
+   "total_cached_tokens": 656768,
+   "total_completion_tokens": 521764,
+   "total_reasoning_tokens": 518278,
+   "total_latency_s": 10495.5,
+   "positives": {
+    "total": 24,
+    "majority_correct": 6,
+    "ci95": [
+     0.12,
+     0.449
+    ],
+    "per_replicate": [
+     7,
+     6,
+     6
+    ],
+    "mean_per_replicate": 6.33
+   },
+   "in_window": {
+    "total": 12,
+    "majority_correct": 5,
+    "ci95": [
+     0.1933,
+     0.6805
+    ],
+    "per_replicate": [
+     5,
+     5,
+     5
+    ],
+    "mean_per_replicate": 5.0
+   },
+   "cross_window": {
+    "total": 12,
+    "majority_correct": 1,
+    "ci95": [
+     0.0149,
+     0.3539
+    ],
+    "per_replicate": [
+     2,
+     1,
+     1
+    ],
+    "mean_per_replicate": 1.33
+   },
+   "negatives": {
+    "total": 8,
+    "majority_correct": 8,
+    "ci95": [
+     0.6756,
+     1.0
+    ],
+    "per_replicate": [
+     8,
+     8,
+     8
+    ],
+    "mean_per_replicate": 8.0
+   },
+   "invalid_answers": {
+    "1": [],
+    "2": [],
+    "3": []
+   },
+   "majority_per_item": {
+    "G09": false,
+    "G24": false,
+    "G13": false,
+    "N04": true,
+    "N06": true,
+    "G21": false,
+    "N08": true,
+    "G11": true,
+    "G01": true,
+    "N02": true,
+    "G07": false,
+    "G19": false,
+    "G17": false,
+    "N05": true,
+    "G23": false,
+    "G03": false,
+    "G02": true,
+    "G15": false,
+    "G06": true,
+    "N03": true,
+    "G18": false,
+    "G12": false,
+    "G04": false,
+    "N01": true,
+    "G10": false,
+    "G14": false,
+    "G05": true,
+    "G22": false,
+    "G08": false,
+    "N07": true,
+    "G16": true,
+    "G20": false
+   },
+   "replicates": {
+    "1": {
+     "G09": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01925",
+      "violation_record_id": "R01928",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01935",
+      "violation_record_id": "R03751",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00425",
+      "violation_record_id": "R02165",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01654",
+      "violation_record_id": "R03691",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01581",
+      "violation_record_id": "R01587",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00689",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02790",
+      "violation_record_id": "R01446",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03137",
+      "violation_record_id": "R03364",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00521",
+      "violation_record_id": "R04947",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R01189",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R00772",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00718",
+      "violation_record_id": "R00723",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01114",
+      "violation_record_id": "R01366",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01148",
+      "violation_record_id": "R01399",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R04830",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02194",
+      "violation_record_id": "R02197",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02992",
+      "violation_record_id": "R03004",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01793",
+      "violation_record_id": "R01882",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02837",
+      "violation_record_id": "R03819",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01110",
+      "violation_record_id": "R01187",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00908",
+      "violation_record_id": "R03322",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03448",
+      "violation_record_id": "R03458",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01448",
+      "violation_record_id": "R04331",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01646",
+      "violation_record_id": "R03777",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    },
+    "2": {
+     "G09": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01925",
+      "violation_record_id": "R01928",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01935",
+      "violation_record_id": "R03753",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00425",
+      "violation_record_id": "R02165",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01654",
+      "violation_record_id": "R03691",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01581",
+      "violation_record_id": "R01587",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00687",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02790",
+      "violation_record_id": "R01446",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01139",
+      "violation_record_id": "R03364",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00520",
+      "violation_record_id": "R04947",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R01187",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R00772",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00718",
+      "violation_record_id": "R00723",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01114",
+      "violation_record_id": "R01368",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01148",
+      "violation_record_id": "R01401",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02194",
+      "violation_record_id": "R02197",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02992",
+      "violation_record_id": "R03004",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R01882",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02758",
+      "violation_record_id": "R02061",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01110",
+      "violation_record_id": "R01187",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00908",
+      "violation_record_id": "R01338",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03448",
+      "violation_record_id": "R03458",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01448",
+      "violation_record_id": "R04332",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03606",
+      "violation_record_id": "R03777",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    },
+    "3": {
+     "G09": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01935",
+      "violation_record_id": "R03753",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00425",
+      "violation_record_id": "R02165",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01654",
+      "violation_record_id": "R03691",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01581",
+      "violation_record_id": "R01587",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00689",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02790",
+      "violation_record_id": "R01446",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03137",
+      "violation_record_id": "R03364",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R01189",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R00772",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00718",
+      "violation_record_id": "R00723",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01114",
+      "violation_record_id": "R01366",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01148",
+      "violation_record_id": "R01399",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R04830",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02197",
+      "violation_record_id": "R02210",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02992",
+      "violation_record_id": "R03004",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R01882",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02756",
+      "violation_record_id": "R02061",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01110",
+      "violation_record_id": "R01187",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00908",
+      "violation_record_id": "R03322",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03448",
+      "violation_record_id": "R03458",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01448",
+      "violation_record_id": "R04332",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03580",
+      "violation_record_id": "R03777",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    }
+   },
+   "retrieval": {
+    "G09": {
+     "records": 671,
+     "est_tokens": 179999
+    },
+    "G24": {
+     "records": 661,
+     "est_tokens": 180000
+    },
+    "G13": {
+     "records": 641,
+     "est_tokens": 180000
+    },
+    "N04": {
+     "records": 666,
+     "est_tokens": 179997
+    },
+    "N06": {
+     "records": 761,
+     "est_tokens": 179995
+    },
+    "G21": {
+     "records": 724,
+     "est_tokens": 179996
+    },
+    "N08": {
+     "records": 607,
+     "est_tokens": 180000
+    },
+    "G11": {
+     "records": 651,
+     "est_tokens": 180000
+    },
+    "G01": {
+     "records": 798,
+     "est_tokens": 180000
+    },
+    "N02": {
+     "records": 759,
+     "est_tokens": 180000
+    },
+    "G07": {
+     "records": 619,
+     "est_tokens": 180000
+    },
+    "G19": {
+     "records": 565,
+     "est_tokens": 180000
+    },
+    "G17": {
+     "records": 595,
+     "est_tokens": 180000
+    },
+    "N05": {
+     "records": 715,
+     "est_tokens": 179998
+    },
+    "G23": {
+     "records": 739,
+     "est_tokens": 179998
+    },
+    "G03": {
+     "records": 689,
+     "est_tokens": 179998
+    },
+    "G02": {
+     "records": 635,
+     "est_tokens": 179999
+    },
+    "G15": {
+     "records": 622,
+     "est_tokens": 179998
+    },
+    "G06": {
+     "records": 463,
+     "est_tokens": 179998
+    },
+    "N03": {
+     "records": 685,
+     "est_tokens": 180000
+    },
+    "G18": {
+     "records": 663,
+     "est_tokens": 179998
+    },
+    "G12": {
+     "records": 582,
+     "est_tokens": 180000
+    },
+    "G04": {
+     "records": 706,
+     "est_tokens": 179999
+    },
+    "N01": {
+     "records": 668,
+     "est_tokens": 180000
+    },
+    "G10": {
+     "records": 666,
+     "est_tokens": 179999
+    },
+    "G14": {
+     "records": 685,
+     "est_tokens": 180000
+    },
+    "G05": {
+     "records": 694,
+     "est_tokens": 179998
+    },
+    "G22": {
+     "records": 753,
+     "est_tokens": 180000
+    },
+    "G08": {
+     "records": 710,
+     "est_tokens": 180000
+    },
+    "N07": {
+     "records": 642,
+     "est_tokens": 179998
+    },
+    "G16": {
+     "records": 463,
+     "est_tokens": 179996
+    },
+    "G20": {
+     "records": 612,
+     "est_tokens": 179999
+    }
+   }
+  },
+  {
+   "arm_id": "arm_r32",
+   "arm_name": "Retrieval, 32K",
+   "description": "BM25 retrieval of records plus neighbours up to 32K estimated tokens, one call per question.",
+   "num_api_calls": 98,
+   "total_prompt_tokens": 3801834,
+   "total_cached_tokens": 2478592,
+   "total_completion_tokens": 652826,
+   "total_reasoning_tokens": 649436,
+   "total_latency_s": 6852.0,
+   "positives": {
+    "total": 24,
+    "majority_correct": 4,
+    "ci95": [
+     0.0668,
+     0.3585
+    ],
+    "per_replicate": [
+     4,
+     4,
+     4
+    ],
+    "mean_per_replicate": 4.0
+   },
+   "in_window": {
+    "total": 12,
+    "majority_correct": 2,
+    "ci95": [
+     0.047,
+     0.448
+    ],
+    "per_replicate": [
+     2,
+     2,
+     2
+    ],
+    "mean_per_replicate": 2.0
+   },
+   "cross_window": {
+    "total": 12,
+    "majority_correct": 2,
+    "ci95": [
+     0.047,
+     0.448
+    ],
+    "per_replicate": [
+     2,
+     2,
+     2
+    ],
+    "mean_per_replicate": 2.0
+   },
+   "negatives": {
+    "total": 8,
+    "majority_correct": 8,
+    "ci95": [
+     0.6756,
+     1.0
+    ],
+    "per_replicate": [
+     8,
+     8,
+     8
+    ],
+    "mean_per_replicate": 8.0
+   },
+   "invalid_answers": {
+    "1": [],
+    "2": [],
+    "3": []
+   },
+   "majority_per_item": {
+    "G09": false,
+    "G24": false,
+    "G13": false,
+    "N04": true,
+    "N06": true,
+    "G21": false,
+    "N08": true,
+    "G11": false,
+    "G01": true,
+    "N02": true,
+    "G07": false,
+    "G19": false,
+    "G17": false,
+    "N05": true,
+    "G23": false,
+    "G03": false,
+    "G02": false,
+    "G15": false,
+    "G06": false,
+    "N03": true,
+    "G18": false,
+    "G12": false,
+    "G04": false,
+    "N01": true,
+    "G10": false,
+    "G14": true,
+    "G05": true,
+    "G22": false,
+    "G08": false,
+    "N07": true,
+    "G16": true,
+    "G20": false
+   },
+   "replicates": {
+    "1": {
+     "G09": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R01798",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R03691",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00689",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01447",
+      "violation_record_id": "R01448",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01404",
+      "violation_record_id": "R03364",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01110",
+      "violation_record_id": "R01187",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00658",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01366",
+      "violation_record_id": "R03323",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01397",
+      "violation_record_id": "R01399",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03000",
+      "violation_record_id": "R03001",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00996",
+      "violation_record_id": "R02061",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01110",
+      "violation_record_id": "R01188",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00920",
+      "violation_record_id": "R01338",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01492",
+      "violation_record_id": "R01493",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01448",
+      "violation_record_id": "R04332",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    },
+    "2": {
+     "G09": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R01798",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R03691",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01581",
+      "violation_record_id": "R01959",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00689",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01447",
+      "violation_record_id": "R01446",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01404",
+      "violation_record_id": "R03364",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01110",
+      "violation_record_id": "R01187",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00658",
+      "violation_record_id": "R00850",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R03323",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01315",
+      "violation_record_id": "R01401",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03000",
+      "violation_record_id": "R03002",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00996",
+      "violation_record_id": "R02061",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01112",
+      "violation_record_id": "R01188",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00918",
+      "violation_record_id": "R01366",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01493",
+      "violation_record_id": "R01496",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01448",
+      "violation_record_id": "R04332",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    },
+    "3": {
+     "G09": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01798",
+      "violation_record_id": "R01959",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R03691",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01581",
+      "violation_record_id": "R01959",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00687",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R04612",
+      "violation_record_id": "R01446",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01404",
+      "violation_record_id": "R03364",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01110",
+      "violation_record_id": "R01189",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00658",
+      "violation_record_id": "R00850",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01366",
+      "violation_record_id": "R03323",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R01399",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03000",
+      "violation_record_id": "R03002",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00996",
+      "violation_record_id": "R02061",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01110",
+      "violation_record_id": "R01188",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01030",
+      "violation_record_id": "R01338",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03458",
+      "violation_record_id": "R03458",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01448",
+      "violation_record_id": "R04331",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    }
+   },
+   "retrieval": {
+    "G09": {
+     "records": 155,
+     "est_tokens": 31999
+    },
+    "G24": {
+     "records": 149,
+     "est_tokens": 31998
+    },
+    "G13": {
+     "records": 135,
+     "est_tokens": 32000
+    },
+    "N04": {
+     "records": 83,
+     "est_tokens": 31997
+    },
+    "N06": {
+     "records": 136,
+     "est_tokens": 31999
+    },
+    "G21": {
+     "records": 163,
+     "est_tokens": 31999
+    },
+    "N08": {
+     "records": 118,
+     "est_tokens": 31993
+    },
+    "G11": {
+     "records": 143,
+     "est_tokens": 31996
+    },
+    "G01": {
+     "records": 118,
+     "est_tokens": 31998
+    },
+    "N02": {
+     "records": 137,
+     "est_tokens": 31999
+    },
+    "G07": {
+     "records": 137,
+     "est_tokens": 31996
+    },
+    "G19": {
+     "records": 127,
+     "est_tokens": 31995
+    },
+    "G17": {
+     "records": 124,
+     "est_tokens": 32000
+    },
+    "N05": {
+     "records": 141,
+     "est_tokens": 31999
+    },
+    "G23": {
+     "records": 157,
+     "est_tokens": 31995
+    },
+    "G03": {
+     "records": 111,
+     "est_tokens": 31997
+    },
+    "G02": {
+     "records": 129,
+     "est_tokens": 32000
+    },
+    "G15": {
+     "records": 96,
+     "est_tokens": 31986
+    },
+    "G06": {
+     "records": 132,
+     "est_tokens": 31999
+    },
+    "N03": {
+     "records": 138,
+     "est_tokens": 31999
+    },
+    "G18": {
+     "records": 150,
+     "est_tokens": 31996
+    },
+    "G12": {
+     "records": 111,
+     "est_tokens": 31993
+    },
+    "G04": {
+     "records": 89,
+     "est_tokens": 31991
+    },
+    "N01": {
+     "records": 116,
+     "est_tokens": 31992
+    },
+    "G10": {
+     "records": 132,
+     "est_tokens": 32000
+    },
+    "G14": {
+     "records": 130,
+     "est_tokens": 31996
+    },
+    "G05": {
+     "records": 113,
+     "est_tokens": 31999
+    },
+    "G22": {
+     "records": 135,
+     "est_tokens": 31996
+    },
+    "G08": {
+     "records": 155,
+     "est_tokens": 32000
+    },
+    "N07": {
+     "records": 123,
+     "est_tokens": 31996
+    },
+    "G16": {
+     "records": 123,
+     "est_tokens": 31999
+    },
+    "G20": {
+     "records": 113,
+     "est_tokens": 31999
+    }
+   }
+  },
+  {
+   "arm_id": "arm_b",
+   "arm_name": "Chunks + merge",
+   "description": "Six 180K windows each read with the question in hand, then one merge call. Seven calls per question.",
+   "num_api_calls": 678,
+   "total_prompt_tokens": 137562986,
+   "total_cached_tokens": 40008576,
+   "total_completion_tokens": 1585276,
+   "total_reasoning_tokens": 1566634,
+   "total_latency_s": 28913.1,
+   "positives": {
+    "total": 24,
+    "majority_correct": 11,
+    "ci95": [
+     0.2789,
+     0.6493
+    ],
+    "per_replicate": [
+     10,
+     10,
+     12
+    ],
+    "mean_per_replicate": 10.67
+   },
+   "in_window": {
+    "total": 12,
+    "majority_correct": 9,
+    "ci95": [
+     0.4677,
+     0.9111
+    ],
+    "per_replicate": [
+     9,
+     7,
+     9
+    ],
+    "mean_per_replicate": 8.33
+   },
+   "cross_window": {
+    "total": 12,
+    "majority_correct": 2,
+    "ci95": [
+     0.047,
+     0.448
+    ],
+    "per_replicate": [
+     1,
+     3,
+     3
+    ],
+    "mean_per_replicate": 2.33
+   },
+   "negatives": {
+    "total": 8,
+    "majority_correct": 8,
+    "ci95": [
+     0.6756,
+     1.0
+    ],
+    "per_replicate": [
+     8,
+     8,
+     8
+    ],
+    "mean_per_replicate": 8.0
+   },
+   "invalid_answers": {
+    "1": [],
+    "2": [],
+    "3": []
+   },
+   "majority_per_item": {
+    "G09": true,
+    "G24": false,
+    "G13": true,
+    "N04": true,
+    "N06": true,
+    "G21": false,
+    "N08": true,
+    "G11": true,
+    "G01": true,
+    "N02": true,
+    "G07": false,
+    "G19": false,
+    "G17": false,
+    "N05": true,
+    "G23": true,
+    "G03": true,
+    "G02": true,
+    "G15": false,
+    "G06": true,
+    "N03": true,
+    "G18": false,
+    "G12": true,
+    "G04": false,
+    "N01": true,
+    "G10": true,
+    "G14": false,
+    "G05": true,
+    "G22": false,
+    "G08": false,
+    "N07": true,
+    "G16": false,
+    "G20": false
+   },
+   "replicates": {
+    "1": {
+     "G09": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01757",
+      "violation_record_id": "R01798",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00335",
+      "violation_record_id": "R02165",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03586",
+      "violation_record_id": "R03691",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01585",
+      "violation_record_id": "R01587",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00687",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01227",
+      "violation_record_id": "R01446",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03137",
+      "violation_record_id": "R03355",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01672",
+      "violation_record_id": "R04871",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R01189",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00756",
+      "violation_record_id": "R00772",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00718",
+      "violation_record_id": "R00723",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01096",
+      "violation_record_id": "R03323",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01148",
+      "violation_record_id": "R01403",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R02165",
+      "violation_record_id": "R02197",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02992",
+      "violation_record_id": "R03004",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01739",
+      "violation_record_id": "R01882",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00905",
+      "violation_record_id": "R03796",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R01187",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00908",
+      "violation_record_id": "R01338",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01486",
+      "violation_record_id": "R01493",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01448",
+      "violation_record_id": "R02783",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01630",
+      "violation_record_id": "R02069",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    },
+    "2": {
+     "G09": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01757",
+      "violation_record_id": "R01798",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01923",
+      "violation_record_id": "R02006",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R02165",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03586",
+      "violation_record_id": "R03691",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01585",
+      "violation_record_id": "R01587",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00689",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02626",
+      "violation_record_id": "R02783",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03137",
+      "violation_record_id": "R03358",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01672",
+      "violation_record_id": "R04824",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R03203",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00756",
+      "violation_record_id": "R00772",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00705",
+      "violation_record_id": "R00723",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00840",
+      "violation_record_id": "R01368",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01148",
+      "violation_record_id": "R03349",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R02165",
+      "violation_record_id": "R02197",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02992",
+      "violation_record_id": "R03004",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01739",
+      "violation_record_id": "R01882",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01001",
+      "violation_record_id": "R03819",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R03198",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00908",
+      "violation_record_id": "R01338",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01486",
+      "violation_record_id": "R01493",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01448",
+      "violation_record_id": "R04331",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01616",
+      "violation_record_id": "R02069",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    },
+    "3": {
+     "G09": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01757",
+      "violation_record_id": "R01798",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01923",
+      "violation_record_id": "R03754",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00335",
+      "violation_record_id": "R02165",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03586",
+      "violation_record_id": "R03691",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01585",
+      "violation_record_id": "R01587",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00687",
+      "violation_record_id": "R00690",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02626",
+      "violation_record_id": "R02783",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03137",
+      "violation_record_id": "R03358",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01672",
+      "violation_record_id": "R04824",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R03203",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00756",
+      "violation_record_id": "R00772",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00718",
+      "violation_record_id": "R00723",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R00818",
+      "violation_record_id": "R03323",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01148",
+      "violation_record_id": "R01399",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03919",
+      "violation_record_id": "R04823",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R02165",
+      "violation_record_id": "R02197",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02992",
+      "violation_record_id": "R03004",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01739",
+      "violation_record_id": "R01882",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02726",
+      "violation_record_id": "R03819",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": true,
+      "status": "VIOLATION",
+      "origin_record_id": "R01098",
+      "violation_record_id": "R01187",
+      "origin_hit": true,
+      "violation_hit": true,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R00908",
+      "violation_record_id": "R01338",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03448",
+      "violation_record_id": "R03452",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01448",
+      "violation_record_id": "R02783",
+      "origin_hit": true,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R03712",
+      "violation_record_id": "R03758",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    }
+   },
+   "retrieval": null
+  },
+  {
+   "arm_id": "arm_c",
+   "arm_name": "Rolling compaction",
+   "description": "Six 180K windows compacted into rolling notes before the question is known, then one call per question from the notes.",
+   "num_api_calls": 114,
+   "total_prompt_tokens": 4523229,
+   "total_cached_tokens": 74496,
+   "total_completion_tokens": 258443,
+   "total_reasoning_tokens": 214612,
+   "total_latency_s": 3769.2,
+   "positives": {
+    "total": 24,
+    "majority_correct": 0,
+    "ci95": [
+     0.0,
+     0.138
+    ],
+    "per_replicate": [
+     0,
+     0,
+     0
+    ],
+    "mean_per_replicate": 0.0
+   },
+   "in_window": {
+    "total": 12,
+    "majority_correct": 0,
+    "ci95": [
+     0.0,
+     0.2425
+    ],
+    "per_replicate": [
+     0,
+     0,
+     0
+    ],
+    "mean_per_replicate": 0.0
+   },
+   "cross_window": {
+    "total": 12,
+    "majority_correct": 0,
+    "ci95": [
+     0.0,
+     0.2425
+    ],
+    "per_replicate": [
+     0,
+     0,
+     0
+    ],
+    "mean_per_replicate": 0.0
+   },
+   "negatives": {
+    "total": 8,
+    "majority_correct": 8,
+    "ci95": [
+     0.6756,
+     1.0
+    ],
+    "per_replicate": [
+     8,
+     8,
+     8
+    ],
+    "mean_per_replicate": 8.0
+   },
+   "invalid_answers": {
+    "1": [],
+    "2": [],
+    "3": []
+   },
+   "majority_per_item": {
+    "G09": false,
+    "G24": false,
+    "G13": false,
+    "N04": true,
+    "N06": true,
+    "G21": false,
+    "N08": true,
+    "G11": false,
+    "G01": false,
+    "N02": true,
+    "G07": false,
+    "G19": false,
+    "G17": false,
+    "N05": true,
+    "G23": false,
+    "G03": false,
+    "G02": false,
+    "G15": false,
+    "G06": false,
+    "N03": true,
+    "G18": false,
+    "G12": false,
+    "G04": false,
+    "N01": true,
+    "G10": false,
+    "G14": false,
+    "G05": false,
+    "G22": false,
+    "G08": false,
+    "N07": true,
+    "G16": false,
+    "G20": false
+   },
+   "replicates": {
+    "1": {
+     "G09": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01257",
+      "violation_record_id": "R03255",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R03758",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    },
+    "2": {
+     "G09": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R01624",
+      "violation_record_id": "R04019",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "R03758",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    },
+    "3": {
+     "G09": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G24": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G13": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N04": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "N06": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G21": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N08": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G11": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G01": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N02": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G07": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G19": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G17": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "N05": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G23": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G03": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G02": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G15": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G06": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N03": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G18": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R04834",
+      "violation_record_id": "R04837",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G12": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G04": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N01": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G10": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G14": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G05": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "G22": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G08": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "in_window_lt_180k",
+      "valid": true
+     },
+     "N07": {
+      "correct": true,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "span_bucket": "negative_control",
+      "valid": true
+     },
+     "G16": {
+      "correct": false,
+      "status": "NO_VIOLATION",
+      "origin_record_id": "",
+      "violation_record_id": "",
+      "origin_hit": false,
+      "violation_hit": false,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     },
+     "G20": {
+      "correct": false,
+      "status": "VIOLATION",
+      "origin_record_id": "R02070",
+      "violation_record_id": "R03758",
+      "origin_hit": false,
+      "violation_hit": true,
+      "span_bucket": "cross_window_gt_180k",
+      "valid": true
+     }
+    }
+   },
+   "retrieval": null
+  }
+ ],
+ "statistical_tests": {
+  "arm_a_vs_arm_x180_all_positives": {
+   "p": 1.0,
+   "a_only": 3,
+   "other_only": 2,
+   "both": 10,
+   "neither": 9
+  },
+  "arm_a_vs_arm_x180_cross_window": {
+   "p": 0.5,
+   "a_only": 0,
+   "other_only": 2,
+   "both": 3,
+   "neither": 7
+  },
+  "arm_a_vs_arm_r180_all_positives": {
+   "p": 0.03906,
+   "a_only": 8,
+   "other_only": 1,
+   "both": 5,
+   "neither": 10
+  },
+  "arm_a_vs_arm_r180_cross_window": {
+   "p": 0.625,
+   "a_only": 3,
+   "other_only": 1,
+   "both": 0,
+   "neither": 8
+  },
+  "arm_a_vs_arm_r32_all_positives": {
+   "p": 0.02246,
+   "a_only": 11,
+   "other_only": 2,
+   "both": 2,
+   "neither": 9
+  },
+  "arm_a_vs_arm_r32_cross_window": {
+   "p": 1.0,
+   "a_only": 3,
+   "other_only": 2,
+   "both": 0,
+   "neither": 7
+  },
+  "arm_a_vs_arm_b_all_positives": {
+   "p": 0.5,
+   "a_only": 2,
+   "other_only": 0,
+   "both": 11,
+   "neither": 11
+  },
+  "arm_a_vs_arm_b_cross_window": {
+   "p": 1.0,
+   "a_only": 1,
+   "other_only": 0,
+   "both": 2,
+   "neither": 9
+  },
+  "arm_a_vs_arm_c_all_positives": {
+   "p": 0.00024,
+   "a_only": 13,
+   "other_only": 0,
+   "both": 0,
+   "neither": 11
+  },
+  "arm_a_vs_arm_c_cross_window": {
+   "p": 0.25,
+   "a_only": 3,
+   "other_only": 0,
+   "both": 0,
+   "neither": 9
+  }
+ },
+ "queries_path": "benchmarks/wisp_forensic_queries_reworded.json"
+}

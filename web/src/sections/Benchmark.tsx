@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import type { BenchmarkReport, BenchmarkV2, GoldItem, V2Arm } from '../types';
+import type { BenchmarkReport, BenchmarkV2, BenchmarkV3, GoldItem, V2Arm } from '../types';
 import { cleanTitle, fmtCi, fmtTok } from '../lib/metrics';
 import { ScrollX } from '../components/Bits';
 import { arrowNav } from '../lib/ui';
@@ -15,6 +15,16 @@ const ARMS: Array<{ id: string; name: string; how: string }> = [
   { id: 'arm_r32', name: 'Retrieval, 32K', how: 'keyword search, best hits up to 32K' },
   { id: 'arm_b', name: 'Chunks + merge', how: '6 × 180K windows, then a stitch call' },
   { id: 'arm_c', name: 'Rolling compaction', how: '6 × 180K windows, notes passed forward' },
+];
+
+/* The third run adds one method on the short-context side and is listed in that order. */
+const V3_ARMS: Array<{ id: string; name: string }> = [
+  { id: 'arm_a', name: 'Full context' },
+  { id: 'arm_x180', name: 'Retrieval, 180K, model-written search terms' },
+  { id: 'arm_r180', name: 'Retrieval, 180K' },
+  { id: 'arm_r32', name: 'Retrieval, 32K' },
+  { id: 'arm_b', name: 'Chunks + merge' },
+  { id: 'arm_c', name: 'Rolling compaction' },
 ];
 
 const V1_ARMS: Array<[id: string, name: string]> = [
@@ -71,11 +81,12 @@ const Glyph: React.FC<{ o: Outcome }> = ({ o }) => (
 export const Benchmark: React.FC<{
   benchmark: BenchmarkReport;
   v2: BenchmarkV2;
+  v3: BenchmarkV3;
   goldItems: GoldItem[];
   wall: Wall;
   pick: string;
   onPick: (id: string) => void;
-}> = ({ benchmark, v2, goldItems, wall, pick, onPick }) => {
+}> = ({ benchmark, v2, v3, goldItems, wall, pick, onPick }) => {
   const arms = ARMS.map((a) => ({ ...a, m: v2.arms.find((x) => x.arm_id === a.id) }));
   const byId = Object.fromEntries(arms.map((a) => [a.id, a.m])) as Record<string, V2Arm | undefined>;
   const full = byId.arm_a;
@@ -115,6 +126,13 @@ export const Benchmark: React.FC<{
   const cal = v2.calibration;
   const tokenRatio = full && r180 ? full.total_prompt_tokens / r180.total_prompt_tokens : 0;
 
+  const v3Arm = (id: string) => v3.arms.find((a) => a.arm_id === id);
+  const v3Exact = (id: string) => v3Arm(id)?.positives.majority_correct ?? 0;
+  const v3Best = Math.max(...v3.arms.map((a) => a.positives.majority_correct));
+  const v3CrossBest = Math.max(...v3.arms.map((a) => a.cross_window.majority_correct));
+  const v3Primary = v3.tests.arm_a_vs_arm_x180_all_positives;
+  const v3Plain = v3.tests.arm_a_vs_arm_r180_all_positives;
+
   return (
     <Section
       id="benchmark"
@@ -130,7 +148,7 @@ export const Benchmark: React.FC<{
       }
       statCap={`pinned down by rolling compaction, in every run. Full context and 180K retrieval got ${full?.positives.majority_correct}/24 each, chunk + merge ${chunks?.positives.majority_correct}/24.`}
       spec={[
-        ['Frozen', 'commit 4b8c1f1, before any run'],
+        ['Frozen', 'commits 4b8c1f1 and 8ab0284, before each run'],
         ['Judge', 'none · record-ID match ±25'],
         ['Queries', '24 real failures + 8 controls'],
         ['Model', `Savant 1.4 · ${v2.reasoning_effort} effort · ${runs} runs`],
@@ -475,24 +493,105 @@ export const Benchmark: React.FC<{
         </div>
       </Fig>
 
+      <div className="rerun">
+        <h2 className="rerun-h">The same questions, asked in other words</h2>
+        <p className="prose">
+          In the second run retrieval had an easy job: the questions use the log’s own words, and the search pulled both
+          hand-verified records into its 180K for {v3.gold_retrieved.original_wording_180k} of the 24. Someone
+          auditing a log they have not read does not know its words. So a third run asks the same 32 questions
+          reworded. A separate reader that never saw the log restated each one without the original’s distinctive
+          words, which cut that figure to {v3.gold_retrieved.reworded_180k} of 24. One method was added on the
+          short-context side: retrieval where the model first writes its own search terms.
+        </p>
+        <ScrollX label="Reworded questions table">
+          <table className="tbl tbl-scores">
+            <caption className="sr">Exact answers with the original wording and with the reworded questions</caption>
+            <thead>
+              <tr className="tbl-groups">
+                <td />
+                <th scope="colgroup">
+                  <span>Original wording</span>
+                </th>
+                <th scope="colgroup" colSpan={4}>
+                  <span>Reworded, majority of {v3.replicates} runs</span>
+                </th>
+                <th scope="colgroup" colSpan={2}>
+                  <span>Full context against it, reworded</span>
+                </th>
+              </tr>
+              <tr>
+                <th scope="col">Method</th>
+                <th scope="col" className="r">All 24</th>
+                <th scope="col" className="r">One window</th>
+                <th scope="col" className="r">Across windows</th>
+                <th scope="col" className="r">All 24</th>
+                <th scope="col" className="r">Each run</th>
+                <th scope="col" className="r">Full only · other only</th>
+                <th scope="col" className="r">McNemar</th>
+              </tr>
+            </thead>
+            <tbody>
+              {V3_ARMS.map((a) => {
+                const m = v3Arm(a.id);
+                if (!m) return null;
+                const before = byId[a.id]?.positives.majority_correct;
+                const t = v3.tests[`arm_a_vs_${a.id}_all_positives`];
+                return (
+                  <tr key={a.id}>
+                    <th scope="row">
+                      {a.name}
+                      {a.id === 'arm_x180' ? ' (primary)' : ''}
+                    </th>
+                    <td className="r">{before == null ? 'not run' : `${before}/24`}</td>
+                    <td className="r">
+                      {m.in_window.majority_correct}/{m.in_window.total}
+                    </td>
+                    <td className={`r ${m.cross_window.majority_correct === v3CrossBest ? 'is-best' : ''}`}>
+                      {m.cross_window.majority_correct}/{m.cross_window.total}
+                    </td>
+                    <td className={`r ${m.positives.majority_correct === v3Best ? 'is-best' : ''}`}>
+                      {m.positives.majority_correct}/{m.positives.total}
+                      <i>{fmtCi(m.positives.ci95 ?? undefined)}</i>
+                    </td>
+                    <td className="r">{m.positives.per_replicate.join(' · ')}</td>
+                    <td className="r">{t ? `${t.a_only} · ${t.other_only}` : ''}</td>
+                    <td className={`r ${t && t.p < 0.05 ? 'is-best' : ''}`}>{t ? `p = ${fmtP(t.p)}` : ''}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </ScrollX>
+        <p className="prose">
+          Full context barely moved, from {full?.positives.majority_correct} to {v3Exact('arm_a')}. Plain keyword
+          retrieval fell from {r180?.positives.majority_correct} to {v3Exact('arm_r180')}, and from{' '}
+          {byId.arm_r32?.positives.majority_correct} to {v3Exact('arm_r32')} at 32K. Letting the model write the
+          search terms brought retrieval back to {v3Exact('arm_x180')}, one behind full context. Chunking stayed at{' '}
+          {v3Exact('arm_b')} and rolling compaction at {v3Exact('arm_c')}.
+        </p>
+      </div>
+
       <Caveat>
         <p>
-          Full context does not beat short context here. Keyword retrieval into a 180K prompt matched it at{' '}
-          {r180?.positives.majority_correct}/24, led across windows ({r180?.cross_window.majority_correct}/12 against{' '}
-          {full?.cross_window.majority_correct}/12), and used about {Math.round(tokenRatio)} times fewer prompt tokens.
-          The primary test, full context against chunk + merge, was {full?.positives.majority_correct} against{' '}
-          {chunks?.positives.majority_correct}, p = {fmtP(primary?.p)}: not significant. The one significant result is
-          against rolling compaction, p = {fmtP(vsRolling?.p)}.
+          Full context does not beat the best short-context method in either run. With the original wording, keyword
+          retrieval into a 180K prompt matched it at {r180?.positives.majority_correct}/24 on about{' '}
+          {Math.round(tokenRatio)} times fewer prompt tokens. Reworded, retrieval with model-written search terms
+          came within one ({v3Exact('arm_x180')} against {v3Exact('arm_a')}, p = {fmtP(v3Primary?.p)}) and led across
+          windows ({v3Arm('arm_x180')?.cross_window.majority_correct}/12 against{' '}
+          {v3Arm('arm_a')?.cross_window.majority_correct}/12). Both primary tests came back not significant: p ={' '}
+          {fmtP(primary?.p)} against chunk + merge, then p = {fmtP(v3Primary?.p)}.
         </p>
         <p>
-          Retrieval had an easy job. The questions use the log’s own words, and the search pulled both hand-verified
-          records into its 180K for 21 of the 24. Questions that cannot name their evidence were not tested.
+          What full context did do is keep its score when the wording changed, while plain keyword retrieval lost
+          more than half of its own. That gap is significant taken alone (p = {fmtP(v3Plain?.p)}), but it is one of
+          ten comparisons in that run and is not corrected for that. The result that holds everywhere is against
+          rolling compaction (p = {fmtP(vsRolling?.p)}).
         </p>
         <p>
-          The judged column is weaker evidence than the exact one. Its reader accepted only {cal.gold_pairs_accepted}{' '}
-          of the {cal.gold_pairs_total} gold pairs, because it wants the cited record itself to show the event and the
-          frozen scorer allows 25 records either side. By it the four question-first methods sit between 20 and 23 of
-          24, and no order among them is supported. The cross-window questions are the same 12 facts drawn as arcs on{' '}
+          The second and third runs were designed after earlier scores were known, the third in the hope that it
+          would favour full context. Each protocol was committed before its first call. The judged column is weaker
+          evidence than the exact one: its reader accepted only {cal.gold_pairs_accepted} of the{' '}
+          {cal.gold_pairs_total} gold pairs. The cross-window questions are the same 12 facts drawn as arcs on{' '}
           <a href={figHref('overview', 1)}>the tape</a>.
         </p>
       </Caveat>

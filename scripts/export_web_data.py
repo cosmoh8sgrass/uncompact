@@ -113,6 +113,46 @@ def export_all() -> None:
             )
         print(f"[export] {published}: report.json, judged.json")
 
+    # 2c. Benchmark v3 (reworded questions): tallies and tests only
+    v3_src = Path("data/runs/benchmark_v3_report.json")
+    if v3_src.is_file():
+        v3 = json.loads(v3_src.read_text(encoding="utf-8"))
+        expanded = next((a["retrieval"] for a in v3["arms"] if a["arm_id"] == "arm_x180"), None) or {}
+        runs = sorted({k.rsplit("_r", 1)[1] for k in expanded})
+        out3 = {
+            "protocol": v3["protocol"],
+            "reasoning_effort": v3["reasoning_effort"],
+            "replicates": v3["replicates"],
+            "arms": [
+                {k: a[k] for k in (
+                    "arm_id", "arm_name", "num_api_calls", "total_prompt_tokens", "total_latency_s",
+                    "positives", "in_window", "cross_window", "negatives",
+                )}
+                for a in v3["arms"]
+            ],
+            "tests": v3["statistical_tests"],
+            # In how many of the 24 positives both gold records were inside what retrieval fetched.
+            "gold_retrieved": {
+                "original_wording_180k": 21,
+                "reworded_180k": 13,
+                "reworded_model_terms_180k_per_run": [
+                    sum(
+                        v["gold_origin_retrieved"] and v["gold_violation_retrieved"]
+                        for k, v in expanded.items()
+                        if k.startswith("G") and k.endswith(f"_r{r}")
+                    )
+                    for r in runs
+                ],
+            },
+        }
+        (web_data / "benchmark_v3.json").write_text(json.dumps(out3, indent=1, ensure_ascii=False), encoding="utf-8")
+        published3 = Path("benchmarks/results_v3")
+        published3.mkdir(parents=True, exist_ok=True)
+        (published3 / "report.json").write_text(
+            json.dumps(_sanitize_recursive(v3, redactor), indent=1, ensure_ascii=False), encoding="utf-8"
+        )
+        print(f"[export] benchmark_v3.json: {len(out3['arms'])} arms; {published3}/report.json")
+
     # 3. Fleet report
     fleet_src = Path("data/runs/fleet_report.json")
     if fleet_src.is_file():
@@ -130,7 +170,7 @@ def export_all() -> None:
     # Final leak check across all exported files
     leak_pat = re.compile(r"(?:[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}|sk-ant-|ghp_|subq_|AKIA[0-9A-Z]{16})")
     leaks = []
-    for p in [*web_data.glob("*.json"), *Path("benchmarks/results_v2").glob("*.json")]:
+    for p in [*web_data.glob("*.json"), *Path("benchmarks/results_v2").glob("*.json"), *Path("benchmarks/results_v3").glob("*.json")]:
         txt = p.read_text(encoding="utf-8")
         for m in leak_pat.finditer(txt):
             leaks.append((p.name, m.group(0)))
