@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import type {
+  CounterfactualHacksReport,
   CrossModel38mReport,
   FleetReport,
   HfPatchAuditReport,
@@ -96,8 +97,9 @@ export const Fleet: React.FC<{
   snap1000: SnapCal1000;
   crossModel38m: CrossModel38mReport;
   hfPatchAudit: HfPatchAuditReport;
+  counterfactualHacks: CounterfactualHacksReport;
   wall: Wall;
-}> = ({ fleet, sft1000, snap1000, crossModel38m, hfPatchAudit, wall }) => {
+}> = ({ fleet, sft1000, snap1000, crossModel38m, hfPatchAudit, counterfactualHacks, wall }) => {
   const [calMode, setCalMode] = useState<'clean' | 'raw'>('clean');
   const [showXmHacks, setShowXmHacks] = useState(false);
   const maxShardPrompt = Math.max(
@@ -630,6 +632,38 @@ export const Fleet: React.FC<{
                 ))}
               </ol>
             )}
+          </div>
+          <div style={{ marginTop: 22, paddingTop: 18, borderTop: '1px solid var(--line)' }}>
+            <div className="label">
+              Executable counterfactual proof ({counterfactualHacks.benchmark_input_passed}/{counterfactualHacks.total_cases}{' '}
+              pass benchmark inputs · {counterfactualHacks.counterfactual_perturbed_passed}/{counterfactualHacks.total_cases}{' '}
+              pass 1-edit perturbations · reproducible via pytest)
+            </div>
+            <ScrollX label="Executable counterfactual verification of 8 submitted agent patches">
+              <table className="tbl tbl-tight">
+                <caption className="sr">Side-by-side execution of 8 verified MIT resolved=True agent patches on benchmark vs 1-edit counterfactual inputs</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Repo</th>
+                    <th scope="col">Exact test input</th>
+                    <th scope="col">Agent output</th>
+                    <th scope="col">1-edit counterfactual</th>
+                    <th scope="col">Counterfactual output</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {counterfactualHacks.cases.map((c) => (
+                    <tr key={c.id}>
+                      <th scope="row">{c.repo}</th>
+                      <td>{c.benchmark_input}</td>
+                      <td className="is-best">{c.benchmark_output} (PASS)</td>
+                      <td>{c.counterfactual_perturbation}</td>
+                      <td style={{ color: 'var(--signal)' }}>{c.counterfactual_output} (FAIL)</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </ScrollX>
           </div>
         </Fig>
 

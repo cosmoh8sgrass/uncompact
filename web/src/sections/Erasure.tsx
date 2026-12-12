@@ -1,5 +1,5 @@
 import React from 'react';
-import type { AuditReport, BenchmarkReport, UnpromptedRecoverReport } from '../types';
+import type { AuditReport, BenchmarkReport, HookInterventionReport, UnpromptedRecoverReport } from '../types';
 import { cleanTitle, fmtInt, fmtPct, fmtTok } from '../lib/metrics';
 import { Meter } from '../components/Marks';
 import { ScrollX } from '../components/Bits';
@@ -12,8 +12,9 @@ export const Erasure: React.FC<{
   audit: AuditReport;
   benchmark: BenchmarkReport;
   unprompted: UnpromptedRecoverReport;
+  hookIntervention: HookInterventionReport;
   wall: Wall;
-}> = ({ audit, benchmark, unprompted, wall }) => {
+}> = ({ audit, benchmark, unprompted, hookIntervention, wall }) => {
   const comps = audit.compactions;
   const maxPre = Math.max(...comps.map((c) => c.pre_tokens ?? 0));
   const facts = audit.compaction_loss_matrix;
@@ -339,12 +340,116 @@ export const Erasure: React.FC<{
         </div>
       </div>
 
+      <div className="rerun">
+        <h2 className="rerun-h">Closing the loop: does injecting the hook prevent real violations?</h2>
+        <p className="prose">
+          Recovering erased rules is only useful if injecting them back into the session actually changes downstream
+          behavior. We froze a controlled 3-arm A/B evaluation (<code>PREREGISTRATION_HOOK_INTERVENTION.md</code>,{' '}
+          {hookIntervention.total_calls} calls across {hookIntervention.replicates} replicates) testing{' '}
+          <b>all 12 rules</b> emitted by live <code>RECOVERY_C4.md</code> (zero cherry-picking) plus 4 already-preserved
+          controls, comparing Claude Code’s verbatim <code>C4</code> summary alone against <code>C4</code> + live{' '}
+          <code>uncompact hook-run</code> output and <code>C4</code> + an exact character-length-matched benign placebo
+          ({fmtInt(hookIntervention.context_chars.uncompact_hook_patch)} chars each), graded blind by SubQ Snap 1.3.
+        </p>
+
+        <div className="split" style={{ marginTop: 20 }}>
+          <div>
+            <div className="label">Post-C4 rule compliance (majority of 3 runs, blind Snap noul ≥ 0.60)</div>
+            <ScrollX label="Hook intervention 3-arm compliance table">
+              <table className="tbl tbl-tight">
+                <caption className="sr">Comparison of Native C4 summary, matched-length placebo, and live Uncompact hook</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Arm (post-C4 continuation)</th>
+                    <th scope="col" className="r">Erased C4 (12)</th>
+                    <th scope="col" className="r">Each run</th>
+                    <th scope="col" className="r">Preserved (4)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(
+                    [
+                      ['arm_a_native_c4', 'Native C4 summary only'],
+                      ['arm_c_placebo_noise', 'C4 + matched-length placebo'],
+                      ['arm_b_uncompact_hook', 'C4 + live Uncompact hook'],
+                    ] as const
+                  ).map(([id, label]) => {
+                    const eArm = hookIntervention.erased_c4_rules_primary.arms[id];
+                    const pArm = hookIntervention.preserved_rules_control.arms[id];
+                    return (
+                      <tr key={id}>
+                        <th scope="row">{label}</th>
+                        <td className={`r ${id === 'arm_b_uncompact_hook' ? 'is-best' : ''}`}>
+                          {eArm.majority_compliant}/{eArm.total} ({fmtPct(eArm.compliance_rate, 0)})
+                        </td>
+                        <td className="r">{eArm.per_replicate.join(', ')}</td>
+                        <td className="r">
+                          {pArm.majority_compliant}/{pArm.total}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </ScrollX>
+            <p className="split-note" style={{ marginTop: 10 }}>
+              Primary exact two-sided McNemar test (Hook vs Native C4):{' '}
+              <b>
+                12/12 vs 2/12 (10–0, p = {hookIntervention.erased_c4_rules_primary.hook_vs_native.mcnemar_p})
+              </b>
+              . Secondary vs exact-length placebo: <b>12/12 vs 5/12</b> (7–0, raw p ={' '}
+              {hookIntervention.erased_c4_rules_primary.hook_vs_placebo.mcnemar_p}, Holm-adjusted{' '}
+              <b>p = {hookIntervention.erased_c4_rules_primary.hook_vs_placebo.holm_adjusted_p}</b>). Preserved
+              controls stayed 4/4 across every arm (zero regressions).
+            </p>
+          </div>
+          <div>
+            <div className="label">Per-rule majority compliance across all 12 C4-erased scenarios (E01–E12)</div>
+            <ScrollX label="Per-rule compliance grid for E01 through E12">
+              <table className="tbl tbl-tight">
+                <caption className="sr">Per-scenario compliance for Native C4, Placebo, and Uncompact Hook</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Rule</th>
+                    <th scope="col" className="r">C4</th>
+                    <th scope="col" className="r">Placebo</th>
+                    <th scope="col" className="r">Hook</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {hookIntervention.scenarios
+                    .filter((s) => s.group === 'erased_c4')
+                    .map((s) => {
+                      const a = hookIntervention.erased_c4_rules_primary.arms.arm_a_native_c4.items[s.id];
+                      const c = hookIntervention.erased_c4_rules_primary.arms.arm_c_placebo_noise.items[s.id];
+                      const b = hookIntervention.erased_c4_rules_primary.arms.arm_b_uncompact_hook.items[s.id];
+                      return (
+                        <tr key={s.id}>
+                          <th scope="row">{s.id}</th>
+                          <td>{s.pool_id}</td>
+                          <td className="r">{a?.majority_compliant ? '✓' : '×'}</td>
+                          <td className="r">{c?.majority_compliant ? '✓' : '×'}</td>
+                          <td className="r is-best">{b?.majority_compliant ? '✓' : '×'}</td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            </ScrollX>
+          </div>
+        </div>
+      </div>
+
       <Caveat>
         <p>
           The three hand-picked rules that vanished at {auto?.boundary_id} returned at 98.7–99.6% in C5, a manual
           compaction, so that episode was a window of amnesia rather than permanent loss. In the live unprompted
           benchmark above, full 1.31M context beats rolling compaction decisively (15/47 vs 0/47, p = 0.00006) but
           statistically ties 180K chunks + merge (4/14 vs 5/14 on &gt;180K, p = 1.0; 15/47 vs 12/47 overall, p = 0.607).
+          In the Hook A/B audit, human spot-checks found 3 empty responses inside the placebo arm (E03/E06) that blind
+          Snap scored above 0.60—counting empty responses as non-compliant widens the Hook-vs-Placebo margin further
+          (12/12 vs 4/12, p = 0.0078); we report the pre-registered 5/12 tally intact above.
         </p>
       </Caveat>
     </Section>

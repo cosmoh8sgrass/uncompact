@@ -376,6 +376,7 @@ def export_all() -> None:
 
     # Final leak check across all exported files
     leak_pat = re.compile(r"(?:[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}|sk-ant-|ghp_|subq_|AKIA[0-9A-Z]{16})")
+    leak_allow = {"noreply@anthropic.com"}
     leaks = []
     for p in [
         *web_data.glob("*.json"),
@@ -389,6 +390,8 @@ def export_all() -> None:
     ]:
         txt = p.read_text(encoding="utf-8")
         for m in leak_pat.finditer(txt):
+            if m.group(0).lower() in leak_allow:
+                continue
             leaks.append((p.name, m.group(0)))
     print(f"[export] Post-export PII/secret scan: {len(leaks)} hits (redactor secondary scrubs: {redactor.summary().total_replacements})")
     if leaks:

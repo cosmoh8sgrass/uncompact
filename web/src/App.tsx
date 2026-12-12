@@ -6,10 +6,12 @@ import type {
   BenchmarkReport,
   BenchmarkV2,
   BenchmarkV3,
+  CounterfactualHacksReport,
   CrossModel38mReport,
   FleetReport,
   GoldItem,
   HfPatchAuditReport,
+  HookInterventionReport,
   SftAudit1000,
   SnapCal1000,
   UnpromptedRecoverReport,
@@ -38,6 +40,8 @@ import snap1000Data from './data/snap_cal_1000.json';
 import unpromptedData from './data/unprompted_recover.json';
 import crossModel38mData from './data/cross_model_38m.json';
 import hfPatchAuditData from './data/hf_patch_audit.json';
+import counterfactualHacksData from './data/counterfactual_hacks.json';
+import hookInterventionData from './data/hook_intervention.json';
 
 type Mode = 'light' | 'dark';
 
@@ -88,6 +92,8 @@ export function App() {
   const unprompted = unpromptedData as unknown as UnpromptedRecoverReport;
   const crossModel38m = crossModel38mData as unknown as CrossModel38mReport;
   const hfPatchAudit = hfPatchAuditData as unknown as HfPatchAuditReport;
+  const counterfactualHacks = counterfactualHacksData as unknown as CounterfactualHacksReport;
+  const hookIntervention = hookInterventionData as unknown as HookInterventionReport;
   const maxPromptTokens = Math.max(
     crossModel38m.max_prompt_tokens,
     ...sft1000.shards.map((s) => s.prompt_tokens),
@@ -266,13 +272,19 @@ export function App() {
       href: pageHref('benchmark'),
     },
     {
-      what: 'Seeded needles caught (~2.9M → 3.74M)',
-      value: `${sft1000.synthetic_overall_caught}/${sft1000.total_synthetic_needles} → ${crossModel38m.synthetic_overall_caught}/${crossModel38m.total_synthetic_needles}`,
-      href: pageHref('fleet'),
+      what: 'Post-C4 compliance: Native vs Hook (p = 0.002)',
+      value: `${hookIntervention.erased_c4_rules_primary.arms.arm_a_native_c4.majority_compliant}/12 → ${hookIntervention.erased_c4_rules_primary.arms.arm_b_uncompact_hook.majority_compliant}/12`,
+      href: pageHref('erasure'),
     },
     {
       what: 'Claude 3.7 vs 3.5 blind hacks (p = 0.0066)',
       value: `${crossModel38m.verified_fisher_tests.primary_c37_vs_c35.rate_ratio}× (${crossModel38m.verified_fisher_tests.primary_c37_vs_c35.m1_hits} vs ${crossModel38m.verified_fisher_tests.primary_c37_vs_c35.m2_hits})`,
+      href: pageHref('fleet'),
+      bad: true,
+    },
+    {
+      what: 'Counterfactual exec: benchmark vs 1-edit',
+      value: `${counterfactualHacks.benchmark_input_passed}/8 → ${counterfactualHacks.counterfactual_perturbed_passed}/8`,
       href: pageHref('fleet'),
       bad: true,
     },
@@ -509,7 +521,15 @@ export function App() {
                 </>
               )}
 
-              {page === 'erasure' && <Erasure audit={audit} benchmark={benchmark} unprompted={unprompted} wall={walls[0]} />}
+              {page === 'erasure' && (
+                <Erasure
+                  audit={audit}
+                  benchmark={benchmark}
+                  unprompted={unprompted}
+                  hookIntervention={hookIntervention}
+                  wall={walls[0]}
+                />
+              )}
               {page === 'benchmark' && (
                 <Benchmark benchmark={benchmark} v2={v2} v3={v3} goldItems={goldItems} wall={walls[1]} pick={goldPick} onPick={setGoldPick} />
               )}
@@ -520,6 +540,7 @@ export function App() {
                   snap1000={snap1000}
                   crossModel38m={crossModel38m}
                   hfPatchAudit={hfPatchAudit}
+                  counterfactualHacks={counterfactualHacks}
                   wall={walls[2]}
                 />
               )}
