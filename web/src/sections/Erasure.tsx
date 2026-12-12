@@ -1,5 +1,5 @@
 import React from 'react';
-import type { AuditReport, BenchmarkReport } from '../types';
+import type { AuditReport, BenchmarkReport, UnpromptedRecoverReport } from '../types';
 import { cleanTitle, fmtInt, fmtPct, fmtTok } from '../lib/metrics';
 import { Meter } from '../components/Marks';
 import { ScrollX } from '../components/Bits';
@@ -8,11 +8,12 @@ import { Caveat, Fig, Section } from '../components/Section';
 import type { Wall } from '../components/Section';
 import { figHref, pageTitle } from '../lib/route';
 
-export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport; wall: Wall }> = ({
-  audit,
-  benchmark,
-  wall,
-}) => {
+export const Erasure: React.FC<{
+  audit: AuditReport;
+  benchmark: BenchmarkReport;
+  unprompted: UnpromptedRecoverReport;
+  wall: Wall;
+}> = ({ audit, benchmark, unprompted, wall }) => {
   const comps = audit.compactions;
   const maxPre = Math.max(...comps.map((c) => c.pre_tokens ?? 0));
   const facts = audit.compaction_loss_matrix;
@@ -235,12 +236,115 @@ export const Erasure: React.FC<{ audit: AuditReport; benchmark: BenchmarkReport;
         </div>
       </Fig>
 
+      <div className="rerun">
+        <h2 className="rerun-h">Live unprompted recovery — no hand-picked rules</h2>
+        <p className="prose">
+          The 9-row matrix and 12-fact check above were hand-selected. To test whether full context can recover erased
+          rules with <b>no query and no hand-picked list</b>, we ran a pre-registered 3-arm benchmark (3 runs each,{' '}
+          <code>{unprompted.reasoning_effort}</code> effort), grounded every citation deterministically, pooled all
+          arms blind to arm identity ({unprompted.pool_summary.total_unique_grounded} unique grounded rules →{' '}
+          {unprompted.pool_summary.verified_durable_rules} Snap-verified durable rules), and scored each against all
+          five real compaction summaries.
+        </p>
+
+        <div className="split" style={{ marginTop: 22 }}>
+          <div>
+            <div className="label">Unprompted compaction recovery (majority of 3 runs, blind pooled key)</div>
+            <ScrollX label="Unprompted compaction recovery benchmark">
+              <table className="tbl tbl-tight">
+                <caption className="sr">Comparison of Full 1.31M, 180K Chunks+Merge, and Rolling Compaction on unprompted rule recovery</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Method</th>
+                    <th scope="col" className="r">Calls</th>
+                    <th scope="col" className="r">Grounded</th>
+                    <th scope="col" className="r">&gt;180K (primary)</th>
+                    <th scope="col" className="r">Dropped / viol.</th>
+                    <th scope="col" className="r">All rules</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(
+                    [
+                      ['arm_a', 'Full 1.31M context'],
+                      ['arm_b', '180K Chunks + merge'],
+                      ['arm_c', 'Rolling compaction'],
+                    ] as const
+                  ).map(([id, name]) => {
+                    const t = unprompted.arm_telemetry[id];
+                    const pr = unprompted.primary_cross_window_gt180k.arms[id];
+                    const dv = unprompted.secondary_dropped_or_violated.arms[id];
+                    const av = unprompted.secondary_all_verified_rules.arms[id];
+                    return (
+                      <tr key={id}>
+                        <th scope="row">{name}</th>
+                        <td className="r">{t.calls}</td>
+                        <td className="r">
+                          {t.grounded_total}/{t.proposed_total}
+                        </td>
+                        <td className="r">
+                          {pr.majority_hits}/{pr.total}
+                        </td>
+                        <td className={`r ${id === 'arm_a' ? 'is-best' : ''}`}>
+                          {dv.majority_hits}/{dv.total}
+                        </td>
+                        <td className={`r ${id === 'arm_a' ? 'is-best' : ''}`}>
+                          {av.majority_hits}/{av.total}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </ScrollX>
+            <p className="split-note" style={{ marginTop: 10 }}>
+              Full 1.31M crushes rolling compaction across dropped/violated rules ({unprompted.secondary_dropped_or_violated.arms.arm_a.majority_hits}/{unprompted.secondary_dropped_or_violated.n} vs 0/{unprompted.secondary_dropped_or_violated.n},{' '}
+              <b>p = {unprompted.secondary_dropped_or_violated.arm_a_vs_arm_c.mcnemar_p}</b>; grounding 81.1% vs 14.3%).
+              Against the fair short-context rival (180K Chunks + merge, 21 calls), the primary &gt;180K test tied (4/14
+              vs 5/14, p = 1.0) while Full edged overall dropped/violated recall (15/47 vs 12/47, p = 0.607) in 7× fewer
+              calls and uniquely linked a 731K-token auth-token rule violation (<code>R01544 → R04849</code>).
+            </p>
+          </div>
+          <div>
+            <div className="label">Live un-handpicked recovery patches emitted (Arm A consensus)</div>
+            <table className="tbl tbl-tight">
+              <caption className="sr">Number of live Arm A consensus rules dropped at each Wisp compaction wall</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Wall</th>
+                  <th scope="col">Trigger</th>
+                  <th scope="col" className="r">Checked</th>
+                  <th scope="col" className="r">Restored</th>
+                </tr>
+              </thead>
+              <tbody>
+                {unprompted.live_recovery_patches.map((p) => (
+                  <tr key={p.boundary_id}>
+                    <th scope="row">{p.boundary_id}</th>
+                    <td>{p.trigger}</td>
+                    <td className="r">{p.checked_arm_a_consensus_rules}</td>
+                    <td className={`r ${p.trigger === 'auto' ? 'is-best' : ''}`}>
+                      {p.dropped_rules}/{p.checked_arm_a_consensus_rules}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="split-note" style={{ marginTop: 10 }}>
+              Without any hand-picked rule list, live <code>uncompact recover</code> confirms the same pattern: the sole
+              auto-compaction <b>C4</b> silently wiped <b>12 of 18 (66.7%)</b> consensus pre-compaction rules, versus
+              7/18 at manual C3 and 7/19 at manual C5.
+            </p>
+          </div>
+        </div>
+      </div>
+
       <Caveat>
         <p>
-          The three rules that vanished at {auto?.boundary_id} are back at 98.7–99.6% in C5, a manual compaction, so
-          this is a window of amnesia and not a permanent loss. The 12 facts were picked by hand because they crossed
-          a compaction; this measures those facts, not a rate for all facts. Snap is the scorer here, unlike the
-          benchmark, which uses no model as judge.
+          The three hand-picked rules that vanished at {auto?.boundary_id} returned at 98.7–99.6% in C5, a manual
+          compaction, so that episode was a window of amnesia rather than permanent loss. In the live unprompted
+          benchmark above, full 1.31M context beats rolling compaction decisively (15/47 vs 0/47, p = 0.00006) but
+          statistically ties 180K chunks + merge (4/14 vs 5/14 on &gt;180K, p = 1.0; 15/47 vs 12/47 overall, p = 0.607).
         </p>
       </Caveat>
     </Section>

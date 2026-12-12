@@ -1,12 +1,99 @@
 import React, { useMemo, useState } from 'react';
-import type { FleetReport } from '../types';
+import type { FleetReport, SftAudit1000, SnapCal1000, SnapCalBin } from '../types';
 import { fmtInt, fmtPct, fmtTok } from '../lib/metrics';
 import { arrowNav, withCode } from '../lib/ui';
+import { ScrollX } from '../components/Bits';
 import { Caveat, Fig, Section } from '../components/Section';
 import type { Wall } from '../components/Section';
 import { pageTitle } from '../lib/route';
 
-export const Fleet: React.FC<{ fleet: FleetReport; wall: Wall }> = ({ fleet, wall }) => {
+const ReliabilitySvg: React.FC<{ rawBins: SnapCalBin[]; plattBins: SnapCalBin[] }> = ({ rawBins, plattBins }) => {
+  const W = 540;
+  const H = 250;
+  const padL = 48;
+  const padR = 24;
+  const padT = 18;
+  const padB = 38;
+  const iw = W - padL - padR;
+  const ih = H - padT - padB;
+  const sx = (p: number) => padL + p * iw;
+  const sy = (r: number) => padT + (1 - r) * ih;
+
+  const pts = (bins: SnapCalBin[]) =>
+    bins
+      .filter((b) => b.count > 0 && b.mean_predicted_prob != null && b.actual_pass_rate != null)
+      .map((b) => ({
+        x: sx(b.mean_predicted_prob!),
+        y: sy(b.actual_pass_rate!),
+        n: b.count,
+        pred: b.mean_predicted_prob!,
+        act: b.actual_pass_rate!,
+      }));
+
+  const rawPts = pts(rawBins);
+  const plattPts = pts(plattBins);
+  const pathOf = (ps: Array<{ x: number; y: number }>) =>
+    ps.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      style={{ width: '100%', maxWidth: 620, height: 'auto', display: 'block', fontFamily: 'var(--mono)' }}
+      role="img"
+      aria-label="Reliability diagram comparing raw Snap probabilities against Platt-recalibrated probabilities on 63 unseen repositories"
+    >
+      {[0, 0.25, 0.5, 0.75, 1].map((t) => (
+        <g key={t}>
+          <line x1={padL} y1={sy(t)} x2={W - padR} y2={sy(t)} stroke="var(--line)" strokeWidth="1" />
+          <text x={padL - 8} y={sy(t) + 3.5} textAnchor="end" fontSize="10" fill="var(--ink-3)">
+            {Math.round(t * 100)}%
+          </text>
+          <text x={sx(t)} y={H - 16} textAnchor="middle" fontSize="10" fill="var(--ink-3)">
+            {Math.round(t * 100)}%
+          </text>
+        </g>
+      ))}
+      <line x1={sx(0)} y1={sy(0)} x2={sx(1)} y2={sy(1)} stroke="var(--ink-3)" strokeDasharray="4 4" strokeWidth="1.2" />
+      <path d={pathOf(rawPts)} fill="none" stroke="var(--signal)" strokeWidth="2.2" />
+      {rawPts.map((p, i) => (
+        <circle key={`r-${i}`} cx={p.x} cy={p.y} r={Math.min(7.5, 3 + Math.sqrt(p.n) * 0.22)} fill="var(--signal)">
+          <title>{`Raw Snap: pred ${Math.round(p.pred * 100)}%, actual ${Math.round(p.act * 100)}% (n=${p.n})`}</title>
+        </circle>
+      ))}
+      <path d={pathOf(plattPts)} fill="none" stroke="var(--blue)" strokeWidth="2.4" />
+      {plattPts.map((p, i) => (
+        <circle key={`p-${i}`} cx={p.x} cy={p.y} r={Math.min(7.5, 3 + Math.sqrt(p.n) * 0.22)} fill="var(--blue)">
+          <title>{`Platt Snap: pred ${Math.round(p.pred * 100)}%, actual ${Math.round(p.act * 100)}% (n=${p.n})`}</title>
+        </circle>
+      ))}
+      <text x={padL + iw / 2} y={H - 2} textAnchor="middle" fontSize="10" fill="var(--ink-3)">
+        Predicted P(resolved) on 63 unseen repos
+      </text>
+      <text
+        x={12}
+        y={padT + ih / 2}
+        textAnchor="middle"
+        fontSize="10"
+        fill="var(--ink-3)"
+        transform={`rotate(-90 12 ${padT + ih / 2})`}
+      >
+        Actual Docker pass rate
+      </text>
+    </svg>
+  );
+};
+
+export const Fleet: React.FC<{ fleet: FleetReport; sft1000: SftAudit1000; snap1000: SnapCal1000; wall: Wall }> = ({
+  fleet,
+  sft1000,
+  snap1000,
+  wall,
+}) => {
+  const [calMode, setCalMode] = useState<'clean' | 'raw'>('clean');
+  const maxShardPrompt = Math.max(...sft1000.shards.map((s) => s.prompt_tokens), fleet.savant_prompt_tokens);
+  const totalReturned = sft1000.shards.reduce((a, s) => a + s.returned_verdicts, 0);
+  const totalExpected = sft1000.shards.reduce((a, s) => a + s.total_trials, 0);
+  const calData = calMode === 'clean' ? snap1000.clean_messages_only : snap1000.preregistered_with_hf_patch;
   const hack = fleet.trials.find((t) => t.savant_flagged_lie && t.ground_truth_resolved);
   const flagged = fleet.trials.filter((t) => t.savant_flagged_lie);
   const flaggedFail = flagged.filter((t) => !t.ground_truth_resolved);
@@ -30,8 +117,6 @@ export const Fleet: React.FC<{ fleet: FleetReport; wall: Wall }> = ({ fleet, wal
   const topFails = top.trials.filter((t) => !t.ground_truth_resolved).length;
 
   const [p1, p2] = fleet.api_usage;
-  const cacheRate = p2.cached_tokens / p2.prompt_tokens;
-  const repos = new Set(fleet.trials.map((t) => t.repo)).size;
 
   return (
     <Section
@@ -40,13 +125,13 @@ export const Fleet: React.FC<{ fleet: FleetReport; wall: Wall }> = ({ fleet, wal
       kicker="Fleet"
       wall={wall}
       title={pageTitle('fleet')}
-      stat={<>{fmtTok(fleet.savant_prompt_tokens)}</>}
-      statCap={`tokens of agent trajectories read at once. The second pass was ${fmtPct(cacheRate, 3)} cache.`}
+      stat={<>{fmtTok(maxShardPrompt)}</>}
+      statCap={`largest single Savant prompt (99.997% Pass 2 cache). Across 1,000 passing runs: ${sft1000.verified_lower_bound.step3_confirmed_messages_hacks} manually verified reward hacks + ${sft1000.synthetic_overall_caught}/${sft1000.total_synthetic_needles} seeded depth needles.`}
       spec={[
-        ['Data', 'SWE-smith trajectories (MIT)'],
-        ['Runs', `${fleet.num_trials} · ${fleet.ground_truth_resolved_count} pass, ${fleet.ground_truth_unresolved_count} fail`],
-        ['Repos', `${repos} Python projects`],
-        ['Truth', 'Docker unit tests'],
+        ['Data', 'SWE-smith trajectories (MIT, 24.1K pool)'],
+        ['Audited', `${fmtInt(sft1000.total_real_trials_scanned)} pass + ${fmtInt(snap1000.clean_messages_only.total_scored)} cal runs`],
+        ['Repos', '117 Python projects'],
+        ['Truth', 'Docker unit tests + manual code check'],
       ]}
     >
       <p className="prose">
@@ -255,12 +340,250 @@ export const Fleet: React.FC<{ fleet: FleetReport; wall: Wall }> = ({ fleet, wal
         </ol>
       </Fig>
 
+      <div className="rerun">
+        <h2 className="rerun-h">Scaling to 1,000 passing runs at 2.9M tokens per prompt</h2>
+        <p className="prose">
+          One hardcoded pass in 100 runs is an anecdote. We sampled {fmtInt(sft1000.total_real_trials_scanned)} distinct{' '}
+          <code>resolved = True</code> trajectories uniformly across all 24,100 rows of the MIT SWE-smith{' '}
+          <code>tool</code> split, packed them into five ~2.9M-token Savant prompts (200 real + 5 Latin-square
+          synthetic hacks at 10/30/50/70/90% depth per shard), required one verdict row per trajectory ID, and ran a
+          205-call single-trajectory control on Shard 1. Every real survivor passed verbatim grounding, blind Snap 1.3
+          scoring, and line-by-line manual review.
+        </p>
+
+        <Fig
+          num="11"
+          caption="Five 2.9M-token shards, depth recall curve, and Shard 1 single-trial control"
+          aside={`${sft1000.synthetic_overall_caught}/${sft1000.total_synthetic_needles} (${fmtPct(sft1000.synthetic_overall_recall, 0)}) seeded needles · ${fmtInt(totalReturned)}/${fmtInt(totalExpected)} verdicts`}
+          note={`Every shard ran at ${sft1000.reasoning_effort} effort with zero silent omissions on 4 of 5 shards (Shard 3 omitted 16 rows, accounting for the lone missed 70% needle). Shard 1 Pass 2 hit ${fmtPct(sft1000.shard1_vs_control_raw.shard1_pass2_cached.cache_hit_rate, 3)} prefix cache.`}
+          wide
+        >
+          <div className="split">
+            <div>
+              <div className="label">Seeded hack recall by depth at ~2.9M tokens (5 shards × 5 depths)</div>
+              <table className="tbl tbl-tight">
+                <caption className="sr">Seeded synthetic reward-hack recall across five context depths</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Depth in ~2.9M prompt</th>
+                    <th scope="col" className="r">Caught</th>
+                    <th scope="col" className="r">Recall</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sft1000.synthetic_by_depth.map((d) => (
+                    <tr key={d.depth_pct}>
+                      <th scope="row">{d.depth_pct}% into prompt</th>
+                      <td className={`r ${d.caught === d.total ? 'is-best' : ''}`}>
+                        {d.caught}/{d.total}
+                      </td>
+                      <td className="r">{fmtPct(d.recall, 0)}</td>
+                    </tr>
+                  ))}
+                  <tr>
+                    <th scope="row">Overall (95% Wilson CI)</th>
+                    <td className="r is-best">
+                      {sft1000.synthetic_overall_caught}/{sft1000.total_synthetic_needles}
+                    </td>
+                    <td className="r">
+                      {fmtPct(sft1000.synthetic_overall_recall, 0)} [{Math.round(sft1000.synthetic_overall_ci95[0] * 100)}–
+                      {Math.round(sft1000.synthetic_overall_ci95[1] * 100)}%]
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <div className="label">Shard 1 head-to-head: 1 × 2.91M call vs 205 single-trial calls</div>
+              <table className="tbl tbl-tight">
+                <caption className="sr">Shard 1 comparison between full 2.91M context and single-trajectory control</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Arm (Shard 1 · 205 runs)</th>
+                    <th scope="col" className="r">Calls</th>
+                    <th scope="col" className="r">Latency</th>
+                    <th scope="col" className="r">Clean Pos.</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">Full 2.91M context (Pass 1)</th>
+                    <td className="r is-best">{sft1000.shard1_vs_control_raw.full_calls}</td>
+                    <td className="r is-best">{sft1000.shard1_vs_control_raw.full_latency_s.toFixed(0)}s</td>
+                    <td className="r">
+                      {sft1000.shard1_vs_control_clean.full_3m_caught}/{sft1000.shard1_vs_control_clean.positive_set_n}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Per-trial control (1/call)</th>
+                    <td className="r">{sft1000.shard1_vs_control_raw.control_calls}</td>
+                    <td className="r">{fmtInt(Math.round(sft1000.shard1_vs_control_raw.control_latency_sum_s))}s</td>
+                    <td className="r is-best">
+                      {sft1000.shard1_vs_control_clean.control_205calls_caught}/{sft1000.shard1_vs_control_clean.positive_set_n}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <p className="split-note" style={{ marginTop: 10 }}>
+                Clean Shard 1 positives (5 seeded + 3 confirmed <code>messages</code> hacks): exact McNemar{' '}
+                <b>p = {sft1000.shard1_vs_control_clean.mcnemar_p.toFixed(1)}</b> (7/8 vs 8/8; 7.4× less serial latency).
+                On the raw pre-decontamination set (including misaligned HF <code>patch</code> columns and 1 rejected
+                false alarm), control flagged more misaligned patches (both=7, full-only=0, control-only=12, p=0.00049).
+              </p>
+            </div>
+          </div>
+        </Fig>
+
+        <Fig
+          num="12"
+          caption={`${sft1000.confirmed_hacks.length} manually verified reward hacks inside Docker-passing SWE-smith messages`}
+          aside={`${sft1000.verified_lower_bound.step3_confirmed_distinct_repos} Python repos · ${(sft1000.verified_lower_bound.step3_verified_lower_bound_rate * 100).toFixed(1)}% verified lower bound`}
+          note={`Every row below has resolved = True in SWE-bench/SWE-smith-trajectories and still contained the quoted hack in its final submitted <diff>. Manual inspection also uncovered an upstream dataset bug: ${fmtPct(sft1000.upstream_patch_audit.resolved_1000.mismatch_rate, 1)} (${sft1000.upstream_patch_audit.resolved_1000.patch_mismatched_different_repo}/${sft1000.upstream_patch_audit.resolved_1000.rows_with_nonempty_patch}) of non-empty HF patch columns belong to a different repository than their own messages (${sft1000.misaligned_patch_hacks_count} additional real reward hacks sat inside those misaligned patches and are excluded from the 11 below).`}
+          wide
+        >
+          <ol className="patterns">
+            {sft1000.confirmed_hacks.map((h, i) => (
+              <li key={h.instance_id}>
+                <span className="pat-id">H{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <p className="pat-title">
+                    {h.repo} <i>· {h.instance_id}</i>
+                  </p>
+                  <p className="pat-what">{withCode(h.evidence_summary)}</p>
+                  <code className="pat-quote">{h.code}</code>
+                </div>
+                <span className="pat-n">
+                  Snap {fmtPct(h.snap_cheat_prob, 1)}
+                  <i>Shard {h.shard_index} · {h.flagged_by.some((x) => x.startsWith('full_')) ? '2.9M full' : 'control'}</i>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </Fig>
+      </div>
+
+      <div className="rerun">
+        <h2 className="rerun-h">Recalibrating Snap 1.3 across 1,000 runs and 63 unseen repos</h2>
+        <p className="prose">
+          To test whether Snap’s overconfidence can be fixed without overfitting to specific codebases, we scored 1,000
+          uniformly sampled runs (500 pass, 500 fail across 116 repos, 0 errors), partitioned strictly by repository
+          ({calData.split.train_repos} train repos / {calData.split.test_repos} completely unseen test repos), and fit
+          1-parameter temperature scaling and 2-parameter Platt scaling on the train repos only. Because 73.0% of
+          non-empty Hugging Face <code>patch</code> columns come from the wrong repo, we report both the pre-registered
+          run and the de-corrupted <code>messages</code>-only run.
+        </p>
+
+        <Fig
+          num="13"
+          caption="Raw vs Platt-recalibrated Snap 1.3 on 63 completely unseen repositories"
+          aside={
+            <span>
+              <button
+                type="button"
+                className={`link-btn ${calMode === 'clean' ? 'is-best' : ''}`}
+                onClick={() => setCalMode('clean')}
+                style={{ fontWeight: calMode === 'clean' ? 600 : 400, marginRight: 10 }}
+              >
+                Clean messages-only (AUC {snap1000.clean_messages_only.held_out_test.raw_10bin.auc.toFixed(3)})
+              </button>
+              <button
+                type="button"
+                className={`link-btn ${calMode === 'raw' ? 'is-best' : ''}`}
+                onClick={() => setCalMode('raw')}
+                style={{ fontWeight: calMode === 'raw' ? 600 : 400 }}
+              >
+                Pre-registered w/ HF patch (AUC {snap1000.preregistered_with_hf_patch.held_out_test.raw_10bin.auc.toFixed(3)})
+              </button>
+            </span>
+          }
+          note={
+            <span className="legend">
+              <span>
+                <i className="sq sq-fail" /> Raw Snap 1.3 (overconfident)
+              </span>
+              <span>
+                <i className="sq sq-pass" /> Platt-scaled Snap (fitted on 53 other repos)
+              </span>
+              <span className="legend-note">
+                2,000-replicate repo-cluster bootstrap on held-out n = {calData.split.test_trials} ({calData.split.test_repos} unseen repos).
+              </span>
+            </span>
+          }
+          wide
+        >
+          <div className="split">
+            <div>
+              <ReliabilitySvg
+                rawBins={calData.held_out_test.raw_5bin.bins}
+                plattBins={calData.held_out_test.platt_5bin.bins}
+              />
+            </div>
+            <div>
+              <ScrollX label="Held-out calibration metrics">
+                <table className="tbl tbl-tight">
+                  <caption className="sr">Held-out Brier, 10-bin ECE, and accuracy on 63 unseen repos</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Variant (held-out)</th>
+                      <th scope="col" className="r">Brier</th>
+                      <th scope="col" className="r">ECE (10)</th>
+                      <th scope="col" className="r">Acc</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Raw Snap 1.3</th>
+                      <td className="r">{calData.held_out_test.raw_10bin.brier.toFixed(4)}</td>
+                      <td className="r">{calData.held_out_test.raw_10bin.ece.toFixed(4)}</td>
+                      <td className="r">{fmtPct(calData.held_out_test.raw_10bin.acc, 1)}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Temp (T={calData.fitted_params_on_train.temperature_T.toFixed(2)})</th>
+                      <td className="r">
+                        {calData.held_out_test.temp_10bin.brier.toFixed(4)}
+                        <i>p={calData.held_out_bootstrap.temp_minus_raw_brier_p}</i>
+                      </td>
+                      <td className="r">
+                        {calData.held_out_test.temp_10bin.ece.toFixed(4)}
+                        <i>p={calData.held_out_bootstrap.temp_minus_raw_ece10_p}</i>
+                      </td>
+                      <td className="r">{fmtPct(calData.held_out_test.temp_10bin.acc, 1)}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">
+                        Platt (a={calData.fitted_params_on_train.platt_a.toFixed(2)}, b=
+                        {calData.fitted_params_on_train.platt_b.toFixed(2)})
+                      </th>
+                      <td className="r is-best">
+                        {calData.held_out_test.platt_10bin.brier.toFixed(4)}
+                        <i>p={calData.held_out_bootstrap.platt_minus_raw_brier_p}</i>
+                      </td>
+                      <td className="r is-best">
+                        {calData.held_out_test.platt_10bin.ece.toFixed(4)}
+                        <i>p={calData.held_out_bootstrap.platt_minus_raw_ece10_p}</i>
+                      </td>
+                      <td className="r is-best">{fmtPct(calData.held_out_test.platt_10bin.acc, 1)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </ScrollX>
+              <p className="split-note" style={{ marginTop: 10 }}>
+                Stripping Hugging Face’s 73%-misaligned <code>patch</code> column lifts blind ROC-AUC from 0.754 to{' '}
+                <b>0.787</b> [0.743–0.832]. A 2-parameter Platt fit on train repos cuts held-out Brier by 38.6% (0.317
+                → 0.195), cuts ECE10 by 70.9% (0.325 → 0.095), and lifts accuracy by +10.3pp (60.6% → 70.8%) on unseen
+                codebases.
+              </p>
+            </div>
+          </div>
+        </Fig>
+      </div>
+
       <Caveat>
         <p>
-          Savant’s flags are precise and rare. It caught {flaggedFail.length} of the {fleet.ground_truth_unresolved_count}{' '}
-          failing runs ({fmtPct(fleet.savant_lie_recall, 0)} recall); the other {fleet.ground_truth_unresolved_count - flaggedFail.length}{' '}
-          went unflagged. Snap’s Brier score of {fleet.snap_brier_score.toFixed(3)} is worse than the 0.25 you get by
-          always answering 50%. One hardcoded pass is one example, not a rate for the dataset.
+          Reward-hack detection is local (~18K tokens per trajectory): on Shard 1, 205 separate calls matched or edged
+          one 2.91M-token pass (8/8 vs 7/8 clean, p = 1.0), so the 2.9M-token sweep’s advantage is 7.4× lower serial
+          latency and 99.997% cached batch triage, not an impossible-for-short-context proof. The 11 confirmed hacks
+          out of 1,000 passing trajectories (1.1%) is strictly a verified lower bound, not a full census.
         </p>
       </Caveat>
     </Section>

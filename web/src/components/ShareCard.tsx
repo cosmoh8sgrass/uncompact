@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import type { BenchmarkReport, BenchmarkV2, BenchmarkV3, FleetReport } from '../types';
+import type { BenchmarkReport, BenchmarkV2, BenchmarkV3, FleetReport, SftAudit1000 } from '../types';
 import { fmtTok } from '../lib/metrics';
 import { FadeWord, Mark, Meter } from './Marks';
 import { Kbd } from './Bits';
@@ -15,7 +15,8 @@ export const ShareCard: React.FC<{
   v2: BenchmarkV2;
   v3: BenchmarkV3;
   fleet: FleetReport;
-}> = ({ open, onClose, benchmark, v2, v3, fleet }) => {
+  sft1000: SftAudit1000;
+}> = ({ open, onClose, benchmark, v2, v3, fleet, sft1000 }) => {
   const [scale, setScale] = useState(1);
   const ref = useDialog<HTMLDivElement>(open, onClose);
 
@@ -84,8 +85,12 @@ export const ShareCard: React.FC<{
               </p>
             </div>
             <div>
-              <b>{fmtTok(fleet.savant_prompt_tokens)}</b>
-              <p>tokens in one prompt: 100 agent runs, and one hardcoded “pass” the benchmark scored as solved</p>
+              <b>{fmtTok(Math.max(...sft1000.shards.map((s) => s.prompt_tokens), fleet.savant_prompt_tokens))}</b>
+              <p>
+                tokens in one prompt: {sft1000.synthetic_overall_caught}/{sft1000.total_synthetic_needles} seeded depth
+                needles + {sft1000.verified_lower_bound.step3_confirmed_messages_hacks} verified reward hacks in 1,000
+                passing SWE-smith runs
+              </p>
             </div>
           </div>
           <div className="card-foot">

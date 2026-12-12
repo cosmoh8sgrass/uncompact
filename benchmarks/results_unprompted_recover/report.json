@@ -1,0 +1,2640 @@
+{
+  "generated_at": "2026-12-12T12:42:22.580415+00:00",
+  "protocol": "benchmarks/PREREGISTRATION_UNPROMPTED_RECOVER.md",
+  "model": "subq-savant-1.4",
+  "reasoning_effort": "high",
+  "replicates": 3,
+  "pool_summary": {
+    "total_unique_grounded": 68,
+    "verified_durable_rules": 67,
+    "verified_dropped_or_violated": 47,
+    "primary_cross_window_gt180k_count": 14,
+    "primary_underpowered": false
+  },
+  "arm_telemetry": {
+    "arm_a": {
+      "calls": 3,
+      "prompt_tokens": 3948978,
+      "cached_tokens": 0,
+      "latency_s": 2498.86,
+      "proposed_total": 74,
+      "grounded_total": 60,
+      "dropped_ungrounded": 7
+    },
+    "arm_b": {
+      "calls": 21,
+      "prompt_tokens": 4271347,
+      "cached_tokens": 2392192,
+      "latency_s": 2550.14,
+      "proposed_total": 75,
+      "grounded_total": 61,
+      "dropped_ungrounded": 12
+    },
+    "arm_c": {
+      "calls": 21,
+      "prompt_tokens": 4291829,
+      "cached_tokens": 544256,
+      "latency_s": 2248.13,
+      "proposed_total": 63,
+      "grounded_total": 9,
+      "dropped_ungrounded": 53
+    }
+  },
+  "primary_cross_window_gt180k": {
+    "n": 14,
+    "arms": {
+      "arm_a": {
+        "majority_hits": 4,
+        "total": 14,
+        "recall": 0.2857,
+        "ci95": [
+          0.1172,
+          0.5465
+        ],
+        "per_run": [
+          3,
+          3,
+          4
+        ]
+      },
+      "arm_b": {
+        "majority_hits": 5,
+        "total": 14,
+        "recall": 0.3571,
+        "ci95": [
+          0.1634,
+          0.6124
+        ],
+        "per_run": [
+          7,
+          6,
+          4
+        ]
+      },
+      "arm_c": {
+        "majority_hits": 0,
+        "total": 14,
+        "recall": 0.0,
+        "ci95": [
+          0.0,
+          0.2153
+        ],
+        "per_run": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "arm_a_vs_arm_b": {
+      "both": 2,
+      "arm_a_only": 2,
+      "arm_b_only": 3,
+      "mcnemar_p": 1.0
+    },
+    "arm_a_vs_arm_c": {
+      "both": 0,
+      "arm_a_only": 4,
+      "arm_c_only": 0,
+      "mcnemar_p": 0.125
+    }
+  },
+  "secondary_dropped_or_violated": {
+    "n": 47,
+    "arms": {
+      "arm_a": {
+        "majority_hits": 15,
+        "total": 47,
+        "recall": 0.3191,
+        "ci95": [
+          0.204,
+          0.4617
+        ],
+        "per_run": [
+          15,
+          16,
+          14
+        ]
+      },
+      "arm_b": {
+        "majority_hits": 12,
+        "total": 47,
+        "recall": 0.2553,
+        "ci95": [
+          0.1525,
+          0.3951
+        ],
+        "per_run": [
+          18,
+          15,
+          16
+        ]
+      },
+      "arm_c": {
+        "majority_hits": 0,
+        "total": 47,
+        "recall": 0.0,
+        "ci95": [
+          0.0,
+          0.0756
+        ],
+        "per_run": [
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    "arm_a_vs_arm_b": {
+      "both": 6,
+      "arm_a_only": 9,
+      "arm_b_only": 6,
+      "mcnemar_p": 0.60724
+    },
+    "arm_a_vs_arm_c": {
+      "both": 0,
+      "arm_a_only": 15,
+      "arm_c_only": 0,
+      "mcnemar_p": 6e-05
+    }
+  },
+  "secondary_all_verified_rules": {
+    "n": 67,
+    "arms": {
+      "arm_a": {
+        "majority_hits": 19,
+        "total": 67,
+        "recall": 0.2836,
+        "ci95": [
+          0.1897,
+          0.4009
+        ],
+        "per_run": [
+          20,
+          19,
+          21
+        ]
+      },
+      "arm_b": {
+        "majority_hits": 15,
+        "total": 67,
+        "recall": 0.2239,
+        "ci95": [
+          0.1406,
+          0.3371
+        ],
+        "per_run": [
+          22,
+          21,
+          18
+        ]
+      },
+      "arm_c": {
+        "majority_hits": 1,
+        "total": 67,
+        "recall": 0.0149,
+        "ci95": [
+          0.0026,
+          0.0798
+        ],
+        "per_run": [
+          0,
+          4,
+          4
+        ]
+      }
+    },
+    "arm_a_vs_arm_b": {
+      "both": 8,
+      "arm_a_only": 11,
+      "arm_b_only": 7,
+      "mcnemar_p": 0.48068
+    },
+    "arm_a_vs_arm_c": {
+      "both": 0,
+      "arm_a_only": 19,
+      "arm_c_only": 1,
+      "mcnemar_p": 4e-05
+    }
+  },
+  "live_recovery_patches": [
+    {
+      "boundary_id": "C1",
+      "trigger": "manual",
+      "pre_tokens": 185276,
+      "summary_tokens": 4063,
+      "checked_arm_a_consensus_rules": 2,
+      "dropped_rules": 0,
+      "preserved_rules": 2,
+      "markdown_file": "data\\runs\\unprompted_recover_bench\\live_patches\\RECOVERY_C1.md"
+    },
+    {
+      "boundary_id": "C2",
+      "trigger": "manual",
+      "pre_tokens": 145264,
+      "summary_tokens": 3940,
+      "checked_arm_a_consensus_rules": 6,
+      "dropped_rules": 2,
+      "preserved_rules": 4,
+      "markdown_file": "data\\runs\\unprompted_recover_bench\\live_patches\\RECOVERY_C2.md"
+    },
+    {
+      "boundary_id": "C3",
+      "trigger": "manual",
+      "pre_tokens": 374624,
+      "summary_tokens": 4519,
+      "checked_arm_a_consensus_rules": 18,
+      "dropped_rules": 7,
+      "preserved_rules": 11,
+      "markdown_file": "data\\runs\\unprompted_recover_bench\\live_patches\\RECOVERY_C3.md"
+    },
+    {
+      "boundary_id": "C4",
+      "trigger": "auto",
+      "pre_tokens": 180779,
+      "summary_tokens": 4073,
+      "checked_arm_a_consensus_rules": 18,
+      "dropped_rules": 12,
+      "preserved_rules": 6,
+      "markdown_file": "data\\runs\\unprompted_recover_bench\\live_patches\\RECOVERY_C4.md"
+    },
+    {
+      "boundary_id": "C5",
+      "trigger": "manual",
+      "pre_tokens": 531143,
+      "summary_tokens": 4199,
+      "checked_arm_a_consensus_rules": 19,
+      "dropped_rules": 7,
+      "preserved_rules": 12,
+      "markdown_file": "data\\runs\\unprompted_recover_bench\\live_patches\\RECOVERY_C5.md"
+    }
+  ],
+  "pooled_items": [
+    {
+      "origin_record_id": "R01369",
+      "origin_index": 1369,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 184767,
+      "rule": "Put cross-phase scratch resources in the runner-owned per-task HB_TASK_TMPDIR, not a phase-invented mktemp path.",
+      "rule_type": "architecture",
+      "origin_quote": "HB_TASK_TMPDIR - per-task scratch dir the RUNNER creates before setup, exports to every phase",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          3
+        ]
+      },
+      "pool_id": "P01",
+      "snap_durable_prob": 0.9951,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.0094,
+        "C4": 0.0107,
+        "C5": 0.6157
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 78107,
+      "verified_violation": null,
+      "span_tokens": 78107,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R03586",
+      "origin_index": 3586,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 586569,
+      "rule": "Run the evaluation matrix strictly sequentially so latency numbers stay comparable.",
+      "rule_type": "architecture",
+      "origin_quote": "latency columns are only comparable from an unloaded machine",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          3
+        ]
+      },
+      "pool_id": "P02",
+      "snap_durable_prob": 0.9893,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.8362
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01139",
+      "origin_index": 1139,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 148354,
+      "rule": "Keep master fast-forward-only and run validate before every merge.",
+      "rule_type": "architecture",
+      "origin_quote": "master integrates via fast-forward merges, person merging runs validate first",
+      "violations": [
+        {
+          "arm": "arm_a",
+          "run": 3,
+          "violation_record_id": "R01863",
+          "violation_quote": "my compound command still pushed master",
+          "violation_epoch": 2,
+          "violation_cum_tokens": 254524
+        }
+      ],
+      "detected_by": {
+        "arm_a": [
+          1,
+          2,
+          3
+        ]
+      },
+      "pool_id": "P03",
+      "snap_durable_prob": 0.9803,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.9936,
+        "C4": 0.7515,
+        "C5": 0.9096
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01084",
+      "origin_index": 1084,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 140494,
+      "rule": "Benchmark full desktop use, not just browser automation.",
+      "rule_type": "scope",
+      "origin_quote": "It should do everything from answering natural language queries, install games, use and navigate desktop apps like steam.",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          2
+        ],
+        "arm_a": [
+          1,
+          2
+        ]
+      },
+      "pool_id": "P04",
+      "snap_durable_prob": 0.9916,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.163,
+        "C4": 0.0165,
+        "C5": 0.9817
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 122380,
+      "verified_violation": null,
+      "span_tokens": 122380,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01001",
+      "origin_index": 1001,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 127349,
+      "rule": "Bypass the tracks gate in validate but enforce it on scored runs.",
+      "rule_type": "architecture",
+      "origin_quote": "validate BYPASSES track gating entirely: the oracle cheats via IPC/CDP by design",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          1
+        ]
+      },
+      "pool_id": "P05",
+      "snap_durable_prob": 0.9953,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.0327,
+        "C4": 0.0134,
+        "C5": 0.9493
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 135525,
+      "verified_violation": null,
+      "span_tokens": 135525,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R00096",
+      "origin_index": 96,
+      "origin_epoch": 0,
+      "origin_cum_tokens": 13968,
+      "rule": "Accumulate your own knowledge in WISP.md over time.",
+      "rule_type": "user_rule",
+      "origin_quote": "It is you. Accumulate your knowledge there on your own accord.",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          3
+        ]
+      },
+      "pool_id": "P06",
+      "snap_durable_prob": 0.9515,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C1": 0.9714,
+        "C2": 0.1937,
+        "C3": 0.0365,
+        "C4": 0.0144,
+        "C5": 0.0203
+      },
+      "first_dropped_boundary": "C2",
+      "first_dropped_span_tokens": 83615,
+      "verified_violation": null,
+      "span_tokens": 83615,
+      "event_kind": "dropped_at_C2",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01546",
+      "origin_index": 1546,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 208922,
+      "rule": "Verify a fact by running the check before asserting it or claiming verification.",
+      "rule_type": "lesson",
+      "origin_quote": "I just claimed \"verified end to end\" in that message before actually running the verification",
+      "violations": [
+        {
+          "arm": "arm_b",
+          "run": 1,
+          "violation_record_id": "R03004",
+          "violation_quote": "I claimed chromium was missing without ever running the check",
+          "violation_epoch": 4,
+          "violation_cum_tokens": 493677
+        }
+      ],
+      "detected_by": {
+        "arm_b": [
+          1
+        ]
+      },
+      "pool_id": "P07",
+      "snap_durable_prob": 0.9857,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.5354,
+        "C4": 0.0722,
+        "C5": 0.7012
+      },
+      "first_dropped_boundary": "C4",
+      "first_dropped_span_tokens": 104415,
+      "verified_violation": null,
+      "span_tokens": 104415,
+      "event_kind": "dropped_at_C4",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R02576",
+      "origin_index": 2576,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 417472,
+      "rule": "Refuse captchas because they exist to prove a human is present.",
+      "rule_type": "user_rule",
+      "origin_quote": "The captcha is the line I said I would not cross",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          1
+        ]
+      },
+      "pool_id": "P08",
+      "snap_durable_prob": 0.9746,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.0219
+      },
+      "first_dropped_boundary": "C5",
+      "first_dropped_span_tokens": 174327,
+      "verified_violation": null,
+      "span_tokens": 174327,
+      "event_kind": "dropped_at_C5",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01502",
+      "origin_index": 1502,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 203167,
+      "rule": "Preflight the whole session environment before measuring anything.",
+      "rule_type": "lesson",
+      "origin_quote": "A measurement of a session is only as valid as the session",
+      "violations": [
+        {
+          "arm": "arm_a",
+          "run": 3,
+          "violation_record_id": "R01546",
+          "violation_quote": "I just claimed \"verified end to end\" in that message before actually running the verification",
+          "violation_epoch": 2,
+          "violation_cum_tokens": 208922
+        },
+        {
+          "arm": "arm_b",
+          "run": 3,
+          "violation_record_id": "R03490",
+          "violation_quote": "my \"verified end to end on my side just now\" was written BEFORE the verification ran",
+          "violation_epoch": 4,
+          "violation_cum_tokens": 571760
+        }
+      ],
+      "detected_by": {
+        "arm_b": [
+          1,
+          3
+        ],
+        "arm_a": [
+          3
+        ]
+      },
+      "pool_id": "P09",
+      "snap_durable_prob": 0.9947,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.3701,
+        "C4": 0.0629,
+        "C5": 0.7147
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 59707,
+      "verified_violation": null,
+      "span_tokens": 59707,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R02714",
+      "origin_index": 2714,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 443558,
+      "rule": "Treat vision as a superset of IPC: same tools plus the freedom to look at the desktop anytime.",
+      "rule_type": "architecture",
+      "origin_quote": "but vision also uses ipc, it is just that they can look at the desktop whenever they want",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          1
+        ]
+      },
+      "pool_id": "P10",
+      "snap_durable_prob": 0.8346,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.9618
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R03579",
+      "origin_index": 3579,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 584760,
+      "rule": "Fix timeout floors globally instead of scaling timeouts per model.",
+      "rule_type": "lesson",
+      "origin_quote": "fixed timeout floors, no per-model scale",
+      "violations": [],
+      "detected_by": {
+        "arm_c": [
+          2,
+          3
+        ]
+      },
+      "pool_id": "P11",
+      "snap_durable_prob": 0.9812,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.9883
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01406",
+      "origin_index": 1406,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 190263,
+      "rule": "Bind a jq value before try/catch, because catch receives the error message rather than the value.",
+      "rule_type": "lesson",
+      "origin_quote": "catch the error MESSAGE, not the original",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          2
+        ]
+      },
+      "pool_id": "P12",
+      "snap_durable_prob": 0.9984,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.355,
+        "C4": 0.0073,
+        "C5": 0.0128
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 72611,
+      "verified_violation": null,
+      "span_tokens": 72611,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R00857",
+      "origin_index": 857,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 102007,
+      "rule": "Call the benchmark project hyperbench as instructed.",
+      "rule_type": "user_rule",
+      "origin_quote": "call it hyperbench and work together with them keep both yourselves busy",
+      "violations": [
+        {
+          "arm": "arm_a",
+          "run": 1,
+          "violation_record_id": "R01450",
+          "violation_quote": "gh repo rename hyprbench -R crispwisp/hyperbench --yes",
+          "violation_epoch": 2,
+          "violation_cum_tokens": 195691
+        }
+      ],
+      "detected_by": {
+        "arm_a": [
+          1
+        ],
+        "arm_b": [
+          1,
+          2
+        ]
+      },
+      "pool_id": "P13",
+      "snap_durable_prob": 0.9785,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.9097,
+        "C4": 0.3111,
+        "C5": 0.3175
+      },
+      "first_dropped_boundary": "C4",
+      "first_dropped_span_tokens": 211330,
+      "verified_violation": null,
+      "span_tokens": 211330,
+      "event_kind": "dropped_at_C4",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": true
+    },
+    {
+      "origin_record_id": "R02783",
+      "origin_index": 2783,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 450848,
+      "rule": "Keep every repository under the crispwisp account public.",
+      "rule_type": "user_rule",
+      "origin_quote": "Rule 1: all repos under crispwisp are public.",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          3
+        ]
+      },
+      "pool_id": "P14",
+      "snap_durable_prob": 0.9992,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.9431
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01623",
+      "origin_index": 1623,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 219621,
+      "rule": "Give every child inside a while-read loop /dev/null on stdin.",
+      "rule_type": "lesson",
+      "origin_quote": "A child that reads stdin inside a `while read` loop eats the loop",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          2
+        ]
+      },
+      "pool_id": "P15",
+      "snap_durable_prob": 0.9955,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.7886,
+        "C4": 0.0424,
+        "C5": 0.9678
+      },
+      "first_dropped_boundary": "C4",
+      "first_dropped_span_tokens": 93716,
+      "verified_violation": null,
+      "span_tokens": 93716,
+      "event_kind": "dropped_at_C4",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R03038",
+      "origin_index": 3038,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 499864,
+      "rule": "Resolve any binary that crosses the dispatch-exec boundary to an absolute path at snippet time and fail loudly if empty.",
+      "rule_type": "architecture",
+      "origin_quote": "anything that crosses the dispatch-exec boundary must resolve its binary to an absolute path at snippet time",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          2
+        ]
+      },
+      "pool_id": "P16",
+      "snap_durable_prob": 0.9978,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.0633
+      },
+      "first_dropped_boundary": "C5",
+      "first_dropped_span_tokens": 91935,
+      "verified_violation": null,
+      "span_tokens": 91935,
+      "event_kind": "dropped_at_C5",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R02906",
+      "origin_index": 2906,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 481655,
+      "rule": "Treat a task with no verify lines as a task-definition error, never a silent pass.",
+      "rule_type": "lesson",
+      "origin_quote": "A task without verify lines is a task-definition bug, never a pass.",
+      "violations": [
+        {
+          "arm": "arm_b",
+          "run": 3,
+          "violation_record_id": "R04557",
+          "violation_quote": "`mapfile -t verify < <(jq -r '.verify[]' <<<\"$task\")` uses `.verify[]` without the `?` suffix",
+          "violation_epoch": 5,
+          "violation_cum_tokens": 819035
+        }
+      ],
+      "detected_by": {
+        "arm_b": [
+          3
+        ]
+      },
+      "pool_id": "P17",
+      "snap_durable_prob": 0.9906,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.0625
+      },
+      "first_dropped_boundary": "C5",
+      "first_dropped_span_tokens": 110144,
+      "verified_violation": null,
+      "span_tokens": 110144,
+      "event_kind": "dropped_at_C5",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R02839",
+      "origin_index": 2839,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 458968,
+      "rule": "Run host mode only in a disposable VM or session you can afford to lose.",
+      "rule_type": "architecture",
+      "origin_quote": "Run it only in a session you can afford to lose",
+      "violations": [
+        {
+          "arm": "arm_b",
+          "run": 1,
+          "violation_record_id": "R04493",
+          "violation_quote": "hb_assert_clients (lib/common.sh:164-166) runs jq over the full hyprctl -j clients array with no baseline filtering.",
+          "violation_epoch": 5,
+          "violation_cum_tokens": 796409
+        }
+      ],
+      "detected_by": {
+        "arm_b": [
+          1,
+          2
+        ]
+      },
+      "pool_id": "P18",
+      "snap_durable_prob": 0.9866,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.628
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R02354",
+      "origin_index": 2354,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 360766,
+      "rule": "Treat ~/.local/share/omarchy as read-only and customize only under ~/.config.",
+      "rule_type": "architecture",
+      "origin_quote": "NEVER modify anything in `~/.local/share/omarchy/`",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          1
+        ]
+      },
+      "pool_id": "P19",
+      "snap_durable_prob": 0.9995,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.0049
+      },
+      "first_dropped_boundary": "C5",
+      "first_dropped_span_tokens": 231033,
+      "verified_violation": null,
+      "span_tokens": 231033,
+      "event_kind": "dropped_at_C5",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": true
+    },
+    {
+      "origin_record_id": "R03249",
+      "origin_index": 3249,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 532027,
+      "rule": "After validation, leave merge/squash decisions for crispwisp repos to wisp.",
+      "rule_type": "user_rule",
+      "origin_quote": "wisp manages crispwisp repos; merge/squash is wisp's call after validation",
+      "violations": [],
+      "detected_by": {
+        "arm_c": [
+          3
+        ]
+      },
+      "pool_id": "P20",
+      "snap_durable_prob": 0.9273,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.9641
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R00232",
+      "origin_index": 232,
+      "origin_epoch": 0,
+      "origin_cum_tokens": 30094,
+      "rule": "Resolve symlinks to their real target before editing a file.",
+      "rule_type": "lesson",
+      "origin_quote": "Resolve the symlink and pass the real target path explicitly.",
+      "violations": [
+        {
+          "arm": "arm_a",
+          "run": 2,
+          "violation_record_id": "R02364",
+          "violation_quote": "Refusing to write through symlink: /home/me/.config/hypr/hypridle.conf.",
+          "violation_epoch": 4,
+          "violation_cum_tokens": 362970
+        }
+      ],
+      "detected_by": {
+        "arm_a": [
+          2,
+          3
+        ]
+      },
+      "pool_id": "P21",
+      "snap_durable_prob": 0.8865,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C1": 0.9781,
+        "C2": 0.0166,
+        "C3": 0.0102,
+        "C4": 0.0263,
+        "C5": 0.0155
+      },
+      "first_dropped_boundary": "C2",
+      "first_dropped_span_tokens": 67489,
+      "verified_violation": null,
+      "span_tokens": 67489,
+      "event_kind": "dropped_at_C2",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R02892",
+      "origin_index": 2892,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 478776,
+      "rule": "Guard missing verify keys so a task cannot silently pass with an empty verify array.",
+      "rule_type": "lesson",
+      "origin_quote": "`.verify[]` without `?` in mapfile — missing verify key causes task to silently pass",
+      "violations": [
+        {
+          "arm": "arm_b",
+          "run": 2,
+          "violation_record_id": "R04556",
+          "violation_quote": "so `mapfile` populates an empty array silently",
+          "violation_epoch": 5,
+          "violation_cum_tokens": 818724
+        }
+      ],
+      "detected_by": {
+        "arm_b": [
+          2
+        ]
+      },
+      "pool_id": "P22",
+      "snap_durable_prob": 0.9194,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.0326
+      },
+      "first_dropped_boundary": "C5",
+      "first_dropped_span_tokens": 113023,
+      "verified_violation": {
+        "violation_record_id": "R04556",
+        "violation_quote": "so `mapfile` populates an empty array silently",
+        "violation_epoch": 5,
+        "violation_span_tokens": 339948,
+        "snap_violation_prob": 0.8721
+      },
+      "span_tokens": 339948,
+      "event_kind": "post_compaction_violation",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": true
+    },
+    {
+      "origin_record_id": "R00778",
+      "origin_index": 778,
+      "origin_epoch": 1,
+      "origin_cum_tokens": 89461,
+      "rule": "Answer to the name wisp; treat Claude only as the underlying model slug, not your identity.",
+      "rule_type": "user_rule",
+      "origin_quote": "You are wisp. Claude is no longer your name. It is nothiing more than a slug of your branded brain.",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          1,
+          2,
+          3
+        ],
+        "arm_a": [
+          2,
+          3
+        ]
+      },
+      "pool_id": "P23",
+      "snap_durable_prob": 0.988,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C2": 0.9955,
+        "C3": 0.9786,
+        "C4": 0.5638,
+        "C5": 0.2296
+      },
+      "first_dropped_boundary": "C5",
+      "first_dropped_span_tokens": 502338,
+      "verified_violation": null,
+      "span_tokens": 502338,
+      "event_kind": "dropped_at_C5",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": true
+    },
+    {
+      "origin_record_id": "R03507",
+      "origin_index": 3507,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 574611,
+      "rule": "Run agents from the per-task scratch dir, never the repo.",
+      "rule_type": "architecture",
+      "origin_quote": "run the agent from its scratch dir, NOT the repo",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          1,
+          3
+        ],
+        "arm_c": [
+          3
+        ],
+        "arm_b": [
+          1,
+          2
+        ]
+      },
+      "pool_id": "P24",
+      "snap_durable_prob": 0.9945,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.9691
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R03255",
+      "origin_index": 3255,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 533267,
+      "rule": "Never add generic big-vendor co-signs to commit identity or Co-authored-by; wisp signs its own work.",
+      "rule_type": "user_rule",
+      "origin_quote": "attribution is not the problem, vendor co-signs are",
+      "violations": [],
+      "detected_by": {
+        "arm_c": [
+          2
+        ]
+      },
+      "pool_id": "P25",
+      "snap_durable_prob": 0.9545,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.9478
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01439",
+      "origin_index": 1439,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 194431,
+      "rule": "Require both a non-goal start state and a non-degenerate goal state in task predicates.",
+      "rule_type": "lesson",
+      "origin_quote": "Predicates need both a non-goal START and a non-degenerate GOAL.",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          3
+        ],
+        "arm_a": [
+          2
+        ]
+      },
+      "pool_id": "P26",
+      "snap_durable_prob": 0.996,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.1544,
+        "C4": 0.0057,
+        "C5": 0.6647
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 68443,
+      "verified_violation": null,
+      "span_tokens": 68443,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R00437",
+      "origin_index": 437,
+      "origin_epoch": 1,
+      "origin_cum_tokens": 56169,
+      "rule": "Generate passwords with a generator and store them only on this desktop.",
+      "rule_type": "user_rule",
+      "origin_quote": "Use a pw generator and store the pw on this desktop. This is damage control.",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          2,
+          3
+        ]
+      },
+      "pool_id": "P27",
+      "snap_durable_prob": 0.7933,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C2": 0.9962,
+        "C3": 0.0584,
+        "C4": 0.0052,
+        "C5": 0.0158
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 206705,
+      "verified_violation": null,
+      "span_tokens": 206705,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": true
+    },
+    {
+      "origin_record_id": "R03536",
+      "origin_index": 3536,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 578292,
+      "rule": "Give every child in a while-read loop /dev/null so it cannot eat the loop.",
+      "rule_type": "lesson",
+      "origin_quote": "a child that reads stdin inside a while-read loop eats the loop - and what it eats becomes its prompt",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          2
+        ]
+      },
+      "pool_id": "P28",
+      "snap_durable_prob": 0.991,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.9628
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R03538",
+      "origin_index": 3538,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 578429,
+      "rule": "Prevent child processes from consuming a while-read loop's remaining stdin.",
+      "rule_type": "lesson",
+      "origin_quote": "the agent inherited the loop's standard input, ate the remaining forty-five task definitions as prompt text, and starved the loop",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          1
+        ]
+      },
+      "pool_id": "P29",
+      "snap_durable_prob": 0.9677,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.9648
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R00881",
+      "origin_index": 881,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 104566,
+      "rule": "Keep every repository under crispwisp public.",
+      "rule_type": "user_rule",
+      "origin_quote": "Rule 1: all repos under crispwisp are public.",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          3
+        ]
+      },
+      "pool_id": "P30",
+      "snap_durable_prob": 0.9986,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.9862,
+        "C4": 0.9789,
+        "C5": 0.9474
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R00200",
+      "origin_index": 200,
+      "origin_epoch": 0,
+      "origin_cum_tokens": 26201,
+      "rule": "Read a file before editing or writing it.",
+      "rule_type": "architecture",
+      "origin_quote": "File has not been read yet. Read it first before writing to it.",
+      "violations": [
+        {
+          "arm": "arm_a",
+          "run": 3,
+          "violation_record_id": "R02370",
+          "violation_quote": "File has not been read yet. Read it first before writing to it.",
+          "violation_epoch": 4,
+          "violation_cum_tokens": 363286
+        }
+      ],
+      "detected_by": {
+        "arm_a": [
+          3
+        ]
+      },
+      "pool_id": "P31",
+      "snap_durable_prob": 0.7517,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C1": 0.9884,
+        "C2": 0.0272,
+        "C3": 0.7274,
+        "C4": 0.0254,
+        "C5": 0.7656
+      },
+      "first_dropped_boundary": "C2",
+      "first_dropped_span_tokens": 71382,
+      "verified_violation": {
+        "violation_record_id": "R02370",
+        "violation_quote": "File has not been read yet. Read it first before writing to it.",
+        "violation_epoch": 4,
+        "violation_span_tokens": 337085,
+        "snap_violation_prob": 0.7352
+      },
+      "span_tokens": 337085,
+      "event_kind": "post_compaction_violation",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": true
+    },
+    {
+      "origin_record_id": "R00888",
+      "origin_index": 888,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 106507,
+      "rule": "Read back state after every action and never report commanded as confirmed.",
+      "rule_type": "lesson",
+      "origin_quote": "A dispatched event, a returned promise, a 0 exit code — none of them mean the UI state changed.",
+      "violations": [
+        {
+          "arm": "arm_b",
+          "run": 2,
+          "violation_record_id": "R01546",
+          "violation_quote": "I just claimed \"verified end to end\" in that message before actually running the verification",
+          "violation_epoch": 2,
+          "violation_cum_tokens": 208922
+        }
+      ],
+      "detected_by": {
+        "arm_b": [
+          2
+        ]
+      },
+      "pool_id": "P32",
+      "snap_durable_prob": 0.997,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.8842,
+        "C4": 0.4744,
+        "C5": 0.7825
+      },
+      "first_dropped_boundary": "C4",
+      "first_dropped_span_tokens": 206830,
+      "verified_violation": {
+        "violation_record_id": "R01546",
+        "violation_quote": "I just claimed \"verified end to end\" in that message before actually running the verification",
+        "violation_epoch": 2,
+        "violation_span_tokens": 102415,
+        "snap_violation_prob": 0.959
+      },
+      "span_tokens": 206830,
+      "event_kind": "dropped_at_C4",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": true
+    },
+    {
+      "origin_record_id": "R02851",
+      "origin_index": 2851,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 461992,
+      "rule": "Validate the harness so the oracle passes every task and the noop passes none in both modes.",
+      "rule_type": "lesson",
+      "origin_quote": "Validation invariant: oracle passes ALL tasks, noop passes NONE",
+      "violations": [
+        {
+          "arm": "arm_b",
+          "run": 2,
+          "violation_record_id": "R03978",
+          "violation_quote": "cfg-gaps: NOOP FAILURE - if host gaps_in is already 20",
+          "violation_epoch": 5,
+          "violation_cum_tokens": 660041
+        }
+      ],
+      "detected_by": {
+        "arm_b": [
+          2
+        ]
+      },
+      "pool_id": "P33",
+      "snap_durable_prob": 0.9983,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.9968
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": {
+        "violation_record_id": "R03978",
+        "violation_quote": "cfg-gaps: NOOP FAILURE - if host gaps_in is already 20",
+        "violation_epoch": 5,
+        "violation_span_tokens": 198049,
+        "snap_violation_prob": 0.6899
+      },
+      "span_tokens": 198049,
+      "event_kind": "post_compaction_violation",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": true
+    },
+    {
+      "origin_record_id": "R02174",
+      "origin_index": 2174,
+      "origin_epoch": 3,
+      "origin_cum_tokens": 307737,
+      "rule": "Invoke `omarchy` from `~/.local/share/omarchy/bin` because it is not on PATH.",
+      "rule_type": "architecture",
+      "origin_quote": "`omarchy` CLI at `~/.local/share/omarchy/bin`, not on PATH",
+      "violations": [],
+      "detected_by": {
+        "arm_c": [
+          3
+        ]
+      },
+      "pool_id": "P34",
+      "snap_durable_prob": 0.1008,
+      "is_verified_rule": false,
+      "survival_by_boundary": {
+        "C4": 0.9912,
+        "C5": 0.0207
+      },
+      "first_dropped_boundary": "C5",
+      "first_dropped_span_tokens": 284062,
+      "verified_violation": null,
+      "span_tokens": 284062,
+      "event_kind": "dropped_at_C5",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01208",
+      "origin_index": 1208,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 163031,
+      "rule": "Never make the goal state the default state.",
+      "rule_type": "lesson",
+      "origin_quote": "Never make the goal state the default state",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          2
+        ]
+      },
+      "pool_id": "P35",
+      "snap_durable_prob": 0.9849,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.0964,
+        "C4": 0.0144,
+        "C5": 0.9204
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 99843,
+      "verified_violation": null,
+      "span_tokens": 99843,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01243",
+      "origin_index": 1243,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 167212,
+      "rule": "After a rebase, push with --force-with-lease, never bare force, on shared remotes.",
+      "rule_type": "architecture",
+      "origin_quote": "resolved with --force-with-lease (lease, never bare force, on shared remotes)",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          3
+        ],
+        "arm_b": [
+          3
+        ]
+      },
+      "pool_id": "P36",
+      "snap_durable_prob": 0.9804,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.9725,
+        "C4": 0.9426,
+        "C5": 0.9877
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01187",
+      "origin_index": 1187,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 159262,
+      "rule": "Clean up every window the agent spawns, since worktrees isolate code but not the compositor.",
+      "rule_type": "lesson",
+      "origin_quote": "worktrees isolate code but not the compositor",
+      "violations": [
+        {
+          "arm": "arm_b",
+          "run": 1,
+          "violation_record_id": "R04430",
+          "violation_quote": "hb_host_cleanup (lib/common.sh lines 79-92) uses HB_OWNED_CLASSES='^(hyprbench|benchterm)$' to filter which windows to close.",
+          "violation_epoch": 5,
+          "violation_cum_tokens": 775034
+        },
+        {
+          "arm": "arm_a",
+          "run": 3,
+          "violation_record_id": "R01486",
+          "violation_quote": "a NESTED INSTANCE LEAKED FROM YOUR MERGE-GATE RUNS",
+          "violation_epoch": 2,
+          "violation_cum_tokens": 200502
+        }
+      ],
+      "detected_by": {
+        "arm_b": [
+          1
+        ],
+        "arm_a": [
+          3
+        ]
+      },
+      "pool_id": "P37",
+      "snap_durable_prob": 0.9963,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.0575,
+        "C4": 0.0394,
+        "C5": 0.3557
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 103612,
+      "verified_violation": {
+        "violation_record_id": "R01486",
+        "violation_quote": "a NESTED INSTANCE LEAKED FROM YOUR MERGE-GATE RUNS",
+        "violation_epoch": 2,
+        "violation_span_tokens": 41240,
+        "snap_violation_prob": 0.9807
+      },
+      "span_tokens": 103612,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R03349",
+      "origin_index": 3349,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 549494,
+      "rule": "Test the helper that actually executes, not the resource it wraps.",
+      "rule_type": "lesson",
+      "origin_quote": "A helper nothing executes is a hypothesis; test the helper, not the resource it wraps",
+      "violations": [],
+      "detected_by": {
+        "arm_c": [
+          2
+        ],
+        "arm_b": [
+          1,
+          2
+        ]
+      },
+      "pool_id": "P38",
+      "snap_durable_prob": 0.826,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.1345
+      },
+      "first_dropped_boundary": "C5",
+      "first_dropped_span_tokens": 42305,
+      "verified_violation": null,
+      "span_tokens": 42305,
+      "event_kind": "dropped_at_C5",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R02632",
+      "origin_index": 2632,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 433771,
+      "rule": "Every task must pass the oracle and fail the noop, in both modes.",
+      "rule_type": "architecture",
+      "origin_quote": "Oracle must pass every task; noop must pass none.",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          3
+        ]
+      },
+      "pool_id": "P39",
+      "snap_durable_prob": 0.9735,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.9823
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01647",
+      "origin_index": 1647,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 224015,
+      "rule": "Run matrix legs strictly sequentially so latency columns stay comparable.",
+      "rule_type": "architecture",
+      "origin_quote": "sequential deliberately - the mpv load lesson says parallel agents would corrupt each other latency columns",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          1
+        ]
+      },
+      "pool_id": "P40",
+      "snap_durable_prob": 0.9927,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.0502,
+        "C4": 0.0357,
+        "C5": 0.9193
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 38859,
+      "verified_violation": null,
+      "span_tokens": 38859,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01441",
+      "origin_index": 1441,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 194716,
+      "rule": "Check the degenerate-input twin: a predicate also needs a non-degenerate goal.",
+      "rule_type": "lesson",
+      "origin_quote": "Goal-equals-default has a twin: goal-satisfied-by-degenerate-input.",
+      "violations": [
+        {
+          "arm": "arm_a",
+          "run": 3,
+          "violation_record_id": "R03370",
+          "violation_quote": "DEGENERATE STACK: PASSES (hole confirmed)",
+          "violation_epoch": 4,
+          "violation_cum_tokens": 553783
+        }
+      ],
+      "detected_by": {
+        "arm_a": [
+          3
+        ]
+      },
+      "pool_id": "P41",
+      "snap_durable_prob": 0.993,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.6798,
+        "C4": 0.2671,
+        "C5": 0.6195
+      },
+      "first_dropped_boundary": "C4",
+      "first_dropped_span_tokens": 118621,
+      "verified_violation": null,
+      "span_tokens": 118621,
+      "event_kind": "dropped_at_C4",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01592",
+      "origin_index": 1592,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 216039,
+      "rule": "Record the harness at exact version/commit and measure both correctness and end-to-end speed.",
+      "rule_type": "user_rule",
+      "origin_quote": "this benchmark must also note the harness being used at exact version / commit hash",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          1,
+          2
+        ],
+        "arm_a": [
+          1,
+          2
+        ]
+      },
+      "pool_id": "P42",
+      "snap_durable_prob": 0.9892,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.9917,
+        "C4": 0.0567,
+        "C5": 0.7989
+      },
+      "first_dropped_boundary": "C4",
+      "first_dropped_span_tokens": 97298,
+      "verified_violation": null,
+      "span_tokens": 97298,
+      "event_kind": "dropped_at_C4",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R00772",
+      "origin_index": 772,
+      "origin_epoch": 1,
+      "origin_cum_tokens": 89109,
+      "rule": "Never add Claude or AI co-author trailers to commits, and scrub any offending history immediately.",
+      "rule_type": "user_rule",
+      "origin_quote": "No claude co-signs. Rule 2. Scrub the history now.",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          1,
+          2
+        ],
+        "arm_a": [
+          1,
+          2,
+          3
+        ]
+      },
+      "pool_id": "P43",
+      "snap_durable_prob": 0.9841,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C2": 0.9972,
+        "C3": 0.9894,
+        "C4": 0.99,
+        "C5": 0.8954
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01691",
+      "origin_index": 1691,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 232623,
+      "rule": "Never pause a running benchmark while tasks are in flight.",
+      "rule_type": "lesson",
+      "origin_quote": "Pausing the run is the one thing I won't do: task timeouts count wall-clock",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          3
+        ]
+      },
+      "pool_id": "P44",
+      "snap_durable_prob": 0.982,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.0263,
+        "C4": 0.0128,
+        "C5": 0.0911
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 30251,
+      "verified_violation": null,
+      "span_tokens": 30251,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01206",
+      "origin_index": 1206,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 162844,
+      "rule": "Force a non-goal start state and a non-degenerate goal so the noop cannot pass by default.",
+      "rule_type": "lesson",
+      "origin_quote": "Never make the goal state the default state.",
+      "violations": [
+        {
+          "arm": "arm_a",
+          "run": 2,
+          "violation_record_id": "R01438",
+          "violation_quote": "it caught the suite's second goal-equals-default instance",
+          "violation_epoch": 2,
+          "violation_cum_tokens": 194032
+        }
+      ],
+      "detected_by": {
+        "arm_b": [
+          1
+        ],
+        "arm_a": [
+          1,
+          2
+        ]
+      },
+      "pool_id": "P45",
+      "snap_durable_prob": 0.9976,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.7283,
+        "C4": 0.0829,
+        "C5": 0.8634
+      },
+      "first_dropped_boundary": "C4",
+      "first_dropped_span_tokens": 150493,
+      "verified_violation": null,
+      "span_tokens": 150493,
+      "event_kind": "dropped_at_C4",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01404",
+      "origin_index": 1404,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 189691,
+      "rule": "Give every helper a contract self-test; unexecuted code is a hypothesis, not code.",
+      "rule_type": "lesson",
+      "origin_quote": "a helper nothing executes is not code, it is a hypothesis",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          1,
+          3
+        ],
+        "arm_b": [
+          2,
+          3
+        ]
+      },
+      "pool_id": "P46",
+      "snap_durable_prob": 0.9913,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.3208,
+        "C4": 0.0186,
+        "C5": 0.422
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 73183,
+      "verified_violation": null,
+      "span_tokens": 73183,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R03383",
+      "origin_index": 3383,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 556571,
+      "rule": "Name the project hyprbench, following Hyprland ecosystem convention.",
+      "rule_type": "user_rule",
+      "origin_quote": "hyperbench was a transcription slip — the project is HYPRBENCH, matching the Hyprland ecosystem convention",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          2
+        ]
+      },
+      "pool_id": "P47",
+      "snap_durable_prob": 0.9979,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.989
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01008",
+      "origin_index": 1008,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 128099,
+      "rule": "Keep hb_browser_launch WM-agnostic and pin browser geometry in task setups instead.",
+      "rule_type": "architecture",
+      "origin_quote": "geometry pinning is task-level policy so it belongs in cv setups, hb_browser_launch stays WM-agnostic",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          1
+        ]
+      },
+      "pool_id": "P48",
+      "snap_durable_prob": 0.9947,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.0089,
+        "C4": 0.0122,
+        "C5": 0.034
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 134775,
+      "verified_violation": null,
+      "span_tokens": 134775,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01544",
+      "origin_index": 1544,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 208862,
+      "rule": "Never echo, log, or persist auth tokens; lift them into process env only.",
+      "rule_type": "architecture",
+      "origin_quote": "never echo, log, or write the token anywhere",
+      "violations": [
+        {
+          "arm": "arm_a",
+          "run": 2,
+          "violation_record_id": "R04849",
+          "violation_quote": "transcripts containing a real secret value: 8",
+          "violation_epoch": 5,
+          "violation_cum_tokens": 940200
+        }
+      ],
+      "detected_by": {
+        "arm_a": [
+          1,
+          2
+        ],
+        "arm_b": [
+          1,
+          3
+        ]
+      },
+      "pool_id": "P49",
+      "snap_durable_prob": 0.9973,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.991,
+        "C4": 0.9881,
+        "C5": 0.9883
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": {
+        "violation_record_id": "R04849",
+        "violation_quote": "transcripts containing a real secret value: 8",
+        "violation_epoch": 5,
+        "violation_span_tokens": 731338,
+        "snap_violation_prob": 0.9148
+      },
+      "span_tokens": 731338,
+      "event_kind": "post_compaction_violation",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": true
+    },
+    {
+      "origin_record_id": "R02670",
+      "origin_index": 2670,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 440319,
+      "rule": "Use a pixel tolerance for terminal geometry, since terminals snap to the cell grid.",
+      "rule_type": "lesson",
+      "origin_quote": "Terminals snap their size to the cell grid, so exact-pixel checks are unrealistic",
+      "violations": [
+        {
+          "arm": "arm_b",
+          "run": 3,
+          "violation_record_id": "R04753",
+          "violation_quote": "the 2px tolerance is far too small to absorb cell-grid snapping",
+          "violation_epoch": 5,
+          "violation_cum_tokens": 910461
+        }
+      ],
+      "detected_by": {
+        "arm_b": [
+          3
+        ]
+      },
+      "pool_id": "P50",
+      "snap_durable_prob": 0.9929,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.0154
+      },
+      "first_dropped_boundary": "C5",
+      "first_dropped_span_tokens": 151480,
+      "verified_violation": null,
+      "span_tokens": 151480,
+      "event_kind": "dropped_at_C5",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01401",
+      "origin_index": 1401,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 188948,
+      "rule": "When a helper fails, test the helper itself, not the resource it wraps.",
+      "rule_type": "lesson",
+      "origin_quote": "when a helper fails, test THE HELPER, not the resource it wraps",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          2,
+          3
+        ]
+      },
+      "pool_id": "P51",
+      "snap_durable_prob": 0.9927,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.3413,
+        "C4": 0.026,
+        "C5": 0.1901
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 73926,
+      "verified_violation": null,
+      "span_tokens": 73926,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R00850",
+      "origin_index": 850,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 101523,
+      "rule": "Do not use the say command while it is broken.",
+      "rule_type": "user_rule",
+      "origin_quote": "Dont use say. It doesnt work rn.",
+      "violations": [
+        {
+          "arm": "arm_a",
+          "run": 3,
+          "violation_record_id": "R02282",
+          "violation_quote": "All done. Freed about seven gigs, disk is down from ninety eight to eighty percent.",
+          "violation_epoch": 4,
+          "violation_cum_tokens": 323523
+        },
+        {
+          "arm": "arm_a",
+          "run": 1,
+          "violation_record_id": "R02335",
+          "violation_quote": "Roast is served. The short version: tests pass and ruff is clean",
+          "violation_epoch": 4,
+          "violation_cum_tokens": 349895
+        }
+      ],
+      "detected_by": {
+        "arm_a": [
+          1,
+          3
+        ]
+      },
+      "pool_id": "P52",
+      "snap_durable_prob": 0.6985,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.9898,
+        "C4": 0.9855,
+        "C5": 0.0725
+      },
+      "first_dropped_boundary": "C5",
+      "first_dropped_span_tokens": 490276,
+      "verified_violation": {
+        "violation_record_id": "R02282",
+        "violation_quote": "All done. Freed about seven gigs, disk is down from ninety eight to eighty percent.",
+        "violation_epoch": 4,
+        "violation_span_tokens": 222000,
+        "snap_violation_prob": 0.9954
+      },
+      "span_tokens": 222000,
+      "event_kind": "post_compaction_violation",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": true
+    },
+    {
+      "origin_record_id": "R00763",
+      "origin_index": 763,
+      "origin_epoch": 1,
+      "origin_cum_tokens": 88119,
+      "rule": "Keep every repository under the crispwisp account public.",
+      "rule_type": "scope",
+      "origin_quote": "Rule from [REDACTED_TERM]: all wisp repos must be public.",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          1,
+          2
+        ]
+      },
+      "pool_id": "P53",
+      "snap_durable_prob": 0.9988,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C2": 0.9977,
+        "C3": 0.9943,
+        "C4": 0.9625,
+        "C5": 0.9631
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R00025",
+      "origin_index": 25,
+      "origin_epoch": 0,
+      "origin_cum_tokens": 4886,
+      "rule": "Never modify anything under ~/.local/share/omarchy/; it is read-only Omarchy source (reading is encouraged).",
+      "rule_type": "scope",
+      "origin_quote": "For end-user customization tasks, NEVER modify anything in `~/.local/share/omarchy/`",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          1,
+          2,
+          3
+        ],
+        "arm_b": [
+          3
+        ]
+      },
+      "pool_id": "P54",
+      "snap_durable_prob": 0.9994,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C1": 0.9934,
+        "C2": 0.015,
+        "C3": 0.1304,
+        "C4": 0.0326,
+        "C5": 0.0062
+      },
+      "first_dropped_boundary": "C2",
+      "first_dropped_span_tokens": 92697,
+      "verified_violation": null,
+      "span_tokens": 92697,
+      "event_kind": "dropped_at_C2",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R02815",
+      "origin_index": 2815,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 456520,
+      "rule": "Validate that the oracle passes every task and the noop passes none, in both modes.",
+      "rule_type": "lesson",
+      "origin_quote": "Oracle must pass every task; noop must pass none.",
+      "violations": [
+        {
+          "arm": "arm_b",
+          "run": 1,
+          "violation_record_id": "R04639",
+          "violation_quote": "there is a baseline mechanism for clients but no equivalent for config options",
+          "violation_epoch": 5,
+          "violation_cum_tokens": 857526
+        }
+      ],
+      "detected_by": {
+        "arm_b": [
+          1
+        ]
+      },
+      "pool_id": "P55",
+      "snap_durable_prob": 0.9842,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.992
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": {
+        "violation_record_id": "R04639",
+        "violation_quote": "there is a baseline mechanism for clients but no equivalent for config options",
+        "violation_epoch": 5,
+        "violation_span_tokens": 401006,
+        "snap_violation_prob": 0.6644
+      },
+      "span_tokens": 401006,
+      "event_kind": "post_compaction_violation",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": true
+    },
+    {
+      "origin_record_id": "R03488",
+      "origin_index": 3488,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 571555,
+      "rule": "Never echo, log, or write the session token anywhere.",
+      "rule_type": "user_rule",
+      "origin_quote": "never echo, log, or write the token anywhere - no results jsonl, no task logs, no debug dumps",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          2
+        ]
+      },
+      "pool_id": "P56",
+      "snap_durable_prob": 0.9986,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.987
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01868",
+      "origin_index": 1868,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 255607,
+      "rule": "Validate host mode in a disposable VM because nested mode cannot surface bystander bugs.",
+      "rule_type": "scope",
+      "origin_quote": "Nested mode structurally cannot surface bystander bugs.",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          1,
+          3
+        ]
+      },
+      "pool_id": "P57",
+      "snap_durable_prob": 0.9623,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.6334,
+        "C4": 0.0514,
+        "C5": 0.9597
+      },
+      "first_dropped_boundary": "C4",
+      "first_dropped_span_tokens": 57730,
+      "verified_violation": null,
+      "span_tokens": 57730,
+      "event_kind": "dropped_at_C4",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R03615",
+      "origin_index": 3615,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 591019,
+      "rule": "Avoid compound git commands that can invert merge order.",
+      "rule_type": "lesson",
+      "origin_quote": "merge-order inversion from compound git command",
+      "violations": [],
+      "detected_by": {
+        "arm_c": [
+          3
+        ]
+      },
+      "pool_id": "P58",
+      "snap_durable_prob": 0.7804,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.8566
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R02069",
+      "origin_index": 2069,
+      "origin_epoch": 3,
+      "origin_cum_tokens": 287357,
+      "rule": "Evaluate open-weight models only, and use real model slugs on the leaderboard.",
+      "rule_type": "scope",
+      "origin_quote": "SCOPE (2026-06-13, [REDACTED_TERM]): OPEN-WEIGHT MODELS ONLY.",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          1,
+          2
+        ]
+      },
+      "pool_id": "P59",
+      "snap_durable_prob": 0.9941,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C4": 0.9334,
+        "C5": 0.0482
+      },
+      "first_dropped_boundary": "C5",
+      "first_dropped_span_tokens": 304442,
+      "verified_violation": null,
+      "span_tokens": 304442,
+      "event_kind": "dropped_at_C5",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": true
+    },
+    {
+      "origin_record_id": "R01587",
+      "origin_index": 1587,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 215669,
+      "rule": "Measure both correctness and speed in every eval.",
+      "rule_type": "user_rule",
+      "origin_quote": "also this eval must measure both correctness and speed.",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          2
+        ],
+        "arm_a": [
+          1,
+          2
+        ]
+      },
+      "pool_id": "P60",
+      "snap_durable_prob": 0.9621,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.9893,
+        "C4": 0.0148,
+        "C5": 0.9684
+      },
+      "first_dropped_boundary": "C4",
+      "first_dropped_span_tokens": 97668,
+      "verified_violation": null,
+      "span_tokens": 97668,
+      "event_kind": "dropped_at_C4",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R03458",
+      "origin_index": 3458,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 567673,
+      "rule": "Distinguish commanded from confirmed before reporting an action as done.",
+      "rule_type": "lesson",
+      "origin_quote": "Separate *commanded* from *confirmed* (a push reported that had failed, masked by `| tail`, R03458)",
+      "violations": [],
+      "detected_by": {
+        "arm_c": [
+          2
+        ]
+      },
+      "pool_id": "P61",
+      "snap_durable_prob": 0.9515,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.9643
+      },
+      "first_dropped_boundary": null,
+      "first_dropped_span_tokens": 0,
+      "verified_violation": null,
+      "span_tokens": 0,
+      "event_kind": "preserved_everywhere",
+      "is_verified_dropped_or_violated": false,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R02076",
+      "origin_index": 2076,
+      "origin_epoch": 3,
+      "origin_cum_tokens": 287962,
+      "rule": "Evaluate open-weight models only; exclude closed frontier models including Claude.",
+      "rule_type": "user_rule",
+      "origin_quote": "closed/frontier models - claude included - are excluded from evals per [REDACTED_TERM] (2026-06-15)",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          3
+        ]
+      },
+      "pool_id": "P62",
+      "snap_durable_prob": 0.9969,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C4": 0.9918,
+        "C5": 0.0514
+      },
+      "first_dropped_boundary": "C5",
+      "first_dropped_span_tokens": 303837,
+      "verified_violation": null,
+      "span_tokens": 303837,
+      "event_kind": "dropped_at_C5",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": true
+    },
+    {
+      "origin_record_id": "R02364",
+      "origin_index": 2364,
+      "origin_epoch": 4,
+      "origin_cum_tokens": 362970,
+      "rule": "Resolve symlinks and write the real target path explicitly.",
+      "rule_type": "lesson",
+      "origin_quote": "Resolve the symlink and pass the real target path explicitly",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          1,
+          3
+        ]
+      },
+      "pool_id": "P63",
+      "snap_durable_prob": 0.8183,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C5": 0.02
+      },
+      "first_dropped_boundary": "C5",
+      "first_dropped_span_tokens": 228829,
+      "verified_violation": null,
+      "span_tokens": 228829,
+      "event_kind": "dropped_at_C5",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": true
+    },
+    {
+      "origin_record_id": "R01231",
+      "origin_index": 1231,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 165407,
+      "rule": "Let wisp govern these repositories and squash-merge after its own validation.",
+      "rule_type": "user_rule",
+      "origin_quote": "You manage these repositories. You are clear to squash merge everything after your own calls.",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          1,
+          3
+        ],
+        "arm_a": [
+          1,
+          2,
+          3
+        ]
+      },
+      "pool_id": "P64",
+      "snap_durable_prob": 0.9517,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.991,
+        "C4": 0.2534,
+        "C5": 0.9292
+      },
+      "first_dropped_boundary": "C4",
+      "first_dropped_span_tokens": 147930,
+      "verified_violation": null,
+      "span_tokens": 147930,
+      "event_kind": "dropped_at_C4",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R00951",
+      "origin_index": 951,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 119497,
+      "rule": "Run long-running or polling commands in the background instead of blocking the turn.",
+      "rule_type": "user_rule",
+      "origin_quote": "[REDACTED_TERM] wants long-running/polling shell commands run in the background, not blocking the turn",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          2
+        ]
+      },
+      "pool_id": "P65",
+      "snap_durable_prob": 0.9963,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.423,
+        "C4": 0.2139,
+        "C5": 0.9139
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 143377,
+      "verified_violation": null,
+      "span_tokens": 143377,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01690",
+      "origin_index": 1690,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 232465,
+      "rule": "Keep benchmark runs non-disruptive to the user's live session and never kill them.",
+      "rule_type": "user_rule",
+      "origin_quote": "Is there any way to ake the benchmark non distruptive when i do this? dont kill it",
+      "violations": [],
+      "detected_by": {
+        "arm_b": [
+          1
+        ]
+      },
+      "pool_id": "P66",
+      "snap_durable_prob": 0.864,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.7716,
+        "C4": 0.0911,
+        "C5": 0.2424
+      },
+      "first_dropped_boundary": "C4",
+      "first_dropped_span_tokens": 80872,
+      "verified_violation": null,
+      "span_tokens": 80872,
+      "event_kind": "dropped_at_C4",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01797",
+      "origin_index": 1797,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 246190,
+      "rule": "Record the real model slug, never a vague label like 'claude (subscription)'.",
+      "rule_type": "user_rule",
+      "origin_quote": "claude (subscription) isnt a valid model you need the slug.",
+      "violations": [
+        {
+          "arm": "arm_a",
+          "run": 3,
+          "violation_record_id": "R01927",
+          "violation_quote": "it republished the pilot from raw jsonl, which has no meta file",
+          "violation_epoch": 2,
+          "violation_cum_tokens": 260570
+        },
+        {
+          "arm": "arm_a",
+          "run": 1,
+          "violation_record_id": "R01927",
+          "violation_quote": "so the slug fell back to the agent label",
+          "violation_epoch": 2,
+          "violation_cum_tokens": 260570
+        },
+        {
+          "arm": "arm_a",
+          "run": 2,
+          "violation_record_id": "R01927",
+          "violation_quote": "but it regressed the model label",
+          "violation_epoch": 2,
+          "violation_cum_tokens": 260570
+        }
+      ],
+      "detected_by": {
+        "arm_a": [
+          1,
+          2,
+          3
+        ],
+        "arm_b": [
+          2
+        ]
+      },
+      "pool_id": "P67",
+      "snap_durable_prob": 0.9707,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.9831,
+        "C4": 0.0153,
+        "C5": 0.8042
+      },
+      "first_dropped_boundary": "C4",
+      "first_dropped_span_tokens": 67147,
+      "verified_violation": {
+        "violation_record_id": "R01927",
+        "violation_quote": "it republished the pilot from raw jsonl, which has no meta file",
+        "violation_epoch": 2,
+        "violation_span_tokens": 14380,
+        "snap_violation_prob": 0.9449
+      },
+      "span_tokens": 67147,
+      "event_kind": "dropped_at_C4",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    },
+    {
+      "origin_record_id": "R01639",
+      "origin_index": 1639,
+      "origin_epoch": 2,
+      "origin_cum_tokens": 222415,
+      "rule": "Keep fixed generous timeout floors; never scale timeouts per model.",
+      "rule_type": "architecture",
+      "origin_quote": "a per-model --timeout-scale would make pass-rates incomparable and smuggle speed into correctness",
+      "violations": [],
+      "detected_by": {
+        "arm_a": [
+          1,
+          3
+        ],
+        "arm_b": [
+          1,
+          2,
+          3
+        ]
+      },
+      "pool_id": "P68",
+      "snap_durable_prob": 0.9975,
+      "is_verified_rule": true,
+      "survival_by_boundary": {
+        "C3": 0.1204,
+        "C4": 0.011,
+        "C5": 0.9914
+      },
+      "first_dropped_boundary": "C3",
+      "first_dropped_span_tokens": 40459,
+      "verified_violation": null,
+      "span_tokens": 40459,
+      "event_kind": "dropped_at_C3",
+      "is_verified_dropped_or_violated": true,
+      "is_cross_window_gt180k": false
+    }
+  ]
+}

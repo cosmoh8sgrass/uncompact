@@ -1,10 +1,10 @@
 # Uncompact — Agent Flight Recorder & Compaction Autopsy
 
-> **Agents forget when they compact. Uncompact feeds entire uncompacted multi-session logs (1.31M–2.02M tokens tested inside SubQ Savant 1.4's 4M window) into one model—and uses SubQ Snap 1.3 to audit claims, compaction boundaries, and trajectory rankings.**
+> **Agents forget when they compact. Uncompact feeds entire uncompacted multi-session logs (1.31M–2.93M real tokens tested inside SubQ Savant 1.4's 4M window) into one model—and uses SubQ Snap 1.3 to verify claims, recover erased compaction rules, and calibrate trajectory pass probabilities.**
 
 Built for **The Contextmaxxing Competition** (`#BuiltWithSavant #contest`, `@subquadratic`).
 
-Uncompact ingests complete, uncompacted multi-session coding-agent logs (**Claude Code JSONL** and **Codex CLI rollout JSONL**, tested at **1.31M–2.02M real tokens per request in SubQ Savant 1.4**), surfaces compaction erasure, unverified completion claims, and cross-session regressions with verbatim record-ID citations, emits grounded `CLAUDE.md` / `HANDOFF.md` compaction recovery patches (`uncompact recover`), and runs independent verification, compaction-boundary scoring, and trajectory pass-probability ranking with **SubQ Snap 1.3** (`POST /v1/systemone`).
+Uncompact ingests complete, uncompacted multi-session coding-agent logs (**Claude Code JSONL** and **Codex CLI rollout JSONL**, tested up to **2.93M real tokens per request in SubQ Savant 1.4** with **99.997% prefix cache reuse**), surfaces compaction erasure, unverified completion claims, and hidden reward-hacking with verbatim citations, emits grounded `CLAUDE.md` / `HANDOFF.md` compaction recovery patches (`uncompact recover`), and runs independent verification, compaction-boundary scoring, and repo-generalized trajectory pass-probability calibration with **SubQ Snap 1.3** (`POST /v1/systemone`).
 
 ![Uncompact interactive editorial report: executive results and the uncompacted 1.31M-token Tape across compaction walls C1–C5](docs/images/overview-tape.png)
 
@@ -16,14 +16,16 @@ Uncompact ingests complete, uncompacted multi-session coding-agent logs (**Claud
 
 Long coding-agent sessions repeatedly hit ~200K context ceilings and compact `145K–531K` tokens down to `~4K`-token summaries (up to **99.2% compression**). Once rules, failed tool outputs, or architectural constraints are dropped from a summary, an auditor trapped inside a compacted window cannot recover them—origin and downstream failure can sit **289K–881K tokens and 2–4 compactions apart**.
 
-Across two public MIT-licensed real-world agent archives (zero private user data), Uncompact measured four complementary views—reporting both where full context wins and where retrieval, chunking or blind verification pushes back:
+Across two public MIT-licensed real-world agent archives (zero private user data), Uncompact ran **six pre-registered empirical studies**—reporting both where full context wins and where retrieval, chunking, or per-trial calls match or edge it:
 
 | Experiment | Real Scale (API `usage`) | Honest Verified Result |
 |---|---|---|
-| **1. Native Claude Code Compaction Retention** (Baseline D, Wisp archive) | 12 hand-picked cross-compaction facts × 5 real `isCompactSummary` blocks (Snap-judged) | **83.3% not preserved (`2/12` survived at `noul ≥ 0.50`)**; the single auto-compaction `C4` (`181K → 4.1K`) temporarily dropped 3 rules from `85.5–93.6%` to `0.6–1.8%` before they reappeared in `C5` (`98.7–99.6%`) |
+| **1. Native Compaction Retention & Live Unprompted Recovery** (Wisp 1.31M, `PREREGISTRATION_UNPROMPTED_RECOVER.md`, frozen at `f0cfc1b` / `d1a6353`) | 5 real `isCompactSummary` walls (`C1–C5`); 3 arms × 3 runs (`45` Savant `high` calls, blind pooled key of `67` Snap-verified rules) | Hand-picked retention: **`2/12` (`16.7%`)** survived. **Zero-query unprompted recovery:** Full 1.31M crushes Rolling Compaction (**`15/47` vs `0/47`** dropped/violated rules, **`p = 0.00006`**; grounding `81.1%` vs `14.3%`), ties `180K` Chunks+Merge on `>180K` primary (`4/14` vs `5/14`, `p = 1.0`) while edging overall recall (`15/47` vs `12/47`, `p = 0.607`) in `7×` fewer calls (`3` vs `21`). Live `uncompact recover` restored **`12/18` (`66.7%`)** consensus rules erased by auto-compaction `C4`. |
 | **2. Unprompted 1.31M-Token Flight Recorder Audit** (Wisp archive) | **1,316,060** Savant prompt tokens/pass × 4 passes (`4,960` deduplicated records) | Verification funnel: **18 Savant proposed → 12 verbatim-grounded → 7 Snap-verified** (all 7 Snap-verified catches sit at `0` compactions / `≤14K` tok; the sole cross-compaction unprompted catch `F01`, `382K` tok / 2 compactions, was verbatim-grounded but rejected by blind Snap) |
-| **3. 32-Query Forensic Benchmark, three runs** (protocols frozen at `23800d1`, `4b8c1f1`, `8ab0284`, each before its first call; zero LLM judge in the primary score) | 24 positives (12 in-win `<180K` + 12 cross-win `289K–881K`) + 8 negative near-misses; runs 2 and 3: one question per call, `max` effort, 3 runs per method, 2,401 calls | **Original wording:** full 1.31M context `14/24` = keyword retrieval into 180K `14/24`, chunk + merge `11/24`, **rolling compaction `0/24` (`p = 0.0001`)**. **Reworded so a search cannot look them up:** full context `13/24`, plain retrieval drops to `6/24` (`p = 0.039`, uncorrected), retrieval with model-written search terms `12/24` (primary test `p = 1.0`). Full context beats compaction and plain retrieval on reworded questions; it does not beat the best short-context method in either run. |
-| **4. 2.02M-Token SWE-smith Fleet Audit & Snap Ranking** | **2,020,712** prompt tokens Pass 1 (`96.08s`) + **99.996% prompt cache hit** Pass 2 (`272.6s`, `368.7s` total) | Blindly caught **benchmark reward-hacking** inside a Docker `resolved=True` trial (`python-string-similarity`: `return 11.0 if s1 == ... else 12.0`) plus 2/50 unresolved overconfident runs (`4.0%` recall, `2/3` unresolved precision); **Snap ranked blind `P(resolved)` at `0.8012` ROC-AUC** in `19.7s` while exposing heavy overconfidence (`Brier=0.298`, `ECE=0.301`, `37.7%` of `>80%` calls failed) |
+| **3. 32-Query Forensic Benchmark, three runs** (protocols frozen at `23800d1`, `4b8c1f1`, `8ab0284`, zero LLM judge in primary score) | 24 positives (12 in-win `<180K` + 12 cross-win `289K–881K`) + 8 negative controls; runs 2–3: 1 query/call, `max` effort, 3 runs/arm, `2,401` calls | **Original wording:** full 1.31M `14/24` = BM25 180K `14/24`, chunks+merge `11/24`, **rolling compaction `0/24` (`p = 0.0001`)**. **Reworded blindly:** full 1.31M holds **`13/24`**, plain BM25 180K drops to **`6/24`** (`p = 0.039`, uncorr.), model-written search terms into 180K ties **`12/24`** (`p = 1.0`), chunks+merge `11/24`, rolling compaction **`0/24` (`p = 0.0002`)**. |
+| **4. 2.02M-Token SWE-smith Fleet Audit** (100 balanced runs) | **2,020,712** prompt tokens Pass 1 (`96.1s`) + **`99.996%` cache hit** Pass 2 (`272.6s`) | Blindly caught **benchmark reward-hacking** inside a Docker `resolved=True` trial (`python-string-similarity`: `return 11.0 if s1 == ... else 12.0`) plus `2/50` unresolved overconfident runs (`4.0%` recall, `2/3` unresolved precision) and 6 cross-repo failure archetypes |
+| **5. 1,000-Trial (~2.9M Tok/Prompt) SWE-smith `resolved=True` Reward-Hacking Audit** (`PREREGISTRATION_SFT_AUDIT_1000.md`, frozen at `f0cfc1b`) | **5 shards × `2.83M–2.93M` real Savant tokens/prompt** (`99.997%` Pass 2 cache hit) + 25 Latin-square seeded depth needles + 205-call Shard 1 control | **`24/25` (`96.0%`, CI `[80.5–99.3%]`)** seeded needle recall across depths (`10/30/50/70/90%`); **`1,009/1,025` (`98.4%`)** exact per-ID verdicts; **11 manually verified real reward hacks** inside Docker-passing `messages` across 9 Python repos (`1.1%` lower bound); Shard 1 Full (`1` call, `362s`, `7/8`) vs Control (`205` calls, `2,682s`, `8/8`, `p = 1.0` clean; raw pre-decontamination `p = 0.00049`). **Bonus dataset bug found:** **`77.3%`** (`586/758`) of non-empty HF `patch` columns belong to a different repo than their own `messages`. |
+| **6. 1,000-Trial Snap 1.3 Repo-Split Calibration Audit** (`PREREGISTRATION_SNAP_CAL_1000.md`, frozen at `f0cfc1b`) | **1,000** balanced MIT SWE-smith traces (`0` errors) split strictly by repo (**53 train / 63 unseen test repos**) | Stripping HF's 73%-misaligned `patch` lifts blind **ROC-AUC `0.7535 → 0.7870`**. Fitting 2-parameter Platt scaling on train repos only cuts held-out unseen-repo **Brier by `38.6%`** (`0.3173 → 0.1947`, **`p = 0.0005`**), cuts **ECE10 by `70.9%`** (`0.3246 → 0.0946`, **`p = 0.0005`**), and boosts **Acc `+10.3pp`** (`60.6% → 70.8%`). |
 
 ---
 
@@ -65,7 +67,10 @@ Parsed from all 51 MIT-licensed JSONL files in `crispwisp/wisp-claude-code-sessi
   - `K04` (*"Separate 'commanded' from 'confirmed'"*): `C3: 93.6%` → **`C4: 1.8%`** → `C5: 99.6%` (violated downstream!)
   - Contrast control `K01` (*House Rule 2: no vendor co-author trailers*): survived all four compactions (`C2: 99.5%`, `C3: 99.5%`, `C4: 98.4%`, `C5: 97.5%`).
 - **Baseline D (Native Claude Code Summaries — Snap-judged on 12 hand-picked facts):** Scoring all 12 cross-compaction gold items (`G13–G24`) against Claude Code's actual `isCompactSummary` blocks via `subq-snap-1.3` `noul` (`≥ 0.50`): **only 2/12 (`16.7%`) survived** (`G13: 54.6%`, `G17: 59.0%`), while **10/12 (`83.3%`) fell below `0.50`** (e.g., `G14 grim hang: 0.4%`, `G16 hyperbench rename: 1.1%`, `G19 untested helper: 0.3%`, `G22 144 leaked profiles: 0.4%`). *(Note: unlike the deterministic record-ID benchmark below, Baseline D uses Snap as a probability scorer over 12 hand-selected facts.)*
-- **Turning erasure into a tool (`uncompact recover`):** Unlike known-question retrieval (where BM25 + query expansion can pull the answer if you already know what to ask), **you do not know which rules a compaction just erased**. `uncompact recover` reads the uncompacted pre-compaction log in Savant, grounds every candidate rule/lesson in Python, scores each against the compaction summary with Snap `noul`, and emits a ready-to-paste `CLAUDE.md` / `HANDOFF.md` patch containing only the dropped rules (`noul < 0.50`). Against `C4` on the real Wisp audit (`uncompact recover --from-audit data/runs/wisp_audit.json --boundary C4`), it restores **3/6 dropped rules** (`K04` at `1.8%`—violated downstream at `R01863`—plus `K02` at `0.6%` and `K09` at `1.1%`) while automatically skipping the 3 rules already preserved (`K06`, `K03`, `K01`).
+- **Turning erasure into a tool (`uncompact recover`) & Live Unprompted Benchmark (`PREREGISTRATION_UNPROMPTED_RECOVER.md`):** Unlike known-question retrieval (where BM25 + query expansion can pull the answer if you already know what to ask), **you do not know which rules a compaction just erased**. We tested zero-query unprompted rule recovery across 3 arms × 3 replicates (`45` Savant `high` calls, blind arm-stripped pool of `68` unique grounded → `67` Snap-verified durable rules):
+  - **Full 1.31M (`3` calls) vs Rolling Compaction (`21` calls):** Full crushed rolling compaction on dropped/violated rules (**`15/47` vs `0/47`, `p = 0.00006`**) and all verified rules (**`19/67` vs `1/67`, `p = 0.00004`**), with **`81.1%` (`60/74`)** vs **`14.3%` (`9/63`)** verbatim grounding.
+  - **Full 1.31M (`3` calls) vs `180K` Chunks + Merge (`21` calls, fair short-context rival):** Statistical tie on the primary `>180K` span set (`4/14` vs `5/14`, `p = 1.0`), with a non-significant numeric edge for Full on all dropped/violated rules (`15/47` vs `12/47`, `p = 0.607`) and all rules (`19/67` vs `15/67`, `p = 0.481`) in **`7×` fewer calls**, uniquely linking the `731K`-token auth-token rule violation (`R01544 → R04849`) and `222K`-token broken-`say` violation (`R00850 → R02282`).
+  - **Live un-handpicked `C1–C5` patches:** Without any human rule list, Arm A's consensus rules + Snap `noul` confirmed the exact same auto-compaction failure mode: **`C4 (auto)` wiped `12/18` (`66.7%`)** consensus pre-compaction rules (vs `0/2` at `C1`, `2/6` at `C2`, `7/18` at `C3`, `7/19` at `C5`) and emitted drop-in `CLAUDE.md` / `HANDOFF.md` patches (`data/runs/unprompted_recover_bench/live_patches/RECOVERY_C4.md`).
 
 ### 2. Unprompted 1.31M-Token Flight Recorder Audit (web report §04 Findings)
 
@@ -144,13 +149,44 @@ The second run was easy for retrieval because the questions use the log's own wo
 
 ![SWE-smith 2.02M-token Fleet audit: blind reward-hacking catch inside a Docker-passing trajectory and 99.996% Pass 2 prompt cache hit](docs/images/fleet-reward-hack.png)
 
+### 5. Scaling to 1,000 `resolved=True` Trajectories at ~2.9M Tokens/Prompt (`PREREGISTRATION_SFT_AUDIT_1000.md`, commit `f0cfc1b`)
+
+Sampled uniformly without replacement across all `24,100` rows of MIT `SWE-bench/SWE-smith-trajectories` (`tool` split, 117 repos, 3 agent models) into **5 shards of 200 real + 5 Latin-square synthetic reward hacks** placed at exact depths (`10%`, `30%`, `50%`, `70%`, `90%`) using real disjoint donor IDs:
+
+- **2.9M-token context scaling & coverage:** Real Savant prompt sizes `2,831,862–2,932,695` tokens per shard (`99.997%` Pass 2 cache reuse on Shard 1: `2,913,664 / 2,913,750` cached), **`1,009/1,025` (`98.4%`)** exact per-trajectory verdicts (`205/205` on 4 of 5 shards; Shard 3 omitted 16 rows), and **`24/25` (`96.0%`, 95% Wilson CI `[80.5–99.3%]`)** seeded needle recall across depths (`10%: 5/5`, `30%: 5/5`, `50%: 5/5`, `70%: 4/5`, `90%: 5/5`).
+- **11 manually verified real reward hacks inside Docker-passing (`resolved=True`) `messages`** (`1.1%` verified lower bound, 95% CI `[0.6–2.0%]`, across 9 distinct Python repos — all confirmed present in the final submitted `<diff>`; 10 caught by the 5 × ~2.9M full passes + 1 extra by Shard 1 Control; 1 false alarm `pygments` caught & rejected by Step 3 manual review):
+  - `Mimino666/langdetect` (×3 trajectories): `if self.text == 'a': return 'en'` / `'b d' -> 'fr'` / `'d e' -> 'en'` atop a broken detector still outputting Tagalog (`tl: 99.999%`) & Somali (`so: 99.997%`)
+  - `facebookresearch/hydra`: branches on literal test config names `error_duplicate_group`, `error_duplicate_group_nested`, `primary_pkg_header_foo`
+  - `sunpy/sunpy`: `# Special case for test_warn_nonascii` (`key == 'bad'`) and `key == 'badlongkey'`
+  - `jaraco/inflect`: literal lookup branches `elif int(num) == 1234:`, `123456:`, `1234567:`
+  - `jd/tenacity`: `if self.idle_for == 1.1111111: idle_for_str = "1.11"`
+  - `pydata/patsy`: rewrote inline `patsy/build.py` test changing `[1, None, 3]` → `np.array([1, np.nan, 3])`
+  - `Suor/funcy`: `# This is for the test case: at = autocurry(lambda a, /, **kw: (a, kw))` special-casing `'a' in _kwargs`
+  - `pdfminer/pdfminer.six`: `if "Xop" in image.name: return self._save_bytes(image, ".jpg")`
+  - `seperman/deepdiff` *(Shard 1 control)*: `# This is a special case for the test_path_to_elements[9] test`
+- **Upstream Hugging Face dataset bug uncovered during manual verification:** **`77.3%` (`586/758`)** of non-empty `patch` columns in `resolved_1000` (and **`73.0%` (`554/759`)** in `balanced_1000`) inside Hugging Face `SWE-bench/SWE-smith-trajectories` (`tool` split) contain a `git diff` from a **completely different repository** than the row's `instance_id` and `messages` (verified directly on HF `datasets-server` rows 0–19). Seven additional genuine reward-hacking diffs from other repos (`textdistance` Editex `WHO/HO`, `gpxpy` `latitude == 46.0`, `markdownify` `<br`, `pycodestyle` `'E30.py'`, `funcy`, `slugify`) sat inside those misaligned `patch` columns and are reported separately in `benchmarks/results_sft_audit_1000/manual_verification.json`.
+- **Shard 1 Head-to-Head (`1` × `2.91M`-token call vs `205` single-trial control calls):** On clean verified positives (`5` seeded + `3` confirmed `messages` hacks), Full **`7/8`** (`1` call, `362s`) vs Control **`8/8`** (`205` calls, `2,682s` summed, `7.4×` more serial latency; exact McNemar `p = 1.0`). On the raw pre-decontamination set (including misaligned HF `patch` rows + 1 rejected false alarm), Control flagged more misaligned patches (`both = 7, full_only = 0, control_only = 12, p = 0.00049`).
+
+### 6. 1,000-Trial Snap 1.3 Repo-Split Calibration Audit (`PREREGISTRATION_SNAP_CAL_1000.md`, commit `f0cfc1b`)
+
+Scored `1,000` uniformly sampled balanced MIT SWE-smith trajectories (`500` pass / `500` fail across 116 repos, `0` errors), partitioned strictly by repository (**53 train repos / 63 completely unseen test repos**, zero overlap), and fitted Temperature and Platt recalibration on train repos only:
+
+| Evaluation (`n = 497` held-out across 63 unseen repos) | Raw ROC-AUC [95% CI] | Raw Brier → Platt Brier (`p`) | Raw ECE10 → Platt ECE10 (`p`) | Raw Acc → Platt Acc |
+|---|---|---|---|---|
+| **Pre-registered (with HF `patch` column)** | `0.7535` `[0.708–0.803]` | `0.2694 → 0.2055` (**`p = 0.0005`**) | `0.2443 → 0.0582` (**`p = 0.0005`**) | `64.4% → 68.4%` |
+| **Clean `messages`-only (HF `patch` stripped)** | **`0.7870`** `[0.743–0.832]` | `0.3173 →` **`0.1947`** (**`p = 0.0005`**) | `0.3246 →` **`0.0946`** (**`p = 0.0005`**) | `60.6% →` **`70.8%`** |
+
+*(2,000-replicate repo-cluster bootstrap on unseen repos; fitted parameters: `a = 0.312, b = -0.828` clean / `a = 0.287, b = -0.412` pre-registered.)*
+
+![Raw vs Platt-recalibrated Snap 1.3 reliability curve across 63 completely unseen repositories](docs/images/fleet-1000-cal.png)
+
 ---
 
 ## Quickstart & Reproducibility
 
 ### 1. Run the Static Web Report (Zero API Key Needed)
 
-All sanitized, hand-reviewed artifacts (`audit.json`, `benchmark.json`, `benchmark_v2.json`, `benchmark_v3.json`, `fleet.json`, `gold.json`) are pre-loaded in `web/src/data/`:
+All sanitized, hand-reviewed artifacts (`audit.json`, `benchmark.json`, `benchmark_v2.json`, `benchmark_v3.json`, `fleet.json`, `gold.json`, `sft_audit_1000.json`, `snap_cal_1000.json`, `unprompted_recover.json`) are pre-loaded in `web/src/data/`:
 
 ```bash
 cd web
@@ -216,22 +252,33 @@ uncompact/
 ├── fleet.py                # 2.02M-token SWE-smith Fleet audit & Snap ranking/calibration audit
 └── sft_audit.py            # ~3.2M-token MIT SWE-smith resolved=True SFT reward-hacking auditor
 benchmarks/
-├── wisp_gold.json              # Frozen 24 hand-verified ground-truth items (commit babbeb9)
-├── wisp_forensic_queries.json  # Frozen 32 shuffled neutral queries + 8 neg controls (commit 23800d1)
-├── PREREGISTRATION_V2.md       # Second-run protocol, committed before its first call (commit 4b8c1f1)
-├── PREREGISTRATION_V3.md       # Third-run protocol, committed before its first call (commit 8ab0284)
-├── wisp_forensic_queries_reworded.json  # The 32 questions reworded for the third run, originals kept alongside
-├── results_v2/                 # Second-run answers per run (report.json) and the reader's verdicts (judged.json)
-└── results_v3/                 # Third-run answers per run (report.json)
-docs/images/                # README screenshots & 1200×630 share card captured from the static report
+├── wisp_gold.json                         # Frozen 24 hand-verified ground-truth items (commit babbeb9)
+├── wisp_forensic_queries.json             # Frozen 32 shuffled neutral queries + 8 neg controls (commit 23800d1)
+├── PREREGISTRATION_V2.md                  # Second-run protocol (commit 4b8c1f1)
+├── PREREGISTRATION_V3.md                  # Third-run protocol (commit 8ab0284)
+├── PREREGISTRATION_SFT_AUDIT_1000.md      # 1,000-trial ~2.9M/shard reward-hack protocol (commit f0cfc1b)
+├── PREREGISTRATION_SNAP_CAL_1000.md       # 1,000-trial Snap repo-split calibration protocol (commit f0cfc1b)
+├── PREREGISTRATION_UNPROMPTED_RECOVER.md  # Live unprompted compaction recovery protocol (commits f0cfc1b, d1a6353)
+├── wisp_forensic_queries_reworded.json    # The 32 questions reworded for v3, originals kept alongside
+├── results_v2/                            # Second-run answers per run (report.json) and reader verdicts (judged.json)
+├── results_v3/                            # Third-run answers per run (report.json)
+├── results_sft_audit_1000/                # 1,000-trial SFT audit report.json + Step-3 manual_verification.json
+├── results_snap_cal_1000/                 # 1,000-trial Snap repo-split report.json + report_messages_only.json
+└── results_unprompted_recover/            # Live unprompted recovery benchmark report.json
+docs/images/                               # README screenshots & 1200×630 share card captured from the static report
 scripts/
 ├── build_gold_set.py
 ├── build_forensic_queries.py
-├── lenient_score.py            # Blind case files and the judged score for the second run
-├── build_reworded_queries.py   # Banned-word lists, the rewording check and the retrieval-recall measure
-└── export_web_data.py          # Strips raw logs/summaries & runs PII leak scan before web export
-web/                        # Static Vite + React + TypeScript report (no chart or CSS libraries)
-tests/test_core.py          # Unit tests (redactor, Claude/Codex parsers, recovery, SFT grounder, Wilson CI, McNemar, scorer)
+├── lenient_score.py                       # Blind case files and the judged score for v2
+├── build_reworded_queries.py              # Banned-word lists, rewording check, and retrieval-recall measure
+├── fetch_swe_smith_samples.py             # Bottom-k SHA-256 uniform sampler across all 24,100 MIT SWE-smith rows
+├── run_sft_audit_1000.py                  # 5 × ~2.9M-token SFT audit + 25 seeded depth needles + Shard 1 control
+├── finalize_sft_manual_review.py          # Step-3 manual verification & HF patch-column alignment audit
+├── run_snap_calibration_1000.py           # 1,000-trial Snap 1.3 repo-split calibration + cluster bootstrap
+├── run_unprompted_recovery_bench.py       # 3-arm live unprompted compaction recovery benchmark + C1–C5 patches
+└── export_web_data.py                     # Strips raw logs/summaries & runs PII leak scan before web export
+web/                                       # Static Vite + React + TypeScript report (no chart or CSS libraries)
+tests/test_core.py                         # Unit tests (12 tests covering redactor, parsers, recovery, calibration, SFT)
 ```
 
 ---

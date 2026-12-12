@@ -81,7 +81,7 @@ export const Findings: React.FC<{ audit: AuditReport; wall: Wall }> = ({ audit, 
         quotes in the transcript. What remains goes to Snap, which sees only the claim and the two quotes.
       </p>
 
-      <Fig num="11" caption="Two filters" aside={`${proposed} → ${grounded} → ${verified}`}>
+      <Fig num="14" caption="Two filters" aside={`${proposed} → ${grounded} → ${verified}`}>
         <div className="sieve">
           <div>
             <span className="sieve-n">{proposed}</span>
@@ -114,7 +114,7 @@ export const Findings: React.FC<{ audit: AuditReport; wall: Wall }> = ({ audit, 
       </Fig>
 
       <Fig
-        num="12"
+        num="15"
         caption="All 12 grounded findings, with their receipts"
         aside="open a row to read both quotes"
         note="Each tick is ten points of Snap’s probability that the two quotes support the claim. A finding is confirmed only if Snap also classes it as a real failure."

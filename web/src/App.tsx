@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ORDER, PAGES, pageHref, useRoute } from './lib/route';
 import type { PageId } from './lib/route';
-import type { AuditReport, BenchmarkReport, BenchmarkV2, BenchmarkV3, FleetReport, GoldItem } from './types';
+import type { AuditReport, BenchmarkReport, BenchmarkV2, BenchmarkV3, FleetReport, GoldItem, SftAudit1000, SnapCal1000, UnpromptedRecoverReport } from './types';
 import { computeSharedMetrics, fmtInt, fmtTok } from './lib/metrics';
 import { FadeWord, Mark, Meter } from './components/Marks';
 import { CopyButton, Kbd } from './components/Bits';
@@ -21,6 +21,9 @@ import benchmarkV2Data from './data/benchmark_v2.json';
 import benchmarkV3Data from './data/benchmark_v3.json';
 import fleetData from './data/fleet.json';
 import goldData from './data/gold.json';
+import sft1000Data from './data/sft_audit_1000.json';
+import snap1000Data from './data/snap_cal_1000.json';
+import unpromptedData from './data/unprompted_recover.json';
 
 type Mode = 'light' | 'dark';
 
@@ -66,6 +69,10 @@ export function App() {
   const v2Exact = (id: string) => v2.arms.find((a) => a.arm_id === id)?.positives.majority_correct ?? 0;
   const v3Exact = (id: string) => v3.arms.find((a) => a.arm_id === id)?.positives.majority_correct ?? 0;
   const fleet = fleetData as unknown as FleetReport;
+  const sft1000 = sft1000Data as unknown as SftAudit1000;
+  const snap1000 = snap1000Data as unknown as SnapCal1000;
+  const unprompted = unpromptedData as unknown as UnpromptedRecoverReport;
+  const maxPromptTokens = Math.max(...sft1000.shards.map((s) => s.prompt_tokens), fleet.savant_prompt_tokens);
   const goldItems = (goldData as unknown as { items: GoldItem[] }).items;
   const m = useMemo(() => computeSharedMetrics(audit, benchmark, fleet, goldItems), [audit, benchmark, fleet, goldItems]);
 
@@ -239,18 +246,23 @@ export function App() {
       href: pageHref('benchmark'),
     },
     {
-      what: 'Unprompted findings that held up',
-      value: `${m.snapVerifiedCount}/${m.proposedCount}`,
-      ratio: [m.snapVerifiedCount, m.proposedCount],
-      href: pageHref('findings'),
+      what: 'Seeded reward hacks caught at ~2.9M tokens',
+      value: `${sft1000.synthetic_overall_caught}/${sft1000.total_synthetic_needles}`,
+      ratio: [sft1000.synthetic_overall_caught, sft1000.total_synthetic_needles],
+      href: pageHref('fleet'),
     },
-    { what: 'Largest single prompt', value: `${fmtInt(m.fleetPromptTokens)} tok`, href: pageHref('fleet') },
+    {
+      what: 'Verified reward hacks in 1,000 passing runs',
+      value: `${sft1000.verified_lower_bound.step3_confirmed_messages_hacks} across ${sft1000.verified_lower_bound.step3_confirmed_distinct_repos} repos`,
+      href: pageHref('fleet'),
+    },
+    { what: 'Largest single Savant prompt', value: `${fmtInt(maxPromptTokens)} tok`, href: pageHref('fleet') },
   ];
 
   const blurbs: Record<Exclude<PageId, 'overview'>, string> = {
     erasure: `Five compactions drawn to scale, ${audit.compaction_loss_matrix.length} tracked rules scored against every later summary, and the ${m.nativeChecked} facts that mattered again.`,
     benchmark: `Full context, retrieval, 180K chunks and rolling compaction on a question set frozen before the first run. Three runs each, no model as judge.`,
-    fleet: `A ${fmtTok(m.fleetPromptTokens)}-token prompt, a hardcoded “pass” the benchmark scored as solved, and how far to trust Snap’s confidence.`,
+    fleet: `Five ~2.9M-token prompts over 1,000 passing SWE-smith runs (11 verified reward hacks, 24/25 depth needles) plus 1,000-run Snap Platt recalibration across 63 unseen repos.`,
     findings: `${m.proposedCount} proposed, ${audit.grounded_findings_count} with quotes found word for word, ${m.snapVerifiedCount} confirmed. Both quotes shown for each.`,
     run: `Claude Code and Codex CLI logs, compaction recovery patches, the pipeline and the licence.`,
   };
@@ -259,7 +271,7 @@ export function App() {
   const stats: Partial<Record<PageId, [value: string, means: string]>> = {
     erasure: [`${m.nativeChecked - m.nativeSurvived}/${m.nativeChecked}`, 'facts lost from the summaries'],
     benchmark: [`${v2Exact('arm_c')}/24`, 'pinned down by rolling compaction'],
-    fleet: [fmtTok(m.fleetPromptTokens), 'tokens in one prompt'],
+    fleet: [fmtTok(maxPromptTokens), 'largest single prompt'],
     findings: [`${m.snapVerifiedCount}/${m.proposedCount}`, 'findings that held up'],
   };
   const sideItems: Array<{ id: PageId; n: string; label: string }> = [
@@ -471,11 +483,11 @@ export function App() {
                 </>
               )}
 
-              {page === 'erasure' && <Erasure audit={audit} benchmark={benchmark} wall={walls[0]} />}
+              {page === 'erasure' && <Erasure audit={audit} benchmark={benchmark} unprompted={unprompted} wall={walls[0]} />}
               {page === 'benchmark' && (
                 <Benchmark benchmark={benchmark} v2={v2} v3={v3} goldItems={goldItems} wall={walls[1]} pick={goldPick} onPick={setGoldPick} />
               )}
-              {page === 'fleet' && <Fleet fleet={fleet} wall={walls[2]} />}
+              {page === 'fleet' && <Fleet fleet={fleet} sft1000={sft1000} snap1000={snap1000} wall={walls[2]} />}
               {page === 'findings' && <Findings audit={audit} wall={walls[3]} />}
               {page === 'run' && <RunIt audit={audit} wall={walls[4]} repo={REPO} />}
 
@@ -522,7 +534,7 @@ export function App() {
         </main>
       </div>
 
-      <ShareCard open={cardOpen} onClose={() => setCardOpen(false)} benchmark={benchmark} v2={v2} v3={v3} fleet={fleet} />
+      <ShareCard open={cardOpen} onClose={() => setCardOpen(false)} benchmark={benchmark} v2={v2} v3={v3} fleet={fleet} sft1000={sft1000} />
       <Shortcuts open={helpOpen} onClose={() => setHelpOpen(false)} />
     </>
   );

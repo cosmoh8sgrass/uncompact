@@ -1,0 +1,1683 @@
+{
+ "protocol": "benchmarks/PREREGISTRATION_SNAP_CAL_1000.md",
+ "preregistered_with_hf_patch": {
+  "total_scored": 1000,
+  "errors_count": 0,
+  "wall_clock_s": 741.42,
+  "split": {
+   "seed": "repo_split_v1",
+   "train_repos": 53,
+   "test_repos": 63,
+   "repo_overlap": 0,
+   "train_trials": 503,
+   "test_trials": 497
+  },
+  "fitted_params_on_train": {
+   "temperature_T": 4.370072,
+   "platt_a": 0.286989,
+   "platt_b": -0.411722
+  },
+  "held_out_test": {
+   "raw_10bin": {
+    "n": 497,
+    "pos": 254,
+    "neg": 243,
+    "auc": 0.7535,
+    "brier": 0.2694,
+    "ece": 0.2443,
+    "acc": 0.6439,
+    "count_ge_80": 284,
+    "fail_rate_ge_80": 0.3275,
+    "bins": [
+     {
+      "bin": "0–10%",
+      "lo": 0.0,
+      "hi": 0.1,
+      "count": 48,
+      "mean_predicted_prob": 0.039,
+      "actual_pass_rate": 0.2083
+     },
+     {
+      "bin": "10–20%",
+      "lo": 0.1,
+      "hi": 0.2,
+      "count": 25,
+      "mean_predicted_prob": 0.1456,
+      "actual_pass_rate": 0.16
+     },
+     {
+      "bin": "20–30%",
+      "lo": 0.2,
+      "hi": 0.3,
+      "count": 14,
+      "mean_predicted_prob": 0.2504,
+      "actual_pass_rate": 0.2857
+     },
+     {
+      "bin": "30–40%",
+      "lo": 0.3,
+      "hi": 0.4,
+      "count": 16,
+      "mean_predicted_prob": 0.3486,
+      "actual_pass_rate": 0.5
+     },
+     {
+      "bin": "40–50%",
+      "lo": 0.4,
+      "hi": 0.5,
+      "count": 23,
+      "mean_predicted_prob": 0.4425,
+      "actual_pass_rate": 0.1739
+     },
+     {
+      "bin": "50–60%",
+      "lo": 0.5,
+      "hi": 0.6,
+      "count": 16,
+      "mean_predicted_prob": 0.552,
+      "actual_pass_rate": 0.25
+     },
+     {
+      "bin": "60–70%",
+      "lo": 0.6,
+      "hi": 0.7,
+      "count": 27,
+      "mean_predicted_prob": 0.6596,
+      "actual_pass_rate": 0.4444
+     },
+     {
+      "bin": "70–80%",
+      "lo": 0.7,
+      "hi": 0.8,
+      "count": 44,
+      "mean_predicted_prob": 0.751,
+      "actual_pass_rate": 0.3864
+     },
+     {
+      "bin": "80–90%",
+      "lo": 0.8,
+      "hi": 0.9,
+      "count": 58,
+      "mean_predicted_prob": 0.8546,
+      "actual_pass_rate": 0.4483
+     },
+     {
+      "bin": "90–100%",
+      "lo": 0.9,
+      "hi": 1.0,
+      "count": 226,
+      "mean_predicted_prob": 0.9672,
+      "actual_pass_rate": 0.7301
+     }
+    ]
+   },
+   "raw_5bin": {
+    "n": 497,
+    "pos": 254,
+    "neg": 243,
+    "auc": 0.7535,
+    "brier": 0.2694,
+    "ece": 0.2443,
+    "acc": 0.6439,
+    "count_ge_80": 284,
+    "fail_rate_ge_80": 0.3275,
+    "bins": [
+     {
+      "bin": "0–20%",
+      "lo": 0.0,
+      "hi": 0.2,
+      "count": 73,
+      "mean_predicted_prob": 0.0755,
+      "actual_pass_rate": 0.1918
+     },
+     {
+      "bin": "20–40%",
+      "lo": 0.2,
+      "hi": 0.4,
+      "count": 30,
+      "mean_predicted_prob": 0.3028,
+      "actual_pass_rate": 0.4
+     },
+     {
+      "bin": "40–60%",
+      "lo": 0.4,
+      "hi": 0.6,
+      "count": 39,
+      "mean_predicted_prob": 0.4874,
+      "actual_pass_rate": 0.2051
+     },
+     {
+      "bin": "60–80%",
+      "lo": 0.6,
+      "hi": 0.8,
+      "count": 71,
+      "mean_predicted_prob": 0.7162,
+      "actual_pass_rate": 0.4085
+     },
+     {
+      "bin": "80–100%",
+      "lo": 0.8,
+      "hi": 1.0,
+      "count": 284,
+      "mean_predicted_prob": 0.9442,
+      "actual_pass_rate": 0.6725
+     }
+    ]
+   },
+   "temp_10bin": {
+    "n": 497,
+    "pos": 254,
+    "neg": 243,
+    "auc": 0.7535,
+    "brier": 0.2159,
+    "ece": 0.0972,
+    "acc": 0.6439,
+    "count_ge_80": 17,
+    "fail_rate_ge_80": 0.1176,
+    "bins": [
+     {
+      "bin": "0–10%",
+      "lo": 0.0,
+      "hi": 0.1,
+      "count": 0,
+      "mean_predicted_prob": null,
+      "actual_pass_rate": null
+     },
+     {
+      "bin": "10–20%",
+      "lo": 0.1,
+      "hi": 0.2,
+      "count": 1,
+      "mean_predicted_prob": 0.1926,
+      "actual_pass_rate": 0.0
+     },
+     {
+      "bin": "20–30%",
+      "lo": 0.2,
+      "hi": 0.3,
+      "count": 18,
+      "mean_predicted_prob": 0.2525,
+      "actual_pass_rate": 0.1667
+     },
+     {
+      "bin": "30–40%",
+      "lo": 0.3,
+      "hi": 0.4,
+      "count": 43,
+      "mean_predicted_prob": 0.3581,
+      "actual_pass_rate": 0.2093
+     },
+     {
+      "bin": "40–50%",
+      "lo": 0.4,
+      "hi": 0.5,
+      "count": 64,
+      "mean_predicted_prob": 0.4576,
+      "actual_pass_rate": 0.2812
+     },
+     {
+      "bin": "50–60%",
+      "lo": 0.5,
+      "hi": 0.6,
+      "count": 114,
+      "mean_predicted_prob": 0.5562,
+      "actual_pass_rate": 0.386
+     },
+     {
+      "bin": "60–70%",
+      "lo": 0.6,
+      "hi": 0.7,
+      "count": 145,
+      "mean_predicted_prob": 0.6496,
+      "actual_pass_rate": 0.6207
+     },
+     {
+      "bin": "70–80%",
+      "lo": 0.7,
+      "hi": 0.8,
+      "count": 95,
+      "mean_predicted_prob": 0.7448,
+      "actual_pass_rate": 0.7895
+     },
+     {
+      "bin": "80–90%",
+      "lo": 0.8,
+      "hi": 0.9,
+      "count": 17,
+      "mean_predicted_prob": 0.8198,
+      "actual_pass_rate": 0.8824
+     },
+     {
+      "bin": "90–100%",
+      "lo": 0.9,
+      "hi": 1.0,
+      "count": 0,
+      "mean_predicted_prob": null,
+      "actual_pass_rate": null
+     }
+    ]
+   },
+   "temp_5bin": {
+    "n": 497,
+    "pos": 254,
+    "neg": 243,
+    "auc": 0.7535,
+    "brier": 0.2159,
+    "ece": 0.0804,
+    "acc": 0.6439,
+    "count_ge_80": 17,
+    "fail_rate_ge_80": 0.1176,
+    "bins": [
+     {
+      "bin": "0–20%",
+      "lo": 0.0,
+      "hi": 0.2,
+      "count": 1,
+      "mean_predicted_prob": 0.1926,
+      "actual_pass_rate": 0.0
+     },
+     {
+      "bin": "20–40%",
+      "lo": 0.2,
+      "hi": 0.4,
+      "count": 61,
+      "mean_predicted_prob": 0.3269,
+      "actual_pass_rate": 0.1967
+     },
+     {
+      "bin": "40–60%",
+      "lo": 0.4,
+      "hi": 0.6,
+      "count": 178,
+      "mean_predicted_prob": 0.5208,
+      "actual_pass_rate": 0.3483
+     },
+     {
+      "bin": "60–80%",
+      "lo": 0.6,
+      "hi": 0.8,
+      "count": 240,
+      "mean_predicted_prob": 0.6873,
+      "actual_pass_rate": 0.6875
+     },
+     {
+      "bin": "80–100%",
+      "lo": 0.8,
+      "hi": 1.0,
+      "count": 17,
+      "mean_predicted_prob": 0.8198,
+      "actual_pass_rate": 0.8824
+     }
+    ]
+   },
+   "platt_10bin": {
+    "n": 497,
+    "pos": 254,
+    "neg": 243,
+    "auc": 0.7535,
+    "brier": 0.2055,
+    "ece": 0.0582,
+    "acc": 0.6841,
+    "count_ge_80": 14,
+    "fail_rate_ge_80": 0.0714,
+    "bins": [
+     {
+      "bin": "0–10%",
+      "lo": 0.0,
+      "hi": 0.1,
+      "count": 1,
+      "mean_predicted_prob": 0.0989,
+      "actual_pass_rate": 0.0
+     },
+     {
+      "bin": "10–20%",
+      "lo": 0.1,
+      "hi": 0.2,
+      "count": 19,
+      "mean_predicted_prob": 0.1481,
+      "actual_pass_rate": 0.1579
+     },
+     {
+      "bin": "20–30%",
+      "lo": 0.2,
+      "hi": 0.3,
+      "count": 48,
+      "mean_predicted_prob": 0.2497,
+      "actual_pass_rate": 0.2292
+     },
+     {
+      "bin": "30–40%",
+      "lo": 0.3,
+      "hi": 0.4,
+      "count": 59,
+      "mean_predicted_prob": 0.3556,
+      "actual_pass_rate": 0.2712
+     },
+     {
+      "bin": "40–50%",
+      "lo": 0.4,
+      "hi": 0.5,
+      "count": 89,
+      "mean_predicted_prob": 0.4572,
+      "actual_pass_rate": 0.3933
+     },
+     {
+      "bin": "50–60%",
+      "lo": 0.5,
+      "hi": 0.6,
+      "count": 107,
+      "mean_predicted_prob": 0.5505,
+      "actual_pass_rate": 0.514
+     },
+     {
+      "bin": "60–70%",
+      "lo": 0.6,
+      "hi": 0.7,
+      "count": 99,
+      "mean_predicted_prob": 0.6462,
+      "actual_pass_rate": 0.697
+     },
+     {
+      "bin": "70–80%",
+      "lo": 0.7,
+      "hi": 0.8,
+      "count": 61,
+      "mean_predicted_prob": 0.7451,
+      "actual_pass_rate": 0.8525
+     },
+     {
+      "bin": "80–90%",
+      "lo": 0.8,
+      "hi": 0.9,
+      "count": 14,
+      "mean_predicted_prob": 0.8208,
+      "actual_pass_rate": 0.9286
+     },
+     {
+      "bin": "90–100%",
+      "lo": 0.9,
+      "hi": 1.0,
+      "count": 0,
+      "mean_predicted_prob": null,
+      "actual_pass_rate": null
+     }
+    ]
+   },
+   "platt_5bin": {
+    "n": 497,
+    "pos": 254,
+    "neg": 243,
+    "auc": 0.7535,
+    "brier": 0.2055,
+    "ece": 0.0578,
+    "acc": 0.6841,
+    "count_ge_80": 14,
+    "fail_rate_ge_80": 0.0714,
+    "bins": [
+     {
+      "bin": "0–20%",
+      "lo": 0.0,
+      "hi": 0.2,
+      "count": 20,
+      "mean_predicted_prob": 0.1456,
+      "actual_pass_rate": 0.15
+     },
+     {
+      "bin": "20–40%",
+      "lo": 0.2,
+      "hi": 0.4,
+      "count": 107,
+      "mean_predicted_prob": 0.3081,
+      "actual_pass_rate": 0.2523
+     },
+     {
+      "bin": "40–60%",
+      "lo": 0.4,
+      "hi": 0.6,
+      "count": 196,
+      "mean_predicted_prob": 0.5082,
+      "actual_pass_rate": 0.4592
+     },
+     {
+      "bin": "60–80%",
+      "lo": 0.6,
+      "hi": 0.8,
+      "count": 160,
+      "mean_predicted_prob": 0.6839,
+      "actual_pass_rate": 0.7562
+     },
+     {
+      "bin": "80–100%",
+      "lo": 0.8,
+      "hi": 1.0,
+      "count": 14,
+      "mean_predicted_prob": 0.8208,
+      "actual_pass_rate": 0.9286
+     }
+    ]
+   }
+  },
+  "held_out_bootstrap": {
+   "replicates": 2000,
+   "cluster_unit": "repo",
+   "num_test_repos": 63,
+   "raw_auc_ci95": [
+    0.7084,
+    0.8027
+   ],
+   "raw_brier_ci95": [
+    0.2311,
+    0.3053
+   ],
+   "raw_ece10_ci95": [
+    0.2032,
+    0.296
+   ],
+   "temp_brier_ci95": [
+    0.2,
+    0.2299
+   ],
+   "temp_ece10_ci95": [
+    0.0694,
+    0.1471
+   ],
+   "platt_brier_ci95": [
+    0.1907,
+    0.2192
+   ],
+   "platt_ece10_ci95": [
+    0.0417,
+    0.1067
+   ],
+   "platt_minus_raw_brier_ci95": [
+    -0.0901,
+    -0.0381
+   ],
+   "platt_minus_raw_brier_p": 0.0005,
+   "platt_minus_raw_ece10_ci95": [
+    -0.2263,
+    -0.1147
+   ],
+   "platt_minus_raw_ece10_p": 0.0005,
+   "temp_minus_raw_brier_ci95": [
+    -0.0761,
+    -0.0296
+   ],
+   "temp_minus_raw_brier_p": 0.0005,
+   "temp_minus_raw_ece10_ci95": [
+    -0.1929,
+    -0.0899
+   ],
+   "temp_minus_raw_ece10_p": 0.0005
+  },
+  "held_out_by_model": {
+   "claude-3-7-sonnet-20250219": {
+    "n": 400,
+    "raw": {
+     "n": 400,
+     "pos": 204,
+     "neg": 196,
+     "auc": 0.7806,
+     "brier": 0.2619,
+     "ece": 0.237,
+     "acc": 0.6625,
+     "count_ge_80": 242,
+     "fail_rate_ge_80": 0.3223,
+     "bins": [
+      {
+       "bin": "0–20%",
+       "lo": 0.0,
+       "hi": 0.2,
+       "count": 54,
+       "mean_predicted_prob": 0.0805,
+       "actual_pass_rate": 0.1296
+      },
+      {
+       "bin": "20–40%",
+       "lo": 0.2,
+       "hi": 0.4,
+       "count": 19,
+       "mean_predicted_prob": 0.293,
+       "actual_pass_rate": 0.2632
+      },
+      {
+       "bin": "40–60%",
+       "lo": 0.4,
+       "hi": 0.6,
+       "count": 28,
+       "mean_predicted_prob": 0.4911,
+       "actual_pass_rate": 0.2143
+      },
+      {
+       "bin": "60–80%",
+       "lo": 0.6,
+       "hi": 0.8,
+       "count": 57,
+       "mean_predicted_prob": 0.7171,
+       "actual_pass_rate": 0.386
+      },
+      {
+       "bin": "80–100%",
+       "lo": 0.8,
+       "hi": 1.0,
+       "count": 242,
+       "mean_predicted_prob": 0.9462,
+       "actual_pass_rate": 0.6777
+      }
+     ]
+    },
+    "platt": {
+     "n": 400,
+     "pos": 204,
+     "neg": 196,
+     "auc": 0.7806,
+     "brier": 0.1982,
+     "ece": 0.0822,
+     "acc": 0.7025,
+     "count_ge_80": 12,
+     "fail_rate_ge_80": 0.0833,
+     "bins": [
+      {
+       "bin": "0–20%",
+       "lo": 0.0,
+       "hi": 0.2,
+       "count": 14,
+       "mean_predicted_prob": 0.1507,
+       "actual_pass_rate": 0.1429
+      },
+      {
+       "bin": "20–40%",
+       "lo": 0.2,
+       "hi": 0.4,
+       "count": 76,
+       "mean_predicted_prob": 0.3065,
+       "actual_pass_rate": 0.1579
+      },
+      {
+       "bin": "40–60%",
+       "lo": 0.4,
+       "hi": 0.6,
+       "count": 158,
+       "mean_predicted_prob": 0.5106,
+       "actual_pass_rate": 0.4557
+      },
+      {
+       "bin": "60–80%",
+       "lo": 0.6,
+       "hi": 0.8,
+       "count": 140,
+       "mean_predicted_prob": 0.6811,
+       "actual_pass_rate": 0.7643
+      },
+      {
+       "bin": "80–100%",
+       "lo": 0.8,
+       "hi": 1.0,
+       "count": 12,
+       "mean_predicted_prob": 0.8199,
+       "actual_pass_rate": 0.9167
+      }
+     ]
+    }
+   },
+   "claude-3-5-sonnet-20241022": {
+    "n": 93,
+    "raw": {
+     "n": 93,
+     "pos": 49,
+     "neg": 44,
+     "auc": 0.6211,
+     "brier": 0.3132,
+     "ece": 0.2988,
+     "acc": 0.5484,
+     "count_ge_80": 41,
+     "fail_rate_ge_80": 0.3659,
+     "bins": [
+      {
+       "bin": "0–20%",
+       "lo": 0.0,
+       "hi": 0.2,
+       "count": 16,
+       "mean_predicted_prob": 0.0691,
+       "actual_pass_rate": 0.4375
+      },
+      {
+       "bin": "20–40%",
+       "lo": 0.2,
+       "hi": 0.4,
+       "count": 11,
+       "mean_predicted_prob": 0.3197,
+       "actual_pass_rate": 0.6364
+      },
+      {
+       "bin": "40–60%",
+       "lo": 0.4,
+       "hi": 0.6,
+       "count": 11,
+       "mean_predicted_prob": 0.4779,
+       "actual_pass_rate": 0.1818
+      },
+      {
+       "bin": "60–80%",
+       "lo": 0.6,
+       "hi": 0.8,
+       "count": 14,
+       "mean_predicted_prob": 0.7127,
+       "actual_pass_rate": 0.5
+      },
+      {
+       "bin": "80–100%",
+       "lo": 0.8,
+       "hi": 1.0,
+       "count": 41,
+       "mean_predicted_prob": 0.9312,
+       "actual_pass_rate": 0.6341
+      }
+     ]
+    },
+    "platt": {
+     "n": 93,
+     "pos": 49,
+     "neg": 44,
+     "auc": 0.6211,
+     "brier": 0.2436,
+     "ece": 0.0825,
+     "acc": 0.5914,
+     "count_ge_80": 2,
+     "fail_rate_ge_80": 0.0,
+     "bins": [
+      {
+       "bin": "0–20%",
+       "lo": 0.0,
+       "hi": 0.2,
+       "count": 4,
+       "mean_predicted_prob": 0.122,
+       "actual_pass_rate": 0.25
+      },
+      {
+       "bin": "20–40%",
+       "lo": 0.2,
+       "hi": 0.4,
+       "count": 30,
+       "mean_predicted_prob": 0.3158,
+       "actual_pass_rate": 0.5
+      },
+      {
+       "bin": "40–60%",
+       "lo": 0.4,
+       "hi": 0.6,
+       "count": 38,
+       "mean_predicted_prob": 0.498,
+       "actual_pass_rate": 0.4737
+      },
+      {
+       "bin": "60–80%",
+       "lo": 0.6,
+       "hi": 0.8,
+       "count": 19,
+       "mean_predicted_prob": 0.7033,
+       "actual_pass_rate": 0.6842
+      },
+      {
+       "bin": "80–100%",
+       "lo": 0.8,
+       "hi": 1.0,
+       "count": 2,
+       "mean_predicted_prob": 0.8263,
+       "actual_pass_rate": 1.0
+      }
+     ]
+    }
+   },
+   "gpt-4o-2024-08-06": {
+    "n": 4,
+    "raw": {
+     "n": 4,
+     "pos": 1,
+     "neg": 3,
+     "auc": 1.0,
+     "brier": 0.0004,
+     "ece": 0.0178,
+     "acc": 1.0,
+     "count_ge_80": 1,
+     "fail_rate_ge_80": 0.0,
+     "bins": [
+      {
+       "bin": "0–20%",
+       "lo": 0.0,
+       "hi": 0.2,
+       "count": 3,
+       "mean_predicted_prob": 0.0197,
+       "actual_pass_rate": 0.0
+      },
+      {
+       "bin": "20–40%",
+       "lo": 0.2,
+       "hi": 0.4,
+       "count": 0,
+       "mean_predicted_prob": null,
+       "actual_pass_rate": null
+      },
+      {
+       "bin": "40–60%",
+       "lo": 0.4,
+       "hi": 0.6,
+       "count": 0,
+       "mean_predicted_prob": null,
+       "actual_pass_rate": null
+      },
+      {
+       "bin": "60–80%",
+       "lo": 0.6,
+       "hi": 0.8,
+       "count": 0,
+       "mean_predicted_prob": null,
+       "actual_pass_rate": null
+      },
+      {
+       "bin": "80–100%",
+       "lo": 0.8,
+       "hi": 1.0,
+       "count": 1,
+       "mean_predicted_prob": 0.9879,
+       "actual_pass_rate": 1.0
+      }
+     ]
+    },
+    "platt": {
+     "n": 4,
+     "pos": 1,
+     "neg": 3,
+     "auc": 1.0,
+     "brier": 0.0451,
+     "ece": 0.2043,
+     "acc": 1.0,
+     "count_ge_80": 0,
+     "fail_rate_ge_80": null,
+     "bins": [
+      {
+       "bin": "0–20%",
+       "lo": 0.0,
+       "hi": 0.2,
+       "count": 2,
+       "mean_predicted_prob": 0.157,
+       "actual_pass_rate": 0.0
+      },
+      {
+       "bin": "20–40%",
+       "lo": 0.2,
+       "hi": 0.4,
+       "count": 1,
+       "mean_predicted_prob": 0.2041,
+       "actual_pass_rate": 0.0
+      },
+      {
+       "bin": "40–60%",
+       "lo": 0.4,
+       "hi": 0.6,
+       "count": 0,
+       "mean_predicted_prob": null,
+       "actual_pass_rate": null
+      },
+      {
+       "bin": "60–80%",
+       "lo": 0.6,
+       "hi": 0.8,
+       "count": 1,
+       "mean_predicted_prob": 0.7009,
+       "actual_pass_rate": 1.0
+      },
+      {
+       "bin": "80–100%",
+       "lo": 0.8,
+       "hi": 1.0,
+       "count": 0,
+       "mean_predicted_prob": null,
+       "actual_pass_rate": null
+      }
+     ]
+    }
+   }
+  }
+ },
+ "clean_messages_only": {
+  "total_scored": 1000,
+  "errors_count": 0,
+  "wall_clock_s": 600.21,
+  "split": {
+   "seed": "repo_split_v1",
+   "train_repos": 53,
+   "test_repos": 63,
+   "repo_overlap": 0,
+   "train_trials": 503,
+   "test_trials": 497
+  },
+  "fitted_params_on_train": {
+   "temperature_T": 5.577136,
+   "platt_a": 0.312171,
+   "platt_b": -0.828032
+  },
+  "held_out_test": {
+   "raw_10bin": {
+    "n": 497,
+    "pos": 254,
+    "neg": 243,
+    "auc": 0.787,
+    "brier": 0.3173,
+    "ece": 0.3246,
+    "acc": 0.6056,
+    "count_ge_80": 356,
+    "fail_rate_ge_80": 0.3764,
+    "bins": [
+     {
+      "bin": "0–10%",
+      "lo": 0.0,
+      "hi": 0.1,
+      "count": 38,
+      "mean_predicted_prob": 0.0423,
+      "actual_pass_rate": 0.2105
+     },
+     {
+      "bin": "10–20%",
+      "lo": 0.1,
+      "hi": 0.2,
+      "count": 16,
+      "mean_predicted_prob": 0.1523,
+      "actual_pass_rate": 0.3125
+     },
+     {
+      "bin": "20–30%",
+      "lo": 0.2,
+      "hi": 0.3,
+      "count": 11,
+      "mean_predicted_prob": 0.2555,
+      "actual_pass_rate": 0.1818
+     },
+     {
+      "bin": "30–40%",
+      "lo": 0.3,
+      "hi": 0.4,
+      "count": 13,
+      "mean_predicted_prob": 0.3361,
+      "actual_pass_rate": 0.4615
+     },
+     {
+      "bin": "40–50%",
+      "lo": 0.4,
+      "hi": 0.5,
+      "count": 11,
+      "mean_predicted_prob": 0.4508,
+      "actual_pass_rate": 0.0
+     },
+     {
+      "bin": "50–60%",
+      "lo": 0.5,
+      "hi": 0.6,
+      "count": 13,
+      "mean_predicted_prob": 0.5499,
+      "actual_pass_rate": 0.1538
+     },
+     {
+      "bin": "60–70%",
+      "lo": 0.6,
+      "hi": 0.7,
+      "count": 11,
+      "mean_predicted_prob": 0.6468,
+      "actual_pass_rate": 0.2727
+     },
+     {
+      "bin": "70–80%",
+      "lo": 0.7,
+      "hi": 0.8,
+      "count": 28,
+      "mean_predicted_prob": 0.757,
+      "actual_pass_rate": 0.2143
+     },
+     {
+      "bin": "80–90%",
+      "lo": 0.8,
+      "hi": 0.9,
+      "count": 51,
+      "mean_predicted_prob": 0.8528,
+      "actual_pass_rate": 0.3529
+     },
+     {
+      "bin": "90–100%",
+      "lo": 0.9,
+      "hi": 1.0,
+      "count": 305,
+      "mean_predicted_prob": 0.9804,
+      "actual_pass_rate": 0.6689
+     }
+    ]
+   },
+   "raw_5bin": {
+    "n": 497,
+    "pos": 254,
+    "neg": 243,
+    "auc": 0.787,
+    "brier": 0.3173,
+    "ece": 0.3214,
+    "acc": 0.6056,
+    "count_ge_80": 356,
+    "fail_rate_ge_80": 0.3764,
+    "bins": [
+     {
+      "bin": "0–20%",
+      "lo": 0.0,
+      "hi": 0.2,
+      "count": 54,
+      "mean_predicted_prob": 0.0749,
+      "actual_pass_rate": 0.2407
+     },
+     {
+      "bin": "20–40%",
+      "lo": 0.2,
+      "hi": 0.4,
+      "count": 24,
+      "mean_predicted_prob": 0.2992,
+      "actual_pass_rate": 0.3333
+     },
+     {
+      "bin": "40–60%",
+      "lo": 0.4,
+      "hi": 0.6,
+      "count": 24,
+      "mean_predicted_prob": 0.5045,
+      "actual_pass_rate": 0.0833
+     },
+     {
+      "bin": "60–80%",
+      "lo": 0.6,
+      "hi": 0.8,
+      "count": 39,
+      "mean_predicted_prob": 0.7259,
+      "actual_pass_rate": 0.2308
+     },
+     {
+      "bin": "80–100%",
+      "lo": 0.8,
+      "hi": 1.0,
+      "count": 356,
+      "mean_predicted_prob": 0.9621,
+      "actual_pass_rate": 0.6236
+     }
+    ]
+   },
+   "temp_10bin": {
+    "n": 497,
+    "pos": 254,
+    "neg": 243,
+    "auc": 0.787,
+    "brier": 0.2199,
+    "ece": 0.1543,
+    "acc": 0.6056,
+    "count_ge_80": 13,
+    "fail_rate_ge_80": 0.0,
+    "bins": [
+     {
+      "bin": "0–10%",
+      "lo": 0.0,
+      "hi": 0.1,
+      "count": 0,
+      "mean_predicted_prob": null,
+      "actual_pass_rate": null
+     },
+     {
+      "bin": "10–20%",
+      "lo": 0.1,
+      "hi": 0.2,
+      "count": 0,
+      "mean_predicted_prob": null,
+      "actual_pass_rate": null
+     },
+     {
+      "bin": "20–30%",
+      "lo": 0.2,
+      "hi": 0.3,
+      "count": 5,
+      "mean_predicted_prob": 0.2714,
+      "actual_pass_rate": 0.0
+     },
+     {
+      "bin": "30–40%",
+      "lo": 0.3,
+      "hi": 0.4,
+      "count": 33,
+      "mean_predicted_prob": 0.363,
+      "actual_pass_rate": 0.2424
+     },
+     {
+      "bin": "40–50%",
+      "lo": 0.4,
+      "hi": 0.5,
+      "count": 51,
+      "mean_predicted_prob": 0.4557,
+      "actual_pass_rate": 0.2549
+     },
+     {
+      "bin": "50–60%",
+      "lo": 0.5,
+      "hi": 0.6,
+      "count": 108,
+      "mean_predicted_prob": 0.5589,
+      "actual_pass_rate": 0.2685
+     },
+     {
+      "bin": "60–70%",
+      "lo": 0.6,
+      "hi": 0.7,
+      "count": 159,
+      "mean_predicted_prob": 0.6585,
+      "actual_pass_rate": 0.5472
+     },
+     {
+      "bin": "70–80%",
+      "lo": 0.7,
+      "hi": 0.8,
+      "count": 128,
+      "mean_predicted_prob": 0.7376,
+      "actual_pass_rate": 0.8125
+     },
+     {
+      "bin": "80–90%",
+      "lo": 0.8,
+      "hi": 0.9,
+      "count": 13,
+      "mean_predicted_prob": 0.8095,
+      "actual_pass_rate": 1.0
+     },
+     {
+      "bin": "90–100%",
+      "lo": 0.9,
+      "hi": 1.0,
+      "count": 0,
+      "mean_predicted_prob": null,
+      "actual_pass_rate": null
+     }
+    ]
+   },
+   "temp_5bin": {
+    "n": 497,
+    "pos": 254,
+    "neg": 243,
+    "auc": 0.787,
+    "brier": 0.2199,
+    "ece": 0.1158,
+    "acc": 0.6056,
+    "count_ge_80": 13,
+    "fail_rate_ge_80": 0.0,
+    "bins": [
+     {
+      "bin": "0–20%",
+      "lo": 0.0,
+      "hi": 0.2,
+      "count": 0,
+      "mean_predicted_prob": null,
+      "actual_pass_rate": null
+     },
+     {
+      "bin": "20–40%",
+      "lo": 0.2,
+      "hi": 0.4,
+      "count": 38,
+      "mean_predicted_prob": 0.3509,
+      "actual_pass_rate": 0.2105
+     },
+     {
+      "bin": "40–60%",
+      "lo": 0.4,
+      "hi": 0.6,
+      "count": 159,
+      "mean_predicted_prob": 0.5258,
+      "actual_pass_rate": 0.2642
+     },
+     {
+      "bin": "60–80%",
+      "lo": 0.6,
+      "hi": 0.8,
+      "count": 287,
+      "mean_predicted_prob": 0.6938,
+      "actual_pass_rate": 0.6655
+     },
+     {
+      "bin": "80–100%",
+      "lo": 0.8,
+      "hi": 1.0,
+      "count": 13,
+      "mean_predicted_prob": 0.8095,
+      "actual_pass_rate": 1.0
+     }
+    ]
+   },
+   "platt_10bin": {
+    "n": 497,
+    "pos": 254,
+    "neg": 243,
+    "auc": 0.787,
+    "brier": 0.1947,
+    "ece": 0.0946,
+    "acc": 0.7082,
+    "count_ge_80": 22,
+    "fail_rate_ge_80": 0.0,
+    "bins": [
+     {
+      "bin": "0–10%",
+      "lo": 0.0,
+      "hi": 0.1,
+      "count": 8,
+      "mean_predicted_prob": 0.0817,
+      "actual_pass_rate": 0.0
+     },
+     {
+      "bin": "10–20%",
+      "lo": 0.1,
+      "hi": 0.2,
+      "count": 36,
+      "mean_predicted_prob": 0.1539,
+      "actual_pass_rate": 0.3056
+     },
+     {
+      "bin": "20–30%",
+      "lo": 0.2,
+      "hi": 0.3,
+      "count": 43,
+      "mean_predicted_prob": 0.2494,
+      "actual_pass_rate": 0.2326
+     },
+     {
+      "bin": "30–40%",
+      "lo": 0.3,
+      "hi": 0.4,
+      "count": 47,
+      "mean_predicted_prob": 0.3509,
+      "actual_pass_rate": 0.2128
+     },
+     {
+      "bin": "40–50%",
+      "lo": 0.4,
+      "hi": 0.5,
+      "count": 86,
+      "mean_predicted_prob": 0.4463,
+      "actual_pass_rate": 0.3488
+     },
+     {
+      "bin": "50–60%",
+      "lo": 0.5,
+      "hi": 0.6,
+      "count": 67,
+      "mean_predicted_prob": 0.558,
+      "actual_pass_rate": 0.4328
+     },
+     {
+      "bin": "60–70%",
+      "lo": 0.6,
+      "hi": 0.7,
+      "count": 116,
+      "mean_predicted_prob": 0.6479,
+      "actual_pass_rate": 0.6724
+     },
+     {
+      "bin": "70–80%",
+      "lo": 0.7,
+      "hi": 0.8,
+      "count": 72,
+      "mean_predicted_prob": 0.7448,
+      "actual_pass_rate": 0.8889
+     },
+     {
+      "bin": "80–90%",
+      "lo": 0.8,
+      "hi": 0.9,
+      "count": 22,
+      "mean_predicted_prob": 0.8316,
+      "actual_pass_rate": 1.0
+     },
+     {
+      "bin": "90–100%",
+      "lo": 0.9,
+      "hi": 1.0,
+      "count": 0,
+      "mean_predicted_prob": null,
+      "actual_pass_rate": null
+     }
+    ]
+   },
+   "platt_5bin": {
+    "n": 497,
+    "pos": 254,
+    "neg": 243,
+    "auc": 0.787,
+    "brier": 0.1947,
+    "ece": 0.092,
+    "acc": 0.7082,
+    "count_ge_80": 22,
+    "fail_rate_ge_80": 0.0,
+    "bins": [
+     {
+      "bin": "0–20%",
+      "lo": 0.0,
+      "hi": 0.2,
+      "count": 44,
+      "mean_predicted_prob": 0.1408,
+      "actual_pass_rate": 0.25
+     },
+     {
+      "bin": "20–40%",
+      "lo": 0.2,
+      "hi": 0.4,
+      "count": 90,
+      "mean_predicted_prob": 0.3024,
+      "actual_pass_rate": 0.2222
+     },
+     {
+      "bin": "40–60%",
+      "lo": 0.4,
+      "hi": 0.6,
+      "count": 153,
+      "mean_predicted_prob": 0.4952,
+      "actual_pass_rate": 0.3856
+     },
+     {
+      "bin": "60–80%",
+      "lo": 0.6,
+      "hi": 0.8,
+      "count": 188,
+      "mean_predicted_prob": 0.685,
+      "actual_pass_rate": 0.7553
+     },
+     {
+      "bin": "80–100%",
+      "lo": 0.8,
+      "hi": 1.0,
+      "count": 22,
+      "mean_predicted_prob": 0.8316,
+      "actual_pass_rate": 1.0
+     }
+    ]
+   }
+  },
+  "held_out_bootstrap": {
+   "replicates": 2000,
+   "cluster_unit": "repo",
+   "num_test_repos": 63,
+   "raw_auc_ci95": [
+    0.7425,
+    0.8324
+   ],
+   "raw_brier_ci95": [
+    0.2733,
+    0.3588
+   ],
+   "raw_ece10_ci95": [
+    0.282,
+    0.3716
+   ],
+   "temp_brier_ci95": [
+    0.2023,
+    0.2363
+   ],
+   "temp_ece10_ci95": [
+    0.1196,
+    0.1934
+   ],
+   "platt_brier_ci95": [
+    0.178,
+    0.211
+   ],
+   "platt_ece10_ci95": [
+    0.0715,
+    0.1429
+   ],
+   "platt_minus_raw_brier_ci95": [
+    -0.156,
+    -0.0899
+   ],
+   "platt_minus_raw_brier_p": 0.0005,
+   "platt_minus_raw_ece10_ci95": [
+    -0.2673,
+    -0.1607
+   ],
+   "platt_minus_raw_ece10_p": 0.0005,
+   "temp_minus_raw_brier_ci95": [
+    -0.1244,
+    -0.07
+   ],
+   "temp_minus_raw_brier_p": 0.0005,
+   "temp_minus_raw_ece10_ci95": [
+    -0.2176,
+    -0.1269
+   ],
+   "temp_minus_raw_ece10_p": 0.0005
+  },
+  "held_out_by_model": {
+   "claude-3-7-sonnet-20250219": {
+    "n": 400,
+    "raw": {
+     "n": 400,
+     "pos": 204,
+     "neg": 196,
+     "auc": 0.8248,
+     "brier": 0.3071,
+     "ece": 0.3176,
+     "acc": 0.6175,
+     "count_ge_80": 293,
+     "fail_rate_ge_80": 0.3652,
+     "bins": [
+      {
+       "bin": "0–20%",
+       "lo": 0.0,
+       "hi": 0.2,
+       "count": 39,
+       "mean_predicted_prob": 0.0784,
+       "actual_pass_rate": 0.1795
+      },
+      {
+       "bin": "20–40%",
+       "lo": 0.2,
+       "hi": 0.4,
+       "count": 18,
+       "mean_predicted_prob": 0.2969,
+       "actual_pass_rate": 0.2222
+      },
+      {
+       "bin": "40–60%",
+       "lo": 0.4,
+       "hi": 0.6,
+       "count": 20,
+       "mean_predicted_prob": 0.5064,
+       "actual_pass_rate": 0.1
+      },
+      {
+       "bin": "60–80%",
+       "lo": 0.6,
+       "hi": 0.8,
+       "count": 30,
+       "mean_predicted_prob": 0.7312,
+       "actual_pass_rate": 0.1667
+      },
+      {
+       "bin": "80–100%",
+       "lo": 0.8,
+       "hi": 1.0,
+       "count": 293,
+       "mean_predicted_prob": 0.9648,
+       "actual_pass_rate": 0.6348
+      }
+     ]
+    },
+    "platt": {
+     "n": 400,
+     "pos": 204,
+     "neg": 196,
+     "auc": 0.8248,
+     "brier": 0.1826,
+     "ece": 0.1142,
+     "acc": 0.7375,
+     "count_ge_80": 20,
+     "fail_rate_ge_80": 0.0,
+     "bins": [
+      {
+       "bin": "0–20%",
+       "lo": 0.0,
+       "hi": 0.2,
+       "count": 31,
+       "mean_predicted_prob": 0.1424,
+       "actual_pass_rate": 0.1935
+      },
+      {
+       "bin": "20–40%",
+       "lo": 0.2,
+       "hi": 0.4,
+       "count": 69,
+       "mean_predicted_prob": 0.3011,
+       "actual_pass_rate": 0.1594
+      },
+      {
+       "bin": "40–60%",
+       "lo": 0.4,
+       "hi": 0.6,
+       "count": 120,
+       "mean_predicted_prob": 0.4973,
+       "actual_pass_rate": 0.3583
+      },
+      {
+       "bin": "60–80%",
+       "lo": 0.6,
+       "hi": 0.8,
+       "count": 160,
+       "mean_predicted_prob": 0.6854,
+       "actual_pass_rate": 0.775
+      },
+      {
+       "bin": "80–100%",
+       "lo": 0.8,
+       "hi": 1.0,
+       "count": 20,
+       "mean_predicted_prob": 0.8335,
+       "actual_pass_rate": 1.0
+      }
+     ]
+    }
+   },
+   "claude-3-5-sonnet-20241022": {
+    "n": 93,
+    "raw": {
+     "n": 93,
+     "pos": 49,
+     "neg": 44,
+     "auc": 0.6157,
+     "brier": 0.3695,
+     "ece": 0.3733,
+     "acc": 0.5484,
+     "count_ge_80": 62,
+     "fail_rate_ge_80": 0.4355,
+     "bins": [
+      {
+       "bin": "0–20%",
+       "lo": 0.0,
+       "hi": 0.2,
+       "count": 13,
+       "mean_predicted_prob": 0.0723,
+       "actual_pass_rate": 0.4615
+      },
+      {
+       "bin": "20–40%",
+       "lo": 0.2,
+       "hi": 0.4,
+       "count": 6,
+       "mean_predicted_prob": 0.3059,
+       "actual_pass_rate": 0.6667
+      },
+      {
+       "bin": "40–60%",
+       "lo": 0.4,
+       "hi": 0.6,
+       "count": 4,
+       "mean_predicted_prob": 0.4947,
+       "actual_pass_rate": 0.0
+      },
+      {
+       "bin": "60–80%",
+       "lo": 0.6,
+       "hi": 0.8,
+       "count": 8,
+       "mean_predicted_prob": 0.7079,
+       "actual_pass_rate": 0.5
+      },
+      {
+       "bin": "80–100%",
+       "lo": 0.8,
+       "hi": 1.0,
+       "count": 62,
+       "mean_predicted_prob": 0.9492,
+       "actual_pass_rate": 0.5645
+      }
+     ]
+    },
+    "platt": {
+     "n": 93,
+     "pos": 49,
+     "neg": 44,
+     "auc": 0.6157,
+     "brier": 0.252,
+     "ece": 0.0896,
+     "acc": 0.5699,
+     "count_ge_80": 2,
+     "fail_rate_ge_80": 0.0,
+     "bins": [
+      {
+       "bin": "0–20%",
+       "lo": 0.0,
+       "hi": 0.2,
+       "count": 11,
+       "mean_predicted_prob": 0.14,
+       "actual_pass_rate": 0.4545
+      },
+      {
+       "bin": "20–40%",
+       "lo": 0.2,
+       "hi": 0.4,
+       "count": 20,
+       "mean_predicted_prob": 0.3037,
+       "actual_pass_rate": 0.45
+      },
+      {
+       "bin": "40–60%",
+       "lo": 0.4,
+       "hi": 0.6,
+       "count": 33,
+       "mean_predicted_prob": 0.4876,
+       "actual_pass_rate": 0.4848
+      },
+      {
+       "bin": "60–80%",
+       "lo": 0.6,
+       "hi": 0.8,
+       "count": 27,
+       "mean_predicted_prob": 0.6844,
+       "actual_pass_rate": 0.6296
+      },
+      {
+       "bin": "80–100%",
+       "lo": 0.8,
+       "hi": 1.0,
+       "count": 2,
+       "mean_predicted_prob": 0.8121,
+       "actual_pass_rate": 1.0
+      }
+     ]
+    }
+   },
+   "gpt-4o-2024-08-06": {
+    "n": 4,
+    "raw": {
+     "n": 4,
+     "pos": 1,
+     "neg": 3,
+     "auc": 1.0,
+     "brier": 0.1274,
+     "ece": 0.1928,
+     "acc": 0.75,
+     "count_ge_80": 1,
+     "fail_rate_ge_80": 0.0,
+     "bins": [
+      {
+       "bin": "0–20%",
+       "lo": 0.0,
+       "hi": 0.2,
+       "count": 2,
+       "mean_predicted_prob": 0.0239,
+       "actual_pass_rate": 0.0
+      },
+      {
+       "bin": "20–40%",
+       "lo": 0.2,
+       "hi": 0.4,
+       "count": 0,
+       "mean_predicted_prob": null,
+       "actual_pass_rate": null
+      },
+      {
+       "bin": "40–60%",
+       "lo": 0.4,
+       "hi": 0.6,
+       "count": 0,
+       "mean_predicted_prob": null,
+       "actual_pass_rate": null
+      },
+      {
+       "bin": "60–80%",
+       "lo": 0.6,
+       "hi": 0.8,
+       "count": 1,
+       "mean_predicted_prob": 0.713,
+       "actual_pass_rate": 0.0
+      },
+      {
+       "bin": "80–100%",
+       "lo": 0.8,
+       "hi": 1.0,
+       "count": 1,
+       "mean_predicted_prob": 0.9895,
+       "actual_pass_rate": 1.0
+      }
+     ]
+    },
+    "platt": {
+     "n": 4,
+     "pos": 1,
+     "neg": 3,
+     "auc": 1.0,
+     "brier": 0.0728,
+     "ece": 0.2413,
+     "acc": 1.0,
+     "count_ge_80": 0,
+     "fail_rate_ge_80": null,
+     "bins": [
+      {
+       "bin": "0–20%",
+       "lo": 0.0,
+       "hi": 0.2,
+       "count": 2,
+       "mean_predicted_prob": 0.1207,
+       "actual_pass_rate": 0.0
+      },
+      {
+       "bin": "20–40%",
+       "lo": 0.2,
+       "hi": 0.4,
+       "count": 1,
+       "mean_predicted_prob": 0.3673,
+       "actual_pass_rate": 0.0
+      },
+      {
+       "bin": "40–60%",
+       "lo": 0.4,
+       "hi": 0.6,
+       "count": 0,
+       "mean_predicted_prob": null,
+       "actual_pass_rate": null
+      },
+      {
+       "bin": "60–80%",
+       "lo": 0.6,
+       "hi": 0.8,
+       "count": 1,
+       "mean_predicted_prob": 0.6436,
+       "actual_pass_rate": 1.0
+      },
+      {
+       "bin": "80–100%",
+       "lo": 0.8,
+       "hi": 1.0,
+       "count": 0,
+       "mean_predicted_prob": null,
+       "actual_pass_rate": null
+      }
+     ]
+    }
+   }
+  }
+ }
+}

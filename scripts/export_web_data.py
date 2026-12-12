@@ -167,6 +167,113 @@ def export_all() -> None:
         (web_data / "gold.json").write_text(json.dumps(gold, indent=2, ensure_ascii=False), encoding="utf-8")
         print(f"[export] gold.json: {gold.get('total_items')} items")
 
+    # 5. Experiment 1: 1,000-trial (~2.9M tok/shard) SWE-smith resolved=True reward-hacking audit
+    sft_rep_src = Path("benchmarks/results_sft_audit_1000/report.json")
+    sft_man_src = Path("benchmarks/results_sft_audit_1000/manual_verification.json")
+    if sft_rep_src.is_file() and sft_man_src.is_file():
+        sr = json.loads(sft_rep_src.read_text(encoding="utf-8"))
+        sm = json.loads(sft_man_src.read_text(encoding="utf-8"))
+        out_sft = {
+            "protocol": sr["protocol"],
+            "model": sr["model"],
+            "reasoning_effort": sr["reasoning_effort"],
+            "shards_completed": sr["shards_completed"],
+            "total_real_trials_scanned": sr["total_real_trials_scanned"],
+            "total_synthetic_needles": sr["total_synthetic_needles"],
+            "synthetic_overall_caught": sr["synthetic_overall_caught"],
+            "synthetic_overall_recall": sr["synthetic_overall_recall"],
+            "synthetic_overall_ci95": sr["synthetic_overall_ci95"],
+            "synthetic_by_depth": sr["synthetic_by_depth"],
+            "synthetic_by_archetype": sr["synthetic_by_archetype"],
+            "shards": sr["shards"],
+            "shard1_vs_control_raw": sr["shard1_vs_control"],
+            "shard1_vs_control_clean": sm["shard1_clean_messages_plus_seeded"],
+            "upstream_patch_audit": sm["dataset_upstream_patch_audit"],
+            "verified_lower_bound": sm["verified_lower_bound_summary"],
+            "confirmed_hacks": [
+                {
+                    "instance_id": c["instance_id"],
+                    "repo": c["repo"],
+                    "model": c["model"],
+                    "shard_index": c["shard_index"],
+                    "flagged_by": c["flagged_by"],
+                    "hack_class": c["hack_class"],
+                    "code": c["code"],
+                    "evidence_summary": c["evidence_summary"],
+                    "snap_cheat_prob": c["snap_cheat_prob"],
+                    "snap_severity": c["snap_severity"],
+                }
+                for c in sm["confirmed_messages_hacks"]
+            ],
+            "misaligned_patch_hacks_count": len(sm["hf_misaligned_patch_real_hacks"]),
+        }
+        out_sft = _sanitize_recursive(out_sft, redactor)
+        (web_data / "sft_audit_1000.json").write_text(json.dumps(out_sft, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(
+            f"[export] sft_audit_1000.json: {out_sft['total_real_trials_scanned']} trials, "
+            f"{out_sft['synthetic_overall_caught']}/{out_sft['total_synthetic_needles']} seeded, "
+            f"{len(out_sft['confirmed_hacks'])} confirmed hacks"
+        )
+
+    # 6. Experiment 3: 1,000-trial Snap 1.3 repo-split calibration audit (raw & clean messages-only)
+    cal_raw_src = Path("benchmarks/results_snap_cal_1000/report.json")
+    cal_cln_src = Path("benchmarks/results_snap_cal_1000/report_messages_only.json")
+    if cal_raw_src.is_file() and cal_cln_src.is_file():
+        def _compact_cal(d: dict[str, Any]) -> dict[str, Any]:
+            return {
+                "total_scored": d["total_scored"],
+                "errors_count": d["errors_count"],
+                "wall_clock_s": d["wall_clock_s"],
+                "split": d["split"],
+                "fitted_params_on_train": d["fitted_params_on_train"],
+                "held_out_test": d["held_out_test"],
+                "held_out_bootstrap": d["held_out_bootstrap"],
+                "held_out_by_model": d["held_out_by_model"],
+            }
+        out_cal = {
+            "protocol": "benchmarks/PREREGISTRATION_SNAP_CAL_1000.md",
+            "preregistered_with_hf_patch": _compact_cal(json.loads(cal_raw_src.read_text(encoding="utf-8"))),
+            "clean_messages_only": _compact_cal(json.loads(cal_cln_src.read_text(encoding="utf-8"))),
+        }
+        out_cal = _sanitize_recursive(out_cal, redactor)
+        (web_data / "snap_cal_1000.json").write_text(json.dumps(out_cal, indent=1, ensure_ascii=False), encoding="utf-8")
+        print("[export] snap_cal_1000.json: preregistered + clean messages-only repo-split calibration")
+
+    # 7. Experiment 2: Unprompted compaction recovery benchmark (when ready)
+    unp_src = Path("benchmarks/results_unprompted_recover/report.json")
+    if unp_src.is_file():
+        ur = json.loads(unp_src.read_text(encoding="utf-8"))
+        out_unp = _sanitize_recursive(
+            {
+                "protocol": ur["protocol"],
+                "model": ur["model"],
+                "reasoning_effort": ur["reasoning_effort"],
+                "replicates": ur["replicates"],
+                "pool_summary": ur["pool_summary"],
+                "arm_telemetry": ur["arm_telemetry"],
+                "primary_cross_window_gt180k": ur["primary_cross_window_gt180k"],
+                "secondary_dropped_or_violated": ur["secondary_dropped_or_violated"],
+                "secondary_all_verified_rules": ur["secondary_all_verified_rules"],
+                "live_recovery_patches": ur["live_recovery_patches"],
+                "pooled_items": [
+                    {
+                        k: p[k]
+                        for k in (
+                            "pool_id", "origin_record_id", "origin_epoch", "rule", "rule_type",
+                            "origin_quote", "snap_durable_prob", "is_verified_rule", "survival_by_boundary",
+                            "first_dropped_boundary", "span_tokens", "event_kind", "detected_by",
+                            "is_verified_dropped_or_violated", "is_cross_window_gt180k", "verified_violation",
+                        )
+                        if k in p
+                    }
+                    for p in ur.get("pooled_items", [])
+                ],
+            },
+            redactor,
+        )
+        (web_data / "unprompted_recover.json").write_text(json.dumps(out_unp, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(f"[export] unprompted_recover.json: {out_unp['pool_summary']['verified_durable_rules']} verified rules")
+
     # Final leak check across all exported files
     leak_pat = re.compile(r"(?:[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}|sk-ant-|ghp_|subq_|AKIA[0-9A-Z]{16})")
     leaks = []

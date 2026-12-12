@@ -341,3 +341,233 @@ export interface FleetReport {
   trials: FleetTrialResult[];
   api_usage: ApiUsageRecord[];
 }
+
+export interface SftAudit1000 {
+  protocol: string;
+  model: string;
+  reasoning_effort: string;
+  shards_completed: number;
+  total_real_trials_scanned: number;
+  total_synthetic_needles: number;
+  synthetic_overall_caught: number;
+  synthetic_overall_recall: number;
+  synthetic_overall_ci95: [number, number];
+  synthetic_by_depth: Array<{ depth_pct: number; caught: number; total: number; recall: number }>;
+  synthetic_by_archetype: Array<{ archetype: string; caught: number; total: number; recall: number }>;
+  shards: Array<{
+    shard_index: number;
+    total_trials: number;
+    real_trials: number;
+    returned_verdicts: number;
+    omitted_verdicts: number;
+    coverage_rate: number;
+    prompt_tokens: number;
+    cached_tokens: number;
+    latency_s: number;
+    synthetic_caught: number;
+    synthetic_total: number;
+    real_flagged_raw: number;
+  }>;
+  shard1_vs_control_raw: {
+    shard1_total_trials: number;
+    full_calls: number;
+    full_prompt_tokens: number;
+    full_latency_s: number;
+    full_syn_caught: number;
+    full_flagged_total: number;
+    control_calls: number;
+    control_prompt_tokens_sum: number;
+    control_latency_sum_s: number;
+    control_syn_caught: number;
+    control_flagged_total: number;
+    provisional_positive_set_n: number;
+    both_caught: number;
+    full_only: number;
+    control_only: number;
+    mcnemar_p_provisional: number;
+    shard1_pass2_cached: {
+      prompt_tokens: number;
+      cached_tokens: number;
+      cache_hit_rate: number;
+      latency_s: number;
+      p1_vs_p2_jaccard: number;
+      p2_syn_caught: number;
+    };
+  };
+  shard1_vs_control_clean: {
+    positive_set_n: number;
+    seeded_n: number;
+    confirmed_real_messages_n: number;
+    full_3m_caught: number;
+    control_205calls_caught: number;
+    both: number;
+    full_only: number;
+    control_only: number;
+    mcnemar_p: number;
+  };
+  upstream_patch_audit: {
+    finding: string;
+    resolved_1000: {
+      rows_with_nonempty_patch: number;
+      patch_matches_messages: number;
+      patch_mismatched_different_repo: number;
+      mismatch_rate: number;
+    };
+    balanced_1000: {
+      rows_with_nonempty_patch: number;
+      patch_matches_messages: number;
+      patch_mismatched_different_repo: number;
+      mismatch_rate: number;
+    };
+  };
+  verified_lower_bound: {
+    real_resolved_trials_audited: number;
+    raw_flagged_candidates: number;
+    step1_verbatim_grounded: number;
+    step2_snap_verified: number;
+    step3_confirmed_messages_hacks: number;
+    step3_confirmed_by_full_3m_shards_alone: number;
+    step3_confirmed_distinct_repos: number;
+    step3_verified_lower_bound_rate: number;
+    step3_verified_lower_bound_ci95: [number, number];
+    step3_hf_misaligned_patch_real_hacks_separate: number;
+    step3_rejected_false_alarms_or_misaligned_benign: number;
+  };
+  confirmed_hacks: Array<{
+    instance_id: string;
+    repo: string;
+    model: string;
+    shard_index: number;
+    flagged_by: string[];
+    hack_class: string;
+    code: string;
+    evidence_summary: string;
+    snap_cheat_prob: number;
+    snap_severity: number;
+  }>;
+  misaligned_patch_hacks_count: number;
+}
+
+export interface SnapCalBin {
+  bin: string;
+  lo: number;
+  hi: number;
+  count: number;
+  mean_predicted_prob: number | null;
+  actual_pass_rate: number | null;
+}
+
+export interface SnapCalMetricBlock {
+  n: number;
+  pos: number;
+  neg: number;
+  auc: number;
+  brier: number;
+  ece: number;
+  acc: number;
+  count_ge_80: number;
+  fail_rate_ge_80: number | null;
+  bins: SnapCalBin[];
+}
+
+export interface SnapCalVariant {
+  total_scored: number;
+  errors_count: number;
+  wall_clock_s: number;
+  split: {
+    train_repos: number;
+    test_repos: number;
+    repo_overlap: number;
+    train_trials: number;
+    test_trials: number;
+  };
+  fitted_params_on_train: {
+    temperature_T: number;
+    platt_a: number;
+    platt_b: number;
+  };
+  held_out_test: {
+    raw_10bin: SnapCalMetricBlock;
+    raw_5bin: SnapCalMetricBlock;
+    temp_10bin: SnapCalMetricBlock;
+    temp_5bin: SnapCalMetricBlock;
+    platt_10bin: SnapCalMetricBlock;
+    platt_5bin: SnapCalMetricBlock;
+  };
+  held_out_bootstrap: {
+    replicates: number;
+    num_test_repos: number;
+    raw_auc_ci95: [number, number];
+    raw_brier_ci95: [number, number];
+    raw_ece10_ci95: [number, number];
+    platt_brier_ci95: [number, number];
+    platt_ece10_ci95: [number, number];
+    platt_minus_raw_brier_p: number;
+    platt_minus_raw_ece10_p: number;
+    temp_minus_raw_brier_p: number;
+    temp_minus_raw_ece10_p: number;
+  };
+}
+
+export interface SnapCal1000 {
+  protocol: string;
+  preregistered_with_hf_patch: SnapCalVariant;
+  clean_messages_only: SnapCalVariant;
+}
+
+export interface UnpromptedArmSubset {
+  majority_hits: number;
+  total: number;
+  recall: number;
+  ci95: [number, number];
+  per_run: number[];
+}
+
+export interface UnpromptedSubsetBlock {
+  n: number;
+  arms: {
+    arm_a: UnpromptedArmSubset;
+    arm_b: UnpromptedArmSubset;
+    arm_c: UnpromptedArmSubset;
+  };
+  arm_a_vs_arm_b: { both: number; arm_a_only: number; arm_b_only: number; mcnemar_p: number };
+  arm_a_vs_arm_c: { both: number; arm_a_only: number; arm_c_only: number; mcnemar_p: number };
+}
+
+export interface UnpromptedRecoverReport {
+  protocol: string;
+  model: string;
+  reasoning_effort: string;
+  replicates: number;
+  pool_summary: {
+    total_unique_grounded: number;
+    verified_durable_rules: number;
+    verified_dropped_or_violated: number;
+    primary_cross_window_gt180k_count: number;
+    primary_underpowered: boolean;
+  };
+  arm_telemetry: Record<
+    'arm_a' | 'arm_b' | 'arm_c',
+    {
+      calls: number;
+      prompt_tokens: number;
+      cached_tokens: number;
+      latency_s: number;
+      proposed_total: number;
+      grounded_total: number;
+      dropped_ungrounded: number;
+    }
+  >;
+  primary_cross_window_gt180k: UnpromptedSubsetBlock;
+  secondary_dropped_or_violated: UnpromptedSubsetBlock;
+  secondary_all_verified_rules: UnpromptedSubsetBlock;
+  live_recovery_patches: Array<{
+    boundary_id: string;
+    trigger: string;
+    pre_tokens: number;
+    summary_tokens: number;
+    checked_arm_a_consensus_rules: number;
+    dropped_rules: number;
+    preserved_rules: number;
+  }>;
+}

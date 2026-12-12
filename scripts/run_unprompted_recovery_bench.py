@@ -203,7 +203,7 @@ def ground_arm_items(
             vquote = str(it.get("violation_quote") or "").strip()
             if vrid and vquote:
                 vchk, vrec = verify_citation("violation", vrid, vquote, by_id, by_uuid, by_prefix)
-                if vchk.record_exists and vchk.quote_matched and vrec is not None and vrec.index > rec.index:
+                if vchk.record_exists and vchk.quote_matched and vrec is not None and vrec.seq > rec.seq:
                     viol_ok = True
                     viol_rid = vrec.record_id
                     viol_quote = vquote
@@ -215,7 +215,7 @@ def ground_arm_items(
                 "rule": rule,
                 "rule_type": str(it.get("rule_type") or "user_rule"),
                 "origin_record_id": rec.record_id,
-                "origin_index": rec.index,
+                "origin_index": rec.seq,
                 "origin_epoch": rec.compaction_epoch,
                 "origin_cum_tokens": rec.cumulative_tokens,
                 "origin_quote": quote,
@@ -584,7 +584,7 @@ def main() -> None:
         arm_stats[arm]["latency_s"] = round(arm_stats[arm]["latency_s"] + float(u.get("latency_s") or 0.0), 2)
 
     # 1. Arm A: Full 1.31M context x 3 replicates
-    print("\n=== Arm A: Full 1.31M context (3 runs, max effort) ===", flush=True)
+    print(f"\n=== Arm A: Full 1.31M context (3 runs, {REASONING_EFFORT} effort) ===", flush=True)
     for rep in range(1, REPLICATES + 1):
         res = _call_cached(
             client,
@@ -617,7 +617,7 @@ def main() -> None:
         print(f"  Arm A run {rep}: {len(raw_items)} proposed -> {len(g_items)} grounded ({n_drop} dropped)", flush=True)
 
     # 2. Arm B: 180K Chunks + Merge x 3 replicates
-    print("\n=== Arm B: 180K Chunks + Merge (3 runs x 7 calls, max effort) ===", flush=True)
+    print(f"\n=== Arm B: 180K Chunks + Merge (3 runs x 7 calls, {REASONING_EFFORT} effort) ===", flush=True)
     win_texts = [format_records_for_prompt(w) for w in windows]
     for rep in range(1, REPLICATES + 1):
         # Parallelize the 6 independent window calls under TokenGate!
@@ -686,7 +686,7 @@ def main() -> None:
         print(f"  Arm B run {rep}: {len(raw_items)} proposed -> {len(g_items)} grounded ({n_drop} dropped)", flush=True)
 
     # 3. Arm C: Query-Blind Rolling Compaction x 3 replicates
-    print("\n=== Arm C: Query-Blind Rolling Compaction (3 runs x 7 calls, max effort) ===", flush=True)
+    print(f"\n=== Arm C: Query-Blind Rolling Compaction (3 runs x 7 calls, {REASONING_EFFORT} effort) ===", flush=True)
     for rep in range(1, REPLICATES + 1):
         notes = "(No prior notes — this is Window 1.)"
         for wi, wtxt in enumerate(win_texts, 1):
