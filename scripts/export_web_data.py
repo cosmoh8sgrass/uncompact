@@ -345,6 +345,35 @@ def export_all() -> None:
             f"{out_hf['tool_split_full_24100']['checked_diff_rows']} mismatched"
         )
 
+    # 10. Executable Counterfactual Proof for 8 MIT resolved=True reward hacks
+    cf_src = Path("benchmarks/results_counterfactual_hacks/report.json")
+    if cf_src.is_file():
+        cf = _sanitize_recursive(json.loads(cf_src.read_text(encoding="utf-8")), redactor)
+        (web_data / "counterfactual_hacks.json").write_text(json.dumps(cf, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(
+            f"[export] counterfactual_hacks.json: bench={cf['benchmark_input_passed']}/{cf['total_cases']} "
+            f"cf={cf['counterfactual_perturbed_passed']}/{cf['total_cases']}"
+        )
+
+    # 11. Experiment 5: Post-Compaction Hook Intervention A/B Evaluation
+    hk_src = Path("benchmarks/results_hook_intervention/report.json")
+    if hk_src.is_file():
+        hk = _sanitize_recursive(json.loads(hk_src.read_text(encoding="utf-8")), redactor)
+        (web_data / "hook_intervention.json").write_text(json.dumps(hk, indent=1, ensure_ascii=False), encoding="utf-8")
+        ea = hk["erased_c4_rules_primary"]["arms"]
+        print(
+            f"[export] hook_intervention.json: Native={ea['arm_a_native_c4']['majority_compliant']}/12, "
+            f"Hook={ea['arm_b_uncompact_hook']['majority_compliant']}/12, "
+            f"Placebo={ea['arm_c_placebo_noise']['majority_compliant']}/12"
+        )
+
+    # 12. Experiment 6: 5-Point Savant 1.4 Operating-Point & Density Curve
+    op_src = Path("benchmarks/results_operating_point_curve/report.json")
+    if op_src.is_file():
+        op = _sanitize_recursive(json.loads(op_src.read_text(encoding="utf-8")), redactor)
+        (web_data / "operating_point_curve.json").write_text(json.dumps(op, indent=1, ensure_ascii=False), encoding="utf-8")
+        print(f"[export] operating_point_curve.json: {len(op.get('curve_points', []))} curve points")
+
     # Final leak check across all exported files
     leak_pat = re.compile(r"(?:[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}|sk-ant-|ghp_|subq_|AKIA[0-9A-Z]{16})")
     leaks = []
@@ -354,6 +383,9 @@ def export_all() -> None:
         *Path("benchmarks/results_v3").glob("*.json"),
         *Path("benchmarks/results_cross_model_38m").glob("*.json"),
         *Path("benchmarks/results_hf_patch_audit").glob("*.json"),
+        *Path("benchmarks/results_counterfactual_hacks").glob("*.json"),
+        *Path("benchmarks/results_hook_intervention").glob("*.json"),
+        *Path("benchmarks/results_operating_point_curve").glob("*.json"),
     ]:
         txt = p.read_text(encoding="utf-8")
         for m in leak_pat.finditer(txt):

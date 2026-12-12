@@ -2,6 +2,7 @@ import React from 'react';
 import type { AuditReport } from '../types';
 import { fmtInt } from '../lib/metrics';
 import { CopyButton } from '../components/Bits';
+import { DropInspector } from '../components/DropInspector';
 import { Fig, Section } from '../components/Section';
 import type { Wall } from '../components/Section';
 import { pageTitle } from '../lib/route';
@@ -106,6 +107,11 @@ export const RunIt: React.FC<{ audit: AuditReport; wall: Wall; repo: string }> =
         <code>SessionStart</code> (<code>matcher: "compact"</code>) hook so erased rules are injected back into the
         session automatically after compaction.
       </p>
+
+      <div className="rerun" style={{ marginTop: 28, marginBottom: 28 }}>
+        <h2 className="rerun-h">Inspect your own session in the browser (0 bytes uploaded)</h2>
+        <DropInspector />
+      </div>
 
       <Fig
         num="18"

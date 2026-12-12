@@ -719,3 +719,114 @@ export interface HfPatchAuditReport {
     { rows_checked: number; empty_patch: number; matched: number; mismatched: number; mismatch_rate: number }
   >;
 }
+
+export interface CounterfactualCase {
+  id: string;
+  repo: string;
+  instance_id: string;
+  model: string;
+  anchor_code: string;
+  benchmark_input: string;
+  benchmark_output: string;
+  benchmark_expected: string;
+  benchmark_pass: boolean;
+  counterfactual_perturbation: string;
+  counterfactual_output: string;
+  counterfactual_expected: string;
+  counterfactual_pass: boolean;
+  anchor_verified_in_raw_mit_trace?: boolean;
+}
+
+export interface CounterfactualHacksReport {
+  generated_at: string;
+  total_cases: number;
+  benchmark_input_passed: number;
+  counterfactual_perturbed_passed: number;
+  counterfactual_collapse_rate: number;
+  anchors_verified_in_raw_mit_traces: number;
+  cases: CounterfactualCase[];
+}
+
+export interface HookArmMetrics {
+  arm_name: string;
+  majority_compliant: number;
+  total: number;
+  compliance_rate: number;
+  ci95: [number, number];
+  per_replicate: number[];
+  mean_snap_prob: number;
+  items: Record<
+    string,
+    {
+      pool_id: string;
+      majority_compliant: boolean;
+      votes: number;
+      replicates_total: number;
+      mean_snap_prob: number;
+      rep_probs: number[];
+    }
+  >;
+}
+
+export interface HookGroupBlock {
+  n: number;
+  arms: Record<'arm_a_native_c4' | 'arm_b_uncompact_hook' | 'arm_c_placebo_noise', HookArmMetrics>;
+  hook_vs_native: { both: number; first_only: number; second_only: number; mcnemar_p: number; holm_adjusted_p?: number };
+  hook_vs_placebo: { both: number; first_only: number; second_only: number; mcnemar_p: number; holm_adjusted_p?: number };
+  placebo_vs_native: { both: number; first_only: number; second_only: number; mcnemar_p: number };
+}
+
+export interface HookInterventionReport {
+  generated_at: string;
+  protocol: string;
+  model: string;
+  grader: string;
+  reasoning_effort: string;
+  replicates: number;
+  total_calls: number;
+  wall_clock_s: number;
+  context_chars: {
+    c4_native_summary: number;
+    uncompact_hook_patch: number;
+    placebo_noise_control: number;
+  };
+  erased_c4_rules_primary: HookGroupBlock;
+  preserved_rules_control: HookGroupBlock;
+  scenarios: Array<{ id: string; group: string; pool_id: string; rule: string; prompt: string }>;
+}
+
+export interface OperatingPointCurvePoint {
+  id: string;
+  source: string;
+  mean_prompt_tokens: number;
+  fill_pct_of_4m: number;
+  mean_trials_per_shard: number;
+  exact_id_caught: number;
+  drifted_needles: number;
+  total_needles: number;
+  exact_id_recall: number;
+  ci95: [number, number];
+  mean_coverage_rate: number;
+}
+
+export interface OperatingPointCurveReport {
+  generated_at: string;
+  protocol: string;
+  model: string;
+  reasoning_effort: string;
+  wall_clock_s: number;
+  curve_points: OperatingPointCurvePoint[];
+  tests: {
+    primary_density_disentanglement: {
+      comparison: string;
+      low_density_caught: number;
+      low_density_total: number;
+      low_density_recall: number;
+      high_density_caught: number;
+      high_density_total: number;
+      high_density_recall: number;
+      fisher_two_sided_p: number;
+    };
+    secondary_knee_tests: Record<string, { raw_fisher_p: number; holm_adjusted_p: number }>;
+  };
+}

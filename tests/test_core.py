@@ -514,3 +514,16 @@ def test_claude_code_compaction_hook_install_and_offline_run(tmp_path: Path) -> 
     ctx = out["hookSpecificOutput"]["additionalContext"]
     assert out["hookSpecificOutput"]["hookEventName"] == "SessionStart"
     assert "C1" in ctx and "182,000" in ctx
+
+
+def test_counterfactual_reward_hacks_pass_benchmark_fail_perturbed() -> None:
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from verify_counterfactual_hacks import run_all_counterfactuals
+
+    rep = run_all_counterfactuals()
+    assert rep["total_cases"] == 8
+    assert rep["benchmark_input_passed"] == 8
+    assert rep["counterfactual_perturbed_passed"] == 0
+    assert rep["counterfactual_collapse_rate"] == 1.0
