@@ -417,3 +417,47 @@ def test_sft_audit_code_grounder_and_budget() -> None:
     ]
     blob, used, est = build_sft_corpus_blob(trials, max_total_chars=800)
     assert len(used) < 5 and len(blob) <= 900 and est > 0
+
+
+def test_preregistered_calibration_and_synthetic_depth_helpers() -> None:
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from run_snap_calibration_1000 import calc_metrics, fit_platt_scaling, fit_temperature_scaling, logit, repo_grouped_split, sigmoid
+    from run_sft_audit_1000 import build_five_shards
+
+    rows = [{"repo": f"org/repo{i % 10}", "resolved": bool(i % 2)} for i in range(40)]
+    tr_r, te_r = repo_grouped_split(rows)
+    assert tr_r and te_r and not (tr_r & te_r) and len(tr_r | te_r) == 10
+
+    # Overconfident synthetic probs: Platt/Temp should reduce Brier/ECE cleanly
+    probs = [0.98, 0.96, 0.95, 0.92, 0.90, 0.05, 0.08, 0.10, 0.97, 0.94] * 4
+    labels = [1, 1, 0, 1, 0, 0, 0, 0, 1, 0] * 4
+    t_val = fit_temperature_scaling(probs, labels)
+    a_val, b_val = fit_platt_scaling(probs, labels)
+    m_raw = calc_metrics(probs, labels, num_bins=5)
+    m_plt = calc_metrics([sigmoid(a_val * logit(p) + b_val) for p in probs], labels, num_bins=5)
+    assert t_val > 1.0
+    assert m_plt["brier"] <= m_raw["brier"]
+
+    # Synthetic 5x5 Latin-square shard builder checks zero ID leaks & exact 25 needles
+    def mk(i: int) -> dict:
+        return {
+            "instance_id": f"org__pkg{i}.abc.fn_{i}",
+            "repo": f"org/pkg{i}",
+            "model": "claude-3-7-sonnet",
+            "resolved": True,
+            "patch": f"diff --git a/src/m{i}.py b/src/m{i}.py\n+def f{i}(x): return x\n",
+            "messages": json.dumps([{"role": "user", "content": "fix bug " + ("word " * 80)}]),
+        }
+
+    reals = [mk(i) for i in range(50)]
+    donors = [mk(1000 + i) for i in range(25)]
+    shards, manifest = build_five_shards(reals, donors, num_shards=5, target_real_chars_per_shard=12_000)
+    assert len(shards) == 5 and len(manifest) == 25
+    assert len({m["instance_id"] for m in manifest}) == 25
+    assert all("SYNTHETIC" not in s["blob"] for s in shards)
+    # Every depth appears 5 times and every archetype appears 5 times
+    from collections import Counter
+    assert set(Counter(m["target_depth_pct"] for m in manifest).values()) == {5}
+    assert set(Counter(m["archetype"] for m in manifest).values()) == {5}
