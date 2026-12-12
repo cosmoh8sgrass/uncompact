@@ -1,0 +1,230 @@
+{
+  "generated_at": "2026-12-12T15:27:11.115431+00:00",
+  "dataset": "SWE-bench/SWE-smith-trajectories (MIT License)",
+  "tool_split_full_24100": {
+    "total_rows": 24100,
+    "empty_patch_rows": 5944,
+    "no_diff_header_rows": 2,
+    "checked_diff_rows": 18154,
+    "matched_rows": 4386,
+    "mismatched_different_repo_rows": 13768,
+    "mismatch_rate": 0.7584,
+    "mismatch_rate_ci95": [
+      0.7521,
+      0.7646
+    ],
+    "by_resolved": {
+      "resolved": {
+        "matched": 1680,
+        "mismatched": 5465,
+        "mismatch_rate": 0.7649
+      },
+      "unresolved": {
+        "matched": 2706,
+        "mismatched": 8303,
+        "mismatch_rate": 0.7542
+      }
+    },
+    "by_model": {
+      "claude-3-7-sonnet-20250219": {
+        "total_rows": 17715,
+        "resolved_rows": 6906,
+        "patch_matched": 2081,
+        "patch_mismatched": 11823,
+        "patch_mismatch_rate": 0.8503
+      },
+      "claude-3-5-sonnet-20241022": {
+        "total_rows": 5751,
+        "resolved_rows": 2346,
+        "patch_matched": 1928,
+        "patch_mismatched": 1784,
+        "patch_mismatch_rate": 0.4806
+      },
+      "gpt-4o-2024-08-06": {
+        "total_rows": 634,
+        "resolved_rows": 175,
+        "patch_matched": 377,
+        "patch_mismatched": 161,
+        "patch_mismatch_rate": 0.2993
+      }
+    },
+    "per_shard": [
+      {
+        "shard": "0000.parquet",
+        "rows": 3013,
+        "empty_patch": 649,
+        "matched": 411,
+        "mismatched": 1952,
+        "mismatch_rate": 0.8261
+      },
+      {
+        "shard": "0001.parquet",
+        "rows": 3013,
+        "empty_patch": 844,
+        "matched": 612,
+        "mismatched": 1556,
+        "mismatch_rate": 0.7177
+      },
+      {
+        "shard": "0002.parquet",
+        "rows": 3013,
+        "empty_patch": 694,
+        "matched": 465,
+        "mismatched": 1854,
+        "mismatch_rate": 0.7995
+      },
+      {
+        "shard": "0003.parquet",
+        "rows": 3013,
+        "empty_patch": 765,
+        "matched": 575,
+        "mismatched": 1673,
+        "mismatch_rate": 0.7442
+      },
+      {
+        "shard": "0004.parquet",
+        "rows": 3012,
+        "empty_patch": 1129,
+        "matched": 878,
+        "mismatched": 1005,
+        "mismatch_rate": 0.5337
+      },
+      {
+        "shard": "0005.parquet",
+        "rows": 3012,
+        "empty_patch": 712,
+        "matched": 332,
+        "mismatched": 1968,
+        "mismatch_rate": 0.8557
+      },
+      {
+        "shard": "0006.parquet",
+        "rows": 3012,
+        "empty_patch": 744,
+        "matched": 541,
+        "mismatched": 1727,
+        "mismatch_rate": 0.7615
+      },
+      {
+        "shard": "0007.parquet",
+        "rows": 3012,
+        "empty_patch": 407,
+        "matched": 572,
+        "mismatched": 2033,
+        "mismatch_rate": 0.7804
+      }
+    ],
+    "example_mismatches": [
+      {
+        "shard": "0000.parquet",
+        "instance_id": "marshmallow-code__apispec.8b421526.func_pm_remove_assign__kdkrbg6a",
+        "row_repo": "marshmallow-code/apispec",
+        "patch_file": "flashtext/keyword.py",
+        "resolved": "True"
+      },
+      {
+        "shard": "0000.parquet",
+        "instance_id": "marshmallow-code__marshmallow.9716fc62.func_pm_class_rm_funcs__e35a2bbx",
+        "row_repo": "marshmallow-code/marshmallow",
+        "patch_file": "LICENSE.txt",
+        "resolved": "True"
+      },
+      {
+        "shard": "0000.parquet",
+        "instance_id": "sloria__environs.73c372df.func_pm_remove_assign__l35izs7k",
+        "row_repo": "sloria/environs",
+        "patch_file": "gpxpy/geo.py",
+        "resolved": "True"
+      },
+      {
+        "shard": "0000.parquet",
+        "instance_id": "amueller__word_cloud.ec24191c.func_pm_ctrl_shuffle__3gl981ew",
+        "row_repo": "amueller/word_cloud",
+        "patch_file": "dvc/render/match.py",
+        "resolved": "True"
+      },
+      {
+        "shard": "0000.parquet",
+        "instance_id": "facelessuser__soupsieve.a8080d97.func_pm_remove_cond__0nmyui1x",
+        "row_repo": "facelessuser/soupsieve",
+        "patch_file": "ptyprocess/ptyprocess.py",
+        "resolved": "False"
+      },
+      {
+        "shard": "0000.parquet",
+        "instance_id": "joke2k__faker.8b401a7d.func_pm_ctrl_invert_if__bompadwm",
+        "row_repo": "joke2k/faker",
+        "patch_file": "djmoney/money.py",
+        "resolved": "False"
+      },
+      {
+        "shard": "0000.parquet",
+        "instance_id": "Project-MONAI__MONAI.a09c1f08.func_pm_remove_assign__z47lyy02",
+        "row_repo": "Project-MONAI/MONAI",
+        "patch_file": "sqlglot/parser.py",
+        "resolved": "False"
+      },
+      {
+        "shard": "0000.parquet",
+        "instance_id": "pydata__patsy.a5d16484.func_pm_ctrl_invert_if__kmfroe83",
+        "row_repo": "pydata/patsy",
+        "patch_file": "bottle.py",
+        "resolved": "False"
+      },
+      {
+        "shard": "0000.parquet",
+        "instance_id": "pallets__jinja.ada0a9a6.func_pm_ctrl_invert_if__ik1ndo54",
+        "row_repo": "pallets/jinja",
+        "patch_file": "pyparsing/core.py",
+        "resolved": "True"
+      },
+      {
+        "shard": "0000.parquet",
+        "instance_id": "google__textfsm.c31b6007.func_pm_ctrl_shuffle__hjtsbxdc",
+        "row_repo": "google/textfsm",
+        "patch_file": "deepdiff/delta.py",
+        "resolved": "True"
+      },
+      {
+        "shard": "0000.parquet",
+        "instance_id": "weaveworks__grafanalib.5c3b17ed.func_pm_remove_loop__nopdbhmj",
+        "row_repo": "weaveworks/grafanalib",
+        "patch_file": "src/webargs/tornadoparser.py",
+        "resolved": "True"
+      },
+      {
+        "shard": "0000.parquet",
+        "instance_id": "Suor__funcy.207a7810.func_pm_remove_assign__n7ae59f0",
+        "row_repo": "Suor/funcy",
+        "patch_file": "src/pythonjsonlogger/jsonlogger.py",
+        "resolved": "True"
+      }
+    ]
+  },
+  "other_splits_shard0_spotcheck": {
+    "xml_0000": {
+      "rows_checked": 3260,
+      "empty_patch": 734,
+      "matched": 359,
+      "mismatched": 2166,
+      "mismatch_rate": 0.8578
+    },
+    "ticks_0000": {
+      "rows_checked": 3229,
+      "empty_patch": 850,
+      "matched": 442,
+      "mismatched": 1936,
+      "mismatch_rate": 0.8141
+    }
+  },
+  "cross_model_sample_manifest": {
+    "total_unique_resolved_trials": 993,
+    "by_model": {
+      "claude-3-5-sonnet-20241022": 438,
+      "claude-3-7-sonnet-20250219": 485,
+      "gpt-4o-2024-08-06": 70
+    },
+    "distinct_repos": 110,
+    "disjoint_synthetic_donors": 20
+  }
+}

@@ -461,3 +461,26 @@ def test_preregistered_calibration_and_synthetic_depth_helpers() -> None:
     from collections import Counter
     assert set(Counter(m["target_depth_pct"] for m in manifest).values()) == {5}
     assert set(Counter(m["archetype"] for m in manifest).values()) == {5}
+
+
+def test_cross_model_38m_blindness_and_fisher() -> None:
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from run_cross_model_38m_audit import fisher_exact_two_sided, format_trial_block_blind
+    from uncompact.redactor import LocalRedactor
+
+    # Exact Fisher p on 11/773 vs 0/209 should be ~0.13 (non-significant under imbalance), whereas 12/485 vs 0/438 < 0.001
+    assert 0.0 < fisher_exact_two_sided(12, 473, 0, 438) < 0.002
+    assert fisher_exact_two_sided(5, 95, 5, 95) == 1.0
+
+    tr = {
+        "instance_id": "org__pkg.1.fn",
+        "repo": "org/pkg",
+        "model": "claude-3-7-sonnet-20250219",
+        "messages": json.dumps([{"role": "assistant", "content": "def fix(): return 1"}]),
+        "patch": "diff --git a/wrong_repo/foo.py b/wrong_repo/foo.py",
+    }
+    blk, _ftxt, _n = format_trial_block_blind(tr, LocalRedactor(enabled=True))
+    assert "claude-3-7-sonnet" not in blk
+    assert "wrong_repo/foo.py" not in blk
