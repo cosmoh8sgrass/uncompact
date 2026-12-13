@@ -2389,11 +2389,16 @@ button.sq.is-on {
   color: var(--ink-3);
 }
 
+.patterns li > div {
+  min-width: 0;
+}
+
 .pat-title {
   margin: 0 0 4px;
   font-size: var(--t-body);
   font-weight: 500;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .pat-what {
@@ -2402,10 +2407,12 @@ button.sq.is-on {
   font-size: var(--t-ui);
   line-height: 1.5;
   color: var(--ink-2);
+  overflow-wrap: anywhere;
 }
 
 .pat-quote {
   display: inline-block;
+  max-width: 100%;
   padding: 2px 8px;
   background: var(--paper-2);
   border-radius: 2px;

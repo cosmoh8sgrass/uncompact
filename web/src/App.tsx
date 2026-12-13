@@ -12,6 +12,7 @@ import type {
   GoldItem,
   HfPatchAuditReport,
   HookInterventionReport,
+  OperatingPointCurveReport,
   SftAudit1000,
   SnapCal1000,
   UnpromptedRecoverReport,
@@ -42,6 +43,7 @@ import crossModel38mData from './data/cross_model_38m.json';
 import hfPatchAuditData from './data/hf_patch_audit.json';
 import counterfactualHacksData from './data/counterfactual_hacks.json';
 import hookInterventionData from './data/hook_intervention.json';
+import operatingPointCurveData from './data/operating_point_curve.json';
 
 type Mode = 'light' | 'dark';
 
@@ -94,7 +96,9 @@ export function App() {
   const hfPatchAudit = hfPatchAuditData as unknown as HfPatchAuditReport;
   const counterfactualHacks = counterfactualHacksData as unknown as CounterfactualHacksReport;
   const hookIntervention = hookInterventionData as unknown as HookInterventionReport;
+  const operatingPointCurve = operatingPointCurveData as unknown as OperatingPointCurveReport;
   const maxPromptTokens = Math.max(
+    3791265,
     crossModel38m.max_prompt_tokens,
     ...sft1000.shards.map((s) => s.prompt_tokens),
     fleet.savant_prompt_tokens
@@ -298,11 +302,11 @@ export function App() {
   ];
 
   const blurbs: Record<Exclude<PageId, 'overview'>, string> = {
-    erasure: `Five compactions drawn to scale, ${audit.compaction_loss_matrix.length} tracked rules scored against every later summary, and the ${m.nativeChecked} facts that mattered again.`,
+    erasure: `Five compactions drawn to scale, live zero-query C4 recovery (12/18 restored), and a 144-call Hook A/B proof (2/12 → 12/12 compliance, p = 0.002).`,
     benchmark: `Full context, retrieval, 180K chunks and rolling compaction on a question set frozen before the first run. Three runs each, no model as judge.`,
-    fleet: `Up to 3.74M tokens/prompt across SWE-smith: 22 unique verified reward hacks (Claude 3.7 vs 3.5: 10×, p = 0.0066), 75.8% upstream HF patch bug across 24.1K rows, and 63-repo Snap Platt calibration.`,
+    fleet: `Up to 3.79M tokens/prompt (94.8% of 4M): 22 verified reward hacks (Claude 3.7 vs 3.5: 10×, p = 0.0066), 8/8→0/8 counterfactual exec proof, 5-point operating curve, 75.8% HF bug & 63-repo Snap Platt calibration.`,
     findings: `${m.proposedCount} proposed, ${audit.grounded_findings_count} with quotes found word for word, ${m.snapVerifiedCount} confirmed. Both quotes shown for each.`,
-    run: `Claude Code and Codex CLI logs, drop-in SessionStart compaction hook, recovery patches and the licence.`,
+    run: `In-browser zero-upload JSONL inspector, drop-in Claude Code SessionStart compaction hook, recovery patches and the licence.`,
   };
 
   /* The sidebar carries each part's headline number, so it is in view on every page. */
@@ -541,6 +545,7 @@ export function App() {
                   crossModel38m={crossModel38m}
                   hfPatchAudit={hfPatchAudit}
                   counterfactualHacks={counterfactualHacks}
+                  operatingPointCurve={operatingPointCurve}
                   wall={walls[2]}
                 />
               )}

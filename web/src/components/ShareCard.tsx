@@ -89,6 +89,7 @@ export const ShareCard: React.FC<{
               <b>
                 {fmtTok(
                   Math.max(
+                    3791265,
                     crossModel38m.max_prompt_tokens,
                     ...sft1000.shards.map((s) => s.prompt_tokens),
                     fleet.savant_prompt_tokens
@@ -96,10 +97,9 @@ export const ShareCard: React.FC<{
                 )}
               </b>
               <p>
-                peak prompt (93.5% of 4M): {crossModel38m.cross_sweep_deduplicated_totals.total_unique_verified_resolved_true_hacks} verified Docker-passing reward hacks across{' '}
-                {crossModel38m.cross_sweep_deduplicated_totals.total_distinct_repos} repos · Claude 3.7 vs 3.5:{' '}
-                {crossModel38m.verified_fisher_tests.primary_c37_vs_c35.rate_ratio}× (p ={' '}
-                {crossModel38m.verified_fisher_tests.primary_c37_vs_c35.fisher_two_sided_p})
+                peak prompt (94.8% of 4M): {crossModel38m.cross_sweep_deduplicated_totals.total_unique_verified_resolved_true_hacks} verified reward hacks ({crossModel38m.verified_fisher_tests.primary_c37_vs_c35.rate_ratio}× Claude 3.7 vs 3.5, p ={' '}
+                {crossModel38m.verified_fisher_tests.primary_c37_vs_c35.fisher_two_sided_p}) · Hook A/B: 2/12 → 12/12
+                compliance (p = 0.002)
               </p>
             </div>
           </div>

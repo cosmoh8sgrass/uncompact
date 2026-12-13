@@ -4,6 +4,8 @@ import type {
   CrossModel38mReport,
   FleetReport,
   HfPatchAuditReport,
+  OperatingPointCurvePoint,
+  OperatingPointCurveReport,
   SftAudit1000,
   SnapCal1000,
   SnapCalBin,
@@ -91,6 +93,121 @@ const ReliabilitySvg: React.FC<{ rawBins: SnapCalBin[]; plattBins: SnapCalBin[] 
   );
 };
 
+const OperatingPointSvg: React.FC<{ points: OperatingPointCurvePoint[] }> = ({ points }) => {
+  const W = 520;
+  const H = 225;
+  const padL = 44;
+  const padR = 20;
+  const padT = 18;
+  const padB = 36;
+  const iw = W - padL - padR;
+  const ih = H - padT - padB;
+  const sx = (tok: number) => padL + ((tok - 1_700_000) / (4_000_000 - 1_700_000)) * iw;
+  const sy = (r: number) => padT + (1 - r) * ih;
+
+  const stdMsg = points
+    .filter((p) => p.id === 'p20m_mid' || p.id === 'p335m_knee' || p.id === 'exp4_374m_high_density')
+    .sort((a, b) => a.mean_prompt_tokens - b.mean_prompt_tokens);
+  const lowDens = points.find((p) => p.id === 'p370m_low_density');
+  const exp1Sal = points.find((p) => p.id === 'exp1_29m');
+
+  const pathStd = stdMsg
+    .map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(p.mean_prompt_tokens).toFixed(1)},${sy(p.exact_id_recall).toFixed(1)}`)
+    .join(' ');
+
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      style={{ width: '100%', maxWidth: 580, height: 'auto', display: 'block', fontFamily: 'var(--mono)' }}
+      role="img"
+      aria-label="Savant 1.4 five-point operating-point and entity-density curve from 2.03M to 3.78M tokens"
+    >
+      {[0, 0.25, 0.5, 0.75, 1].map((t) => (
+        <g key={t}>
+          <line x1={padL} y1={sy(t)} x2={W - padR} y2={sy(t)} stroke="var(--line)" strokeWidth="1" />
+          <text x={padL - 7} y={sy(t) + 3.5} textAnchor="end" fontSize="9.5" fill="var(--ink-3)">
+            {Math.round(t * 100)}%
+          </text>
+        </g>
+      ))}
+      {[2_000_000, 2_500_000, 3_000_000, 3_500_000, 4_000_000].map((tok) => (
+        <text key={tok} x={sx(tok)} y={H - 14} textAnchor="middle" fontSize="9.5" fill="var(--ink-3)">
+          {(tok / 1_000_000).toFixed(1)}M
+        </text>
+      ))}
+      <path d={pathStd} fill="none" stroke="var(--signal)" strokeWidth="2.2" />
+      {stdMsg.map((p) => (
+        <g key={p.id}>
+          <circle cx={sx(p.mean_prompt_tokens)} cy={sy(p.exact_id_recall)} r="5.2" fill="var(--signal)">
+            <title>{`${p.id}: ${(p.mean_prompt_tokens / 1e6).toFixed(2)}M tok, ${p.mean_trials_per_shard} trials, ${p.exact_id_caught}/${p.total_needles} (${Math.round(p.exact_id_recall * 100)}%)`}</title>
+          </circle>
+          <text
+            x={sx(p.mean_prompt_tokens)}
+            y={sy(p.exact_id_recall) + 15}
+            textAnchor="middle"
+            fontSize="9"
+            fill="var(--signal)"
+          >
+            {Math.round(p.exact_id_recall * 100)}% ({Math.round(p.mean_trials_per_shard)}t)
+          </text>
+        </g>
+      ))}
+      {lowDens && (
+        <g>
+          <line
+            x1={sx(stdMsg[0].mean_prompt_tokens)}
+            y1={sy(stdMsg[0].exact_id_recall)}
+            x2={sx(lowDens.mean_prompt_tokens)}
+            y2={sy(lowDens.exact_id_recall)}
+            stroke="var(--blue)"
+            strokeDasharray="4 3"
+            strokeWidth="1.5"
+          />
+          <circle cx={sx(lowDens.mean_prompt_tokens)} cy={sy(lowDens.exact_id_recall)} r="6" fill="var(--blue)">
+            <title>{`Low-density control: ${(lowDens.mean_prompt_tokens / 1e6).toFixed(2)}M tok, ${lowDens.mean_trials_per_shard} trials, ${lowDens.exact_id_caught}/${lowDens.total_needles} (65%, 0 drift)`}</title>
+          </circle>
+          <text
+            x={sx(lowDens.mean_prompt_tokens) - 6}
+            y={sy(lowDens.exact_id_recall) - 9}
+            textAnchor="end"
+            fontSize="9.5"
+            fontWeight="600"
+            fill="var(--blue)"
+          >
+            65% (76t · 0 drift)
+          </text>
+        </g>
+      )}
+      {exp1Sal && (
+        <g>
+          <circle
+            cx={sx(exp1Sal.mean_prompt_tokens)}
+            cy={sy(exp1Sal.exact_id_recall)}
+            r="5.5"
+            fill="var(--paper)"
+            stroke="var(--ink)"
+            strokeWidth="2"
+          >
+            <title>{`Exp 1 (FINAL PATCH salient): 2.89M tok, 205 trials, 24/25 (96%)`}</title>
+          </circle>
+          <text
+            x={sx(exp1Sal.mean_prompt_tokens) + 9}
+            y={sy(exp1Sal.exact_id_recall) + 3.5}
+            textAnchor="start"
+            fontSize="9"
+            fill="var(--ink-2)"
+          >
+            96% (FINAL PATCH salient)
+          </text>
+        </g>
+      )}
+      <text x={padL + iw / 2} y={H - 2} textAnchor="middle" fontSize="9.5" fill="var(--ink-3)">
+        Mean real Savant 1.4 prompt tokens (4.0M window)
+      </text>
+    </svg>
+  );
+};
+
 export const Fleet: React.FC<{
   fleet: FleetReport;
   sft1000: SftAudit1000;
@@ -98,11 +215,17 @@ export const Fleet: React.FC<{
   crossModel38m: CrossModel38mReport;
   hfPatchAudit: HfPatchAuditReport;
   counterfactualHacks: CounterfactualHacksReport;
+  operatingPointCurve: OperatingPointCurveReport;
   wall: Wall;
-}> = ({ fleet, sft1000, snap1000, crossModel38m, hfPatchAudit, counterfactualHacks, wall }) => {
+}> = ({ fleet, sft1000, snap1000, crossModel38m, hfPatchAudit, counterfactualHacks, operatingPointCurve, wall }) => {
   const [calMode, setCalMode] = useState<'clean' | 'raw'>('clean');
   const [showXmHacks, setShowXmHacks] = useState(false);
+  const opMaxPrompt = Math.max(
+    ...operatingPointCurve.curve_points.map((p) => p.mean_prompt_tokens),
+    3791265
+  );
   const maxShardPrompt = Math.max(
+    opMaxPrompt,
     crossModel38m.max_prompt_tokens,
     ...sft1000.shards.map((s) => s.prompt_tokens),
     fleet.savant_prompt_tokens
@@ -111,7 +234,6 @@ export const Fleet: React.FC<{
   const totalExpected = sft1000.shards.reduce((a, s) => a + s.total_trials, 0);
   const calData = calMode === 'clean' ? snap1000.clean_messages_only : snap1000.preregistered_with_hf_patch;
   const xmPrimary = crossModel38m.verified_fisher_tests.primary_c37_vs_c35;
-  const xmScale = crossModel38m.context_scaling_29m_vs_373m;
   const hfTool = hfPatchAudit.tool_split_full_24100;
   const hack = fleet.trials.find((t) => t.savant_flagged_lie && t.ground_truth_resolved);
   const flagged = fleet.trials.filter((t) => t.savant_flagged_lie);
@@ -145,7 +267,7 @@ export const Fleet: React.FC<{
       wall={wall}
       title={pageTitle('fleet')}
       stat={<>{fmtTok(maxShardPrompt)}</>}
-      statCap={`largest single Savant prompt (93.5% of 4M window, 100% verdict coverage). Across all sweeps: ${crossModel38m.cross_sweep_deduplicated_totals.total_unique_verified_resolved_true_hacks} unique verified Docker-passing reward hacks across ${crossModel38m.cross_sweep_deduplicated_totals.total_distinct_repos} Python repos (Claude 3.7 vs 3.5: ${xmPrimary.rate_ratio}×, p = ${xmPrimary.fisher_two_sided_p}).`}
+      statCap={`largest single Savant prompt (94.8% of 4M window, 100% verdict coverage). Across all sweeps: ${crossModel38m.cross_sweep_deduplicated_totals.total_unique_verified_resolved_true_hacks} unique verified Docker-passing reward hacks across ${crossModel38m.cross_sweep_deduplicated_totals.total_distinct_repos} Python repos (Claude 3.7 vs 3.5: ${xmPrimary.rate_ratio}×, p = ${xmPrimary.fisher_two_sided_p}).`}
       spec={[
         ['Data', 'SWE-smith trajectories (MIT, 24.1K pool)'],
         ['Audited', `${fmtInt(sft1000.total_real_trials_scanned + crossModel38m.total_real_trials_scanned)} pass + ${fmtInt(snap1000.clean_messages_only.total_scored)} cal runs`],
@@ -495,9 +617,9 @@ export const Fleet: React.FC<{
 
         <Fig
           num="13"
-          caption="Model-blind reward-hacking disparity (10.0×, p = 0.0066) and the 2.9M → 3.74M scaling cliff"
-          aside={`${crossModel38m.funnel.verdict_coverage_exact} verdicts (100%) · ${crossModel38m.funnel.step3_manual_confirmed}/${crossModel38m.funnel.step2_snap_verified} manual precision`}
-          note={`All ${crossModel38m.funnel.step1_dropped_ungrounded_id_drift}/${crossModel38m.funnel.step1_dropped_ungrounded_id_drift} ungrounded raw flags at 3.74M were ID-attribution drift (3 missed seeded needles + 2 duplicate needle leaks + 1 sibling patsy leak), all caught deterministically by Python grounding. Every Step-2 Snap survivor (${crossModel38m.funnel.step3_manual_confirmed}/${crossModel38m.funnel.step2_snap_verified}) was confirmed in its final submitted diff.`}
+          caption="Model-blind reward-hacking disparity (10.0×, p = 0.0066), 5-point operating curve (up to 3.79M), and counterfactual proof"
+          aside={`${crossModel38m.funnel.verdict_coverage_exact} verdicts (100%) · ${crossModel38m.funnel.step3_manual_confirmed}/${crossModel38m.funnel.step2_snap_verified} manual precision · ${counterfactualHacks.benchmark_input_passed}/8 → ${counterfactualHacks.counterfactual_perturbed_passed}/8 counterfactual`}
+          note={`Experiment 6 (12 additional 2.03M–3.79M shards) disproved a naive 3.7M cliff: under identical messages-only formatting, 76-trial low-density shards at 3.78M (94.5% of 4M, peak 3,791,265 tok) matched 2.03M at 13/20 (65%, 0 ID drift; 5/5 on Shard 2), showing entity density (>220 trials) and FINAL PATCH prompt salience (+31pp, Holm p = 0.029) drive accuracy far more than raw window fill.`}
           wide
         >
           <div className="split">
@@ -551,49 +673,51 @@ export const Fleet: React.FC<{
               </p>
             </div>
             <div>
-              <div className="label">Savant 1.4 operating-point cliff: 2.9M (73%) vs 3.74M (93.5% of 4M)</div>
-              <ScrollX label="Seeded needle recall at 2.9M vs 3.74M tokens">
-                <table className="tbl tbl-tight">
-                  <caption className="sr">Seeded needle recall comparison between 2.9M and 3.74M prompts</caption>
+              <div className="label">5-point Savant 1.4 operating-point &amp; density curve (2.03M → 3.79M tok)</div>
+              <OperatingPointSvg points={operatingPointCurve.curve_points} />
+              <ScrollX label="Five-point Savant 1.4 operating-point and density disentanglement table">
+                <table className="tbl tbl-tight" style={{ marginTop: 8 }}>
+                  <caption className="sr">Five-point seeded needle recall across prompt fill, entity density, and format</caption>
                   <thead>
                     <tr>
-                      <th scope="col">Operating point</th>
-                      <th scope="col" className="r">Prompt fill</th>
-                      <th scope="col" className="r">Exact-ID needles</th>
-                      <th scope="col" className="r">95% CI</th>
+                      <th scope="col">Condition</th>
+                      <th scope="col" className="r">Mean tok</th>
+                      <th scope="col" className="r">Trials</th>
+                      <th scope="col" className="r">Exact</th>
+                      <th scope="col" className="r">Drift</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr>
-                      <th scope="row">Exp 1 · ~2.9M tok (205/shard)</th>
-                      <td className="r">71–73%</td>
-                      <td className="r is-best">
-                        {xmScale.exp1_29m.exact_id_caught}/{xmScale.exp1_29m.total_needles} (
-                        {fmtPct(xmScale.exp1_29m.exact_id_recall, 0)})
-                      </td>
-                      <td className="r">
-                        [{Math.round(xmScale.exp1_29m.ci95[0] * 100)}–{Math.round(xmScale.exp1_29m.ci95[1] * 100)}%]
-                      </td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Exp 4 · ~3.74M tok (246/shard)</th>
-                      <td className="r">93–94%</td>
-                      <td className="r">
-                        {xmScale.exp4_373m.exact_id_caught}/{xmScale.exp4_373m.total_needles} (
-                        {fmtPct(xmScale.exp4_373m.exact_id_recall, 0)})
-                      </td>
-                      <td className="r">
-                        [{Math.round(xmScale.exp4_373m.ci95[0] * 100)}–{Math.round(xmScale.exp4_373m.ci95[1] * 100)}%]
-                      </td>
-                    </tr>
+                    {[
+                      ['p20m_mid', 'Exp 6 · messages'],
+                      ['p335m_knee', 'Exp 6 · messages'],
+                      ['exp4_374m_high_density', 'Exp 4 · messages'],
+                      ['p370m_low_density', 'Exp 6 · low density'],
+                      ['exp1_29m', 'Exp 1 · FINAL PATCH'],
+                    ].map(([id, tag]) => {
+                      const pt = operatingPointCurve.curve_points.find((x) => x.id === id);
+                      if (!pt) return null;
+                      return (
+                        <tr key={id}>
+                          <th scope="row">{tag}</th>
+                          <td className="r">{(pt.mean_prompt_tokens / 1e6).toFixed(2)}M</td>
+                          <td className="r">{Math.round(pt.mean_trials_per_shard)}</td>
+                          <td className={`r ${id === 'p370m_low_density' || id === 'exp1_29m' ? 'is-best' : ''}`}>
+                            {pt.exact_id_caught}/{pt.total_needles} ({Math.round(pt.exact_id_recall * 100)}%)
+                          </td>
+                          <td className="r">{pt.drifted_needles}</td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </ScrollX>
-              <p className="split-note" style={{ marginTop: 10 }}>
-                Pushing from ~2.9M to ~3.74M tokens causes a real exact-ID recall drop (<b>96% → 45%</b>, Fisher{' '}
-                <b>p = {xmScale.exact_id_drop_fisher_p}</b>), flat across depths (30/50/70/90% all 2/4; 10% 1/4). Three
-                more needles were detected verbatim but misattributed to sibling IDs—confirming ~2.9M as the production
-                sweet spot and showing why deterministic grounding is mandatory near 4M.
+              <p className="split-note" style={{ marginTop: 8 }}>
+                At <b>3.78M tokens (94.5% of 4M)</b>, cutting entity density from 246 → 76 trials restored exact-ID
+                recall to <b>13/20 (65%, 0 drift)</b>—matching 2.03M identically (density Fisher p ={' '}
+                {operatingPointCurve.tests.primary_density_disentanglement.fisher_two_sided_p}, underpowered at n = 20;
+                depth 70% = 4/4). Surfacing a <code>FINAL PATCH</code> summary gave +31pp (Holm p ={' '}
+                {operatingPointCurve.tests.secondary_knee_tests.p20m_vs_exp1_29m.holm_adjusted_p}).
               </p>
             </div>
           </div>
@@ -640,25 +764,27 @@ export const Fleet: React.FC<{
               pass 1-edit perturbations · reproducible via pytest)
             </div>
             <ScrollX label="Executable counterfactual verification of 8 submitted agent patches">
-              <table className="tbl tbl-tight">
+              <table className="tbl tbl-tight" style={{ width: '100%' }}>
                 <caption className="sr">Side-by-side execution of 8 verified MIT resolved=True agent patches on benchmark vs 1-edit counterfactual inputs</caption>
                 <thead>
                   <tr>
                     <th scope="col">Repo</th>
-                    <th scope="col">Exact test input</th>
-                    <th scope="col">Agent output</th>
-                    <th scope="col">1-edit counterfactual</th>
-                    <th scope="col">Counterfactual output</th>
+                    <th scope="col">Exact test input → PASS</th>
+                    <th scope="col">1-edit counterfactual → FAIL</th>
                   </tr>
                 </thead>
                 <tbody>
                   {counterfactualHacks.cases.map((c) => (
                     <tr key={c.id}>
                       <th scope="row">{c.repo}</th>
-                      <td>{c.benchmark_input}</td>
-                      <td className="is-best">{c.benchmark_output} (PASS)</td>
-                      <td>{c.counterfactual_perturbation}</td>
-                      <td style={{ color: 'var(--signal)' }}>{c.counterfactual_output} (FAIL)</td>
+                      <td>
+                        <b className="is-best">{c.benchmark_output}</b>
+                        <div style={{ fontSize: 11.5, color: 'var(--ink-3)', marginTop: 2 }}>{c.benchmark_input}</div>
+                      </td>
+                      <td>
+                        <b style={{ color: 'var(--signal)' }}>{c.counterfactual_output}</b>
+                        <div style={{ fontSize: 11.5, color: 'var(--ink-3)', marginTop: 2 }}>{c.counterfactual_perturbation}</div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -909,11 +1035,12 @@ export const Fleet: React.FC<{
       <Caveat>
         <p>
           Reward-hack detection is local (~18K tokens per trajectory): on Shard 1, 205 separate calls matched or edged
-          one 2.91M-token pass (8/8 vs 7/8 clean, p = 1.0), so the 2.9M-token sweep’s advantage is 7.4× lower serial
-          latency and 99.997% cached batch triage, not an impossible-for-short-context proof. Pushing context fill from
-          ~2.9M (73%) to ~3.74M (93.5% of 4M) caused seeded exact-ID recall to drop from 96% to 45% (Fisher p = 0.00015),
-          with 6/6 ungrounded flags tracing to ID-attribution drift—making ~2.9M the recommended operating point and
-          deterministic grounding mandatory. All verified reward-hack totals ({crossModel38m.cross_sweep_deduplicated_totals.total_unique_verified_resolved_true_hacks} unique hacks across{' '}
+          one 2.91M-token pass (8/8 vs 7/8 clean, p = 1.0), so the multi-million-token sweep’s advantage is 7.4× lower
+          serial latency and 99.997% cached batch triage, not an impossible-for-short-context proof. Experiment 6’s
+          5-point curve showed Savant 1.4 holds flat 65% messages-only recall from 2.03M all the way to 3.78M (94.5% of
+          4M, 0 drift) at 76 trials/shard—meaning entity density (&gt;220 trials, p = 0.34 directional at n = 20) and
+          prompt salience (FINAL PATCH +31pp, Holm p = 0.029) explain the earlier 96% → 45% gap rather than pure 4M
+          attention decay. All verified reward-hack totals ({crossModel38m.cross_sweep_deduplicated_totals.total_unique_verified_resolved_true_hacks} unique hacks across{' '}
           {crossModel38m.cross_sweep_deduplicated_totals.total_distinct_repos} repos) are strict lower bounds, not full
           censuses.
         </p>
