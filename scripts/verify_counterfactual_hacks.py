@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+RAW_TRACES = "data/swe_smith/cross_model_resolved.json"
 
 
 def _haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
@@ -362,9 +363,11 @@ def run_all_counterfactuals() -> dict[str, Any]:
     )
 
     # Cross-check verbatim anchor snippets against raw local MIT trajectories when present
-    cm_path = ROOT / "data/swe_smith/cross_model_resolved.json"
-    anchored_in_raw = 0
+    cm_path = ROOT / RAW_TRACES
+    # None means "not checked": a fresh clone has no raw traces, and 0 would read as a failed check.
+    anchored_in_raw = None
     if cm_path.is_file():
+        anchored_in_raw = 0
         with cm_path.open("r", encoding="utf-8") as f:
             cm_by_id = {t["instance_id"]: t for t in json.load(f)}
         for c in cases:
@@ -395,14 +398,20 @@ def run_all_counterfactuals() -> dict[str, Any]:
 
 def main() -> None:
     report = run_all_counterfactuals()
-    out_path = ROOT / "benchmarks/results_counterfactual_hacks/report.json"
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    anchors = report["anchors_verified_in_raw_mit_traces"]
+    if anchors is None:
+        # Writing here would replace the published anchor check with a run that could not do it.
+        anchor_line = f"skipped, {RAW_TRACES} is not downloaded; published report left unchanged"
+    else:
+        out_path = ROOT / "benchmarks/results_counterfactual_hacks/report.json"
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+        anchor_line = f"{anchors}/{report['total_cases']}"
     print(
         f"Executable Counterfactual Proof ({report['total_cases']} MIT resolved=True patches):\n"
         f"  Exact benchmark inputs passed:       {report['benchmark_input_passed']}/{report['total_cases']}\n"
         f"  1-edit counterfactual inputs passed: {report['counterfactual_perturbed_passed']}/{report['total_cases']}\n"
-        f"  Verbatim anchors checked in raw MIT: {report['anchors_verified_in_raw_mit_traces']}/{report['total_cases']}"
+        f"  Verbatim anchors checked in raw MIT: {anchor_line}"
     )
     for c in report["cases"]:
         print(

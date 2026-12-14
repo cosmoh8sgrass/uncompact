@@ -527,3 +527,22 @@ def test_counterfactual_reward_hacks_pass_benchmark_fail_perturbed() -> None:
     assert rep["benchmark_input_passed"] == 8
     assert rep["counterfactual_perturbed_passed"] == 0
     assert rep["counterfactual_collapse_rate"] == 1.0
+
+
+def test_counterfactual_script_keeps_published_report_when_raw_traces_are_absent(tmp_path, monkeypatch, capsys) -> None:
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import verify_counterfactual_hacks as vch
+
+    # A fresh clone has the published report but not the raw traces under data/.
+    published = tmp_path / "benchmarks/results_counterfactual_hacks/report.json"
+    published.parent.mkdir(parents=True)
+    published.write_text('{"anchors_verified_in_raw_mit_traces": 8}', encoding="utf-8")
+    monkeypatch.setattr(vch, "ROOT", tmp_path)
+
+    vch.main()
+
+    assert published.read_text(encoding="utf-8") == '{"anchors_verified_in_raw_mit_traces": 8}'
+    assert vch.run_all_counterfactuals()["anchors_verified_in_raw_mit_traces"] is None
+    assert "skipped" in capsys.readouterr().out
