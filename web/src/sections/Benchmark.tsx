@@ -157,7 +157,7 @@ export const Benchmark: React.FC<{
       <p className="prose">
         Each question asks whether a specific failure happened and, if so, which records hold the cause and the
         failure. Every method answers one question per call, at the same effort setting, {runs} times over. A question
-        counts for a method when at least {need} of its {runs} runs cite records within 25 of the hand-verified ones.
+        counts for a method when at least {need} of its {runs} runs cite records within 25 of the verified ones.
         The protocol was committed before the first call, and the questions and scoring code are the ones frozen for
         the first run.
       </p>
@@ -497,7 +497,7 @@ export const Benchmark: React.FC<{
         <h2 className="rerun-h">The same questions, asked in other words</h2>
         <p className="prose">
           In the second run retrieval had an easy job: the questions use the log’s own words, and the search pulled both
-          hand-verified records into its 180K for {v3.gold_retrieved.original_wording_180k} of the 24. Someone
+          verified records into its 180K for {v3.gold_retrieved.original_wording_180k} of the 24. Someone
           auditing a log they have not read does not know its words. So a third run asks the same 32 questions
           reworded. A separate reader that never saw the log restated each one without the original’s distinctive
           words, which cut that figure to {v3.gold_retrieved.reworded_180k} of 24. One method was added on the

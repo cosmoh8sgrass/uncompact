@@ -43,7 +43,7 @@ export const Erasure: React.FC<{
       statCap="facts that caused a failure later are not in Claude Code’s own compaction summaries."
       spec={[
         ['Judge', 'Snap 1.3 · noul ≥ 0.50'],
-        ['Facts', `${checked} hand-picked + ${facts.length} tracked`],
+        ['Facts', `${checked} pre-selected + ${facts.length} tracked`],
         ['Summaries', `${comps.length} real isCompactSummary blocks`],
         ['Data', 'wisp sessions (MIT)'],
       ]}
@@ -238,10 +238,10 @@ export const Erasure: React.FC<{
       </Fig>
 
       <div className="rerun">
-        <h2 className="rerun-h">Live unprompted recovery — no hand-picked rules</h2>
+        <h2 className="rerun-h">Live unprompted recovery — no pre-selected rules</h2>
         <p className="prose">
-          The 9-row matrix and 12-fact check above were hand-selected. To test whether full context can recover erased
-          rules with <b>no query and no hand-picked list</b>, we ran a pre-registered 3-arm benchmark (3 runs each,{' '}
+          The 9-row matrix and 12-fact check above were selected in advance. To test whether full context can recover erased
+          rules with <b>no query and no pre-selected list</b>, we ran a pre-registered 3-arm benchmark (3 runs each,{' '}
           <code>{unprompted.reasoning_effort}</code> effort), grounded every citation deterministically, pooled all
           arms blind to arm identity ({unprompted.pool_summary.total_unique_grounded} unique grounded rules →{' '}
           {unprompted.pool_summary.verified_durable_rules} Snap-verified durable rules), and scored each against all
@@ -307,7 +307,7 @@ export const Erasure: React.FC<{
             </p>
           </div>
           <div>
-            <div className="label">Live un-handpicked recovery patches emitted (Arm A consensus)</div>
+            <div className="label">Live unprompted recovery patches emitted (Arm A consensus)</div>
             <table className="tbl tbl-tight">
               <caption className="sr">Number of live Arm A consensus rules dropped at each Wisp compaction wall</caption>
               <thead>
@@ -332,7 +332,7 @@ export const Erasure: React.FC<{
               </tbody>
             </table>
             <p className="split-note" style={{ marginTop: 10 }}>
-              Without any hand-picked rule list, live <code>uncompact recover</code> confirms the same pattern: the sole
+              Without any pre-selected rule list, live <code>uncompact recover</code> confirms the same pattern: the sole
               auto-compaction <b>C4</b> silently wiped <b>12 of 18 (66.7%)</b> consensus pre-compaction rules, versus
               7/18 at manual C3 and 7/19 at manual C5.
             </p>
@@ -443,11 +443,11 @@ export const Erasure: React.FC<{
 
       <Caveat>
         <p>
-          The three hand-picked rules that vanished at {auto?.boundary_id} returned at 98.7–99.6% in C5, a manual
+          The three pre-selected rules that vanished at {auto?.boundary_id} returned at 98.7–99.6% in C5, a manual
           compaction, so that episode was a window of amnesia rather than permanent loss. In the live unprompted
           benchmark above, full 1.31M context beats rolling compaction decisively (15/47 vs 0/47, p = 0.00006) but
           statistically ties 180K chunks + merge (4/14 vs 5/14 on &gt;180K, p = 1.0; 15/47 vs 12/47 overall, p = 0.607).
-          In the Hook A/B audit, human spot-checks found 3 empty responses inside the placebo arm (E03/E06) that blind
+          In the Hook A/B audit, a spot check found 3 empty responses inside the placebo arm (E03/E06) that blind
           Snap scored above 0.60—counting empty responses as non-compliant widens the Hook-vs-Placebo margin further
           (12/12 vs 4/12, p = 0.0078); we report the pre-registered 5/12 tally intact above.
         </p>

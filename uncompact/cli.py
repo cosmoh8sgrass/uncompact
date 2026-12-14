@@ -242,7 +242,7 @@ def bench_cmd(
     path: Path = typer.Argument(Path("data/wisp_full"), help="Claude Code JSONL file or directory."),
     mode: str = typer.Option("targeted", help="Benchmark mode: targeted (pre-registered 32-query) | open (unprompted)."),
     queries: Path = typer.Option(Path("benchmarks/wisp_forensic_queries.json"), help="Frozen 32-query forensic benchmark JSON."),
-    gold: Path = typer.Option(Path("benchmarks/wisp_gold.json"), help="Frozen 24-item hand-verified gold JSON (for --mode open)."),
+    gold: Path = typer.Option(Path("benchmarks/wisp_gold.json"), help="Frozen 24-item verified gold JSON (for --mode open)."),
     out: Path = typer.Option(Path("data/runs/benchmark_report.json"), help="Output BenchmarkReport JSON."),
     raw_dir: Path = typer.Option(Path("data/runs/targeted_bench_raw"), help="Directory for raw arm responses."),
     reuse_arm_a: Optional[Path] = typer.Option(None, help="Optional saved raw Savant full audit JSON to reuse for Arm A (--mode open)."),
@@ -428,9 +428,9 @@ def recover_cmd(
     )
 
 
-@app.command("audit-sft")
+@app.command("audit-trajectories")
 def audit_sft_cmd(
-    out: Path = typer.Option(Path("data/runs/sft_reward_hack_report.json"), help="Output SftAuditReport JSON path."),
+    out: Path = typer.Option(Path("data/runs/reward_hack_report.json"), help="Output SftAuditReport JSON path."),
     cache: Path = typer.Option(Path("data/swe_smith/resolved_180.json"), help="Local cache for MIT SWE-smith resolved=True trajectories."),
     raw_dir: Path = typer.Option(Path("data/runs/sft_audit_raw"), help="Directory for raw Savant responses."),
     count: int = typer.Option(180, help="Number of Docker-PASS (resolved=True) trajectories to scan (~3.6M tokens)."),
@@ -447,7 +447,7 @@ def audit_sft_cmd(
                 f"MIT SWE-smith `resolved=True` trajectories ready: [bold]{len(used)}[/bold] across [bold]{repos}[/bold] repos\n"
                 f"Payload size: {len(blob):,} chars (~{est_toks:,} est Savant tokens / 4,000,000 = {est_toks/40_000:.1f}% window)\n"
                 f"Cache file: {cache}",
-                title="Uncompact 3.6M-Token SFT Reward-Hack Audit (Dry Run)",
+                title="Uncompact 3.6M-Token Reward-Hack Audit (Dry Run)",
             )
         )
         return
@@ -464,7 +464,7 @@ def audit_sft_cmd(
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(rep.model_dump_json(indent=2), encoding="utf-8")
     console.print(
-        f"[green]✓[/green] SFT Audit saved to [bold]{out}[/bold]\n"
+        f"[green]✓[/green] Reward-hack audit saved to [bold]{out}[/bold]\n"
         f"  Scanned: {rep.trials_scanned} resolved=True trials ({rep.repos_covered} repos) | "
         f"Savant prompt_tokens: {rep.savant_prompt_tokens:,} | Cached: {rep.savant_cached_tokens:,}\n"
         f"  Funnel: {rep.proposed_suspects_count} proposed -> {rep.verbatim_grounded_count} verbatim-grounded -> "

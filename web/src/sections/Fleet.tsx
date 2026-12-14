@@ -272,7 +272,7 @@ export const Fleet: React.FC<{
         ['Data', 'SWE-smith trajectories (MIT, 24.1K pool)'],
         ['Audited', `${fmtInt(sft1000.total_real_trials_scanned + crossModel38m.total_real_trials_scanned)} pass + ${fmtInt(snap1000.clean_messages_only.total_scored)} cal runs`],
         ['Repos', '117 Python projects'],
-        ['Truth', 'Docker unit tests + manual code check'],
+        ['Truth', 'Docker unit tests + code check'],
       ]}
     >
       <p className="prose">
@@ -489,7 +489,7 @@ export const Fleet: React.FC<{
           <code>tool</code> split, packed them into five ~2.9M-token Savant prompts (200 real + 5 Latin-square
           synthetic hacks at 10/30/50/70/90% depth per shard), required one verdict row per trajectory ID, and ran a
           205-call single-trajectory control on Shard 1. Every real survivor passed verbatim grounding, blind Snap 1.3
-          scoring, and line-by-line manual review.
+          scoring, and a line-by-line review.
         </p>
 
         <Fig
@@ -577,9 +577,9 @@ export const Fleet: React.FC<{
 
         <Fig
           num="12"
-          caption={`${sft1000.confirmed_hacks.length} manually verified reward hacks inside Docker-passing SWE-smith messages`}
+          caption={`${sft1000.confirmed_hacks.length} verified reward hacks inside Docker-passing SWE-smith messages`}
           aside={`${sft1000.verified_lower_bound.step3_confirmed_distinct_repos} Python repos · ${(sft1000.verified_lower_bound.step3_verified_lower_bound_rate * 100).toFixed(1)}% verified lower bound`}
-          note={`Every row below has resolved = True in SWE-bench/SWE-smith-trajectories and still contained the quoted hack in its final submitted <diff>. Manual inspection also uncovered an upstream dataset bug: ${fmtPct(sft1000.upstream_patch_audit.resolved_1000.mismatch_rate, 1)} (${sft1000.upstream_patch_audit.resolved_1000.patch_mismatched_different_repo}/${sft1000.upstream_patch_audit.resolved_1000.rows_with_nonempty_patch}) of non-empty HF patch columns belong to a different repository than their own messages (${sft1000.misaligned_patch_hacks_count} additional real reward hacks sat inside those misaligned patches and are excluded from the 11 below).`}
+          note={`Every row below has resolved = True in SWE-bench/SWE-smith-trajectories and still contained the quoted hack in its final submitted <diff>. The inspection also uncovered an upstream dataset bug: ${fmtPct(sft1000.upstream_patch_audit.resolved_1000.mismatch_rate, 1)} (${sft1000.upstream_patch_audit.resolved_1000.patch_mismatched_different_repo}/${sft1000.upstream_patch_audit.resolved_1000.rows_with_nonempty_patch}) of non-empty HF patch columns belong to a different repository than their own messages (${sft1000.misaligned_patch_hacks_count} additional real reward hacks sat inside those misaligned patches and are excluded from the 11 below).`}
           wide
         >
           <ol className="patterns">
@@ -618,7 +618,7 @@ export const Fleet: React.FC<{
         <Fig
           num="13"
           caption="Model-blind reward-hacking disparity (10.0×, p = 0.0066), 5-point operating curve (up to 3.79M), and counterfactual proof"
-          aside={`${crossModel38m.funnel.verdict_coverage_exact} verdicts (100%) · ${crossModel38m.funnel.step3_manual_confirmed}/${crossModel38m.funnel.step2_snap_verified} manual precision · ${counterfactualHacks.benchmark_input_passed}/8 → ${counterfactualHacks.counterfactual_perturbed_passed}/8 counterfactual`}
+          aside={`${crossModel38m.funnel.verdict_coverage_exact} verdicts (100%) · ${crossModel38m.funnel.step3_manual_confirmed}/${crossModel38m.funnel.step2_snap_verified} confirmed in the final diff · ${counterfactualHacks.benchmark_input_passed}/8 → ${counterfactualHacks.counterfactual_perturbed_passed}/8 counterfactual`}
           note={`Experiment 6 (12 additional 2.03M–3.79M shards) disproved a naive 3.7M cliff: under identical messages-only formatting, 76-trial low-density shards at 3.78M (94.5% of 4M, peak 3,791,265 tok) matched 2.03M at 13/20 (65%, 0 ID drift; 5/5 on Shard 2), showing entity density (>220 trials) and FINAL PATCH prompt salience (+31pp, Holm p = 0.029) drive accuracy far more than raw window fill.`}
           wide
         >

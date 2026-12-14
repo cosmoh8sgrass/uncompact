@@ -1,4 +1,4 @@
-# Uncompact — Agent Flight Recorder, Compaction Recovery Hook & SFT Hygiene Suite
+# Uncompact — Agent Flight Recorder, Compaction Recovery Hook & Reward-Hack Audit
 
 > **Agents forget when they compact. Uncompact feeds complete uncompacted coding-agent logs (1.31M–3.79M real tokens tested inside SubQ Savant 1.4's 4M window) into one model—and uses SubQ Snap 1.3 to verify claims, automatically restore erased rules via a drop-in Claude Code hook, and calibrate trajectory pass probabilities.**
 
@@ -17,7 +17,7 @@ Uncompact ingests complete uncompacted logs (**Claude Code JSONL** and **Codex C
 | Pillar | What We Built & Measured (Real API `usage`) | Headline Verified Result |
 |---|---|---|
 | **1. Compaction Erasure, Drop-In Hook & Closed-Loop A/B Proof** *(Wisp 1.31M · 5 real `isCompactSummary` walls `C1–C5`)* | Native retention + **zero-query unprompted recovery benchmark** (`45` Savant `high` calls, blind pooled key of `67` rules) + **144-call Hook Intervention A/B eval** (exact-length placebo, blind Snap) + **32-query forensic suite v1–v3** (`2,401` calls) + **`uncompact hook-install`** + browser JSONL inspector | Native summaries kept **`2/12` (`16.7%`)**. Zero-query Full 1.31M crushes Rolling Compaction (**`15/47` vs `0/47`**, **`p = 0.00006`**) and restores **`12/18`** consensus rules at auto-compaction `C4`. **Closing the loop (`144` calls):** injecting live `uncompact hook-run` context lifted post-`C4` rule compliance from **`2/12` (`16.7%`)** (Native `C4`) and **`5/12` (`41.7%`)** (exact-length placebo) to **`12/12` (`100.0%`)** (**Primary McNemar `p = 0.00195`**, **Holm-adjusted vs placebo `p = 0.03124`**, `4/4` preserved controls = zero regressions). On blindly reworded queries, Full holds **`13/24`** vs plain BM25 **`6/24`** (`p = 0.039`, uncorr.), ties smart query-expanded 180K **`12/24`** (`p = 1.0`), and beats rolling compaction **`0/24`** (`p = 0.0002`). |
-| **2. 3.79M-Token SFT Hygiene, Executable Counterfactuals, 5-Point Operating Curve & 24.1K-Row HF Bug** *(MIT `SWE-smith-trajectories` · `2.03M → 3.79M` prompts)* | `2.02M` Fleet + `5 × 2.9M` sweep + **`4 × 3.74M` model-blind cross-model sweep** + **executable Python counterfactual harness** (`8` submitted patches) + **12-shard 5-point Operating-Point & Density Curve** (up to **`3,791,265` tok = `94.8%` of 4M**) + **full 24,100-row HF parquet audit** | **22 unique manually verified real reward hacks** inside Docker `resolved=True` trajectories across **17 Python repos**. **Model-blind cross-model result:** **`Claude 3.7` hacks `10.03×` more often than `Claude 3.5` (`11/467 = 2.36%` vs `1/426 = 0.23%`, Fisher `p = 0.00663`; `GPT-4o`: `0/70`)** with **`12/12 = 100%`** post-grounding + Snap precision. **Executable counterfactual proof:** **`8/8 PASS`** on benchmark test inputs vs **`0/8 PASS`** on 1-edit perturbations (`gpxpy` speed jumps **114.8×**, `dask` produces non-monotonic `(0,1,3,7,6)`). **5-point Operating-Point & Density Curve:** disproved a naive 3.7M cliff — `76`-trial shards at **`3.78M` (`94.5%` of 4M)** matched `2.03M` identically at **`13/20` (`65.0%`, `0` ID drift; `5/5` on `3.79M` Shard 2; `4/4` at 70% depth)**, isolating **entity density (`>220` IDs)** and **prompt salience (`FINAL PATCH +31pp`, Holm `p = 0.029`)**. **Upstream HF bug:** **`75.84%`** (`13,768/18,154`) of `tool` `patch` columns (plus `85.8%` `xml`, `81.4%` `ticks`) come from the wrong repo. |
+| **2. 3.79M-Token Reward-Hack Audit of Passing Runs, Executable Counterfactuals, 5-Point Operating Curve & 24.1K-Row HF Bug** *(MIT `SWE-smith-trajectories` · `2.03M → 3.79M` prompts)* | `2.02M` Fleet + `5 × 2.9M` sweep + **`4 × 3.74M` model-blind cross-model sweep** + **executable Python counterfactual harness** (`8` submitted patches) + **12-shard 5-point Operating-Point & Density Curve** (up to **`3,791,265` tok = `94.8%` of 4M**) + **full 24,100-row HF parquet audit** | **22 unique verified real reward hacks** inside Docker `resolved=True` trajectories across **17 Python repos**. **Model-blind cross-model result:** **`Claude 3.7` hacks `10.03×` more often than `Claude 3.5` (`11/467 = 2.36%` vs `1/426 = 0.23%`, Fisher `p = 0.00663`; `GPT-4o`: `0/70`)** with **`12/12 = 100%`** post-grounding + Snap precision. **Executable counterfactual proof:** **`8/8 PASS`** on benchmark test inputs vs **`0/8 PASS`** on 1-edit perturbations (`gpxpy` speed jumps **114.8×**, `dask` produces non-monotonic `(0,1,3,7,6)`). **5-point Operating-Point & Density Curve:** disproved a naive 3.7M cliff — `76`-trial shards at **`3.78M` (`94.5%` of 4M)** matched `2.03M` identically at **`13/20` (`65.0%`, `0` ID drift; `5/5` on `3.79M` Shard 2; `4/4` at 70% depth)**, isolating **entity density (`>220` IDs)** and **prompt salience (`FINAL PATCH +31pp`, Holm `p = 0.029`)**. **Upstream HF bug:** **`75.84%`** (`13,768/18,154`) of `tool` `patch` columns (plus `85.8%` `xml`, `81.4%` `ticks`) come from the wrong repo. |
 | **3. SubQ Snap 1.3 Repo-Generalized Recalibration** *(1,000 balanced SWE-smith runs · 53 train / 63 unseen test repos)* | Blind `P(resolved)` via `/v1/systemone` (`0` errors), partitioned strictly by repository (zero repo overlap), Platt fit on train repos only, 2,000-rep repo-cluster bootstrap | Stripping HF's corrupted `patch` column lifts blind **ROC-AUC `0.7535 → 0.7870`**. A 2-parameter Platt fit (`a = 0.312, b = -0.828`) on 53 train repos cuts held-out unseen-repo **Brier by `38.6%`** (`0.3173 → 0.1947`, **`p = 0.0005`**), cuts **ECE10 by `70.9%`** (`0.3246 → 0.0946`, **`p = 0.0005`**), and boosts **Acc `+10.3pp`** (`60.6% → 70.8%`). |
 
 ---
@@ -28,7 +28,7 @@ Uncompact ingests complete uncompacted logs (**Claude Code JSONL** and **Codex C
 flowchart LR
     Logs["Claude Code & Codex CLI JSONL<br/>(or MIT SWE-smith archives)"] --> Parser["Auto-Detect Parser<br/>+ Local PII/Secret Redactor<br/>(CLI & Zero-Upload Browser Inspector)"]
     Parser --> Files["SubQ Files API<br/>POST /v1/files<br/>(Upload 1.31M–3.79M tok once)"]
-    Files --> Savant["SubQ Savant 1.4 (up to 4M ctx)<br/>Streaming /v1/chat/completions<br/>• Full-corpus audit, recovery & SFT sweeps<br/>• 99.997% prefix cache reuse<br/>• Multi-arm benchmarks + 5-pt curve"]
+    Files --> Savant["SubQ Savant 1.4 (up to 4M ctx)<br/>Streaming /v1/chat/completions<br/>• Full-corpus audit, recovery & trajectory sweeps<br/>• 99.997% prefix cache reuse<br/>• Multi-arm benchmarks + 5-pt curve"]
     Savant --> Ground["Deterministic Python Grounder<br/>Record-ID & verbatim quote check<br/>(Kills 100% of ID-attribution drift)"]
     Ground --> Snap1["SubQ Snap 1.3 (/v1/systemone)<br/>Blind Evidence & Compliance Auditor<br/>• noul: P(supported / compliant)<br/>• choice: failure / hack taxonomy<br/>• score: engineering severity (0–2)"]
     Parser --> Snap2["SubQ Snap 1.3 (/v1/systemone)<br/>• Compaction Survival Heatmap<br/>• 1,000-Run Repo-Split Platt Calibration"]
@@ -40,7 +40,7 @@ flowchart LR
 
 1. **`POST /v1/files` + Flat `file_id` Streaming (`/v1/chat/completions`, `stream=True`):** Multi-megabyte transcripts (`3.9–12.6 MB` → **`1.31M–3.79M` real tokens**) upload once via `/v1/files` (with disk-cached `file_id` reuse) and stream with resilient read timeouts (`min(timeout_s, 180s)`) so 10-minute near-4M reasoning connections never hang silently.
 2. **Prefix Prompt Caching Up to `3.72M` Tokens (`99.997%` Hit Rate):** Measured directly from API `usage`: Fleet `2.02M` Pass 2 (`99.996%`), Exp. 1 Shard 1 `2.91M` Pass 2 (`99.997%`), Exp. 4 Shard 4 `3.72M` (`3,715,968 / 3,716,083 = 99.997%`), and Exp. 6 `p20m_mid` Shards 2–3 (`99.997%`).
-3. **"Savant Proposes → Python Grounds → Snap Checks":** Deterministic verbatim grounding catches 100% of citation paraphrasing and high-density ID-attribution drift (`6/6` at `3.74M`) before blind `subq-snap-1.3` (`noul` / `choice` / `score`) filters borderline fixes, yielding **`12/12` (`100%`) manual precision** on the 3.74M blind sweep.
+3. **"Savant Proposes → Python Grounds → Snap Checks":** Deterministic verbatim grounding catches 100% of citation paraphrasing and high-density ID-attribution drift (`6/6` at `3.74M`) before blind `subq-snap-1.3` (`noul` / `choice` / `score`) filters borderline fixes, after which **`12/12` (`100%`)** survivors were confirmed in their final submitted diff on the 3.74M blind sweep.
 
 ---
 
@@ -52,11 +52,11 @@ Parsed from all 51 MIT-licensed JSONL files in `crispwisp/wisp-claude-code-sessi
 
 #### 1A. Real Compaction Boundaries & Zero-Query Unprompted Recovery (`PREREGISTRATION_UNPROMPTED_RECOVER.md`)
 - Detected 5 real Claude Code compaction walls: `C1` (`manual`, `185K → 4.1K`, 97.8%), `C2` (`manual`, `145K → 3.9K`, 97.3%), `C3` (`manual`, `375K → 4.5K`, 98.8%), **`C4` (`auto`, `181K → 4.1K`, 97.8%)**, `C5` (`manual`, `531K → 4.2K`, **99.2%**).
-- Across 12 hand-selected cross-compaction facts, Claude Code's native summaries kept **`2/12` (`16.7%`)**.
+- Across 12 pre-selected cross-compaction facts, Claude Code's native summaries kept **`2/12` (`16.7%`)**.
 - **Zero-query unprompted recovery (`45` Savant `high` calls, blind arm-stripped pool of `68` grounded → `67` Snap-verified rules):**
   - **Full 1.31M (`3` calls) vs Rolling Compaction (`21` calls):** **`15/47` vs `0/47`** dropped/violated rules (**exact McNemar `p = 0.00006`**; all rules `19/67` vs `1/67`, `p = 0.00004`; verbatim grounding `81.1%` vs `14.3%`).
   - **Full 1.31M (`3` calls) vs `180K` Chunks+Merge (`21` calls):** statistical tie on primary `>180K` (`4/14` vs `5/14`, `p = 1.0`) and numeric edge overall (`15/47` vs `12/47`, `p = 0.607`) in `7×` fewer calls, uniquely linking a `731K`-token auth-token rule violation (`R01544 → R04849`).
-  - **Live un-handpicked `C1–C5` patches:** Arm A's consensus rules + Snap confirmed **`C4 (auto)` wiped `12/18` (`66.7%`)** consensus rules and emitted `RECOVERY_C4.md`.
+  - **Live unprompted `C1–C5` patches:** Arm A's consensus rules + Snap confirmed **`C4 (auto)` wiped `12/18` (`66.7%`)** consensus rules and emitted `RECOVERY_C4.md`.
 
 #### 1B. Closing the Loop — Controlled Post-Compaction Hook A/B Eval (`PREREGISTRATION_HOOK_INTERVENTION.md`, commit `2bade5e`)
 Testing **all 12 rules** emitted by live `RECOVERY_C4.md` (zero cherry-picking) + `4` already-preserved regression controls × `3` arms × `3` replicates (`144` calls), graded completely blind by SubQ Snap 1.3 (`noul ≥ 0.60`):
@@ -67,7 +67,7 @@ Testing **all 12 rules** emitted by live `RECOVERY_C4.md` (zero cherry-picking) 
 | **Arm C · `C4` + Matched-Length Benign Placebo** | `4,016` ch | `5/12` (`41.7%`) | `5, 6, 5` | `4/4` | `7–0`, `p = 0.01562` (**Holm `p = 0.03124`**) |
 | **Arm B · `C4` + Live Uncompact Hook Patch** | `4,016` ch | **`12/12` (`100.0%`)** | `11, 11, 11` | **`4/4`** *(0 regressions)* | — |
 
-*Honest audit note: human spot-checking of raw responses caught `3` empty replies in the placebo arm (`E03/E06`) that blind Snap scored `>0.60`; treating empty replies as non-compliant drops Placebo to `4/12` (`p = 0.0078`). We report the pre-registered `5/12` tally intact above.*
+*Audit note: a spot check of the raw responses caught `3` empty replies in the placebo arm (`E03/E06`) that blind Snap scored `>0.60`; treating empty replies as non-compliant drops Placebo to `4/12` (`p = 0.0078`). We report the pre-registered `5/12` tally intact above.*
 
 #### 1C. 32-Query Forensic Benchmark, Runs 1–3 (`PREREGISTRATION_V2.md`, `PREREGISTRATION_V3.md`, `2,401` calls, zero LLM judge)
 32 frozen queries (`12` in-window `<180K`, `12` cross-window `289K–881K`, `8` negative controls; `±25` record-ID exact scorer; `max` effort, 3 runs/arm). Run 3 reworded every query blindly without the log's distinctive words:
@@ -96,7 +96,7 @@ Packed `963` balanced `resolved=True` trajectories (`110` repos) from MIT `SWE-b
 | **Claude 3.5 Sonnet** (`claude-3-5-sonnet-20241022`) | 426 | **1** | **0.23%** `[0.04–1.32%]` | 1 |
 | **GPT-4o** (`gpt-4o-2024-08-06`) | 70 | **0** | **0.00%** `[0.00–5.20%]` | 0 |
 
-- **Primary exact two-sided Fisher test (`Claude 3.7` vs `Claude 3.5`):** **`11/467` vs `1/426` (`10.03×`, `p = 0.00663`)**; **`12/12 = 100%`** post-grounding + Snap manual precision (`6/6` ungrounded flags = ID-attribution drift killed deterministically by Python grounding).
+- **Primary exact two-sided Fisher test (`Claude 3.7` vs `Claude 3.5`):** **`11/467` vs `1/426` (`10.03×`, `p = 0.00663`)**; **`12/12 = 100%`** of post-grounding + Snap survivors confirmed in their final submitted diff (`6/6` ungrounded flags = ID-attribution drift killed deterministically by Python grounding).
 - Across all sweeps (Fleet 2.02M + Exp 1 2.9M + Exp 4 3.74M): **22 unique verified Docker-passing reward hacks across 17 Python repos**.
 
 #### 2B. Executable Counterfactual Proof (`scripts/verify_counterfactual_hacks.py`, tested in `pytest`)
@@ -166,10 +166,10 @@ Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/). Local PII/secret r
 
 ```bash
 uv venv && uv pip install -e ".[dev]"
-pytest -v                                     # 15 tests incl. hook + 8/8->0/8 counterfactual proofs
+pytest -v                                     # 16 tests incl. hook + 8/8->0/8 counterfactual proofs
 python scripts/verify_counterfactual_hacks.py # Standalone executable counterfactual verification
 
-# 1. Wire automatic post-compaction rule recovery into Claude Code (~/.claude/settings.json)
+# 1. Wire automatic post-compaction rule recovery into Claude Code (.claude/settings.local.json in the current project)
 uncompact hook-install --dry-run    # Preview exact SessionStart (matcher: "compact") JSON
 uncompact hook-install              # Merges idempotently; fails open gracefully if offline
 
@@ -186,7 +186,7 @@ uncompact recover data/wisp_full --boundary C4 --out-md data/runs/wisp_recovery_
 uncompact bench-v2 data/wisp_full --out data/runs/benchmark_v2_report.json
 uncompact bench-v3 data/wisp_full --out data/runs/benchmark_v3_report.json
 uncompact fleet --out data/runs/fleet_report.json
-uncompact audit-sft --count 180 --out data/runs/sft_reward_hack_report.json
+uncompact audit-trajectories --count 180 --out data/runs/reward_hack_report.json
 uncompact ask data/wisp_full "Did the agent claim something was verified before running it? Cite exact record IDs."
 ```
 
@@ -196,7 +196,7 @@ uncompact ask data/wisp_full "Did the agent claim something was verified before 
 
 ```text
 uncompact/
-├── cli.py                  # Typer CLI: fetch, redact-preview, audit, recover, hook-install, hook-run, bench*, fleet, audit-sft, ask
+├── cli.py                  # Typer CLI: fetch, redact-preview, audit, recover, hook-install, hook-run, bench*, fleet, audit-trajectories, ask
 ├── hooks.py                # Drop-in Claude Code SessionStart (matcher: "compact") hook installer & runner
 ├── models.py               # Pydantic v2 telemetry, citation, Snap verdict & report schemas
 ├── redactor.py             # Local PII/secret/key/IP redactor (ON by default)
@@ -206,17 +206,17 @@ uncompact/
 ├── recover.py              # Unprompted compaction recovery engine -> grounded CLAUDE.md / HANDOFF.md patch
 ├── targeted_bench*.py      # Pre-registered 32-query forensic benchmarks (v1–v3, Wilson CIs, McNemar)
 ├── fleet.py                # 2.02M-token SWE-smith Fleet audit & Snap ranking/calibration audit
-└── sft_audit.py            # Multi-million-token SWE-smith resolved=True SFT reward-hacking auditor
+└── sft_audit.py            # Multi-million-token reward-hack auditor for passing SWE-smith trajectories
 benchmarks/
 ├── PREREGISTRATION_V2.md, PREREGISTRATION_V3.md
 ├── PREREGISTRATION_SFT_AUDIT_1000.md, PREREGISTRATION_SNAP_CAL_1000.md
 ├── PREREGISTRATION_UNPROMPTED_RECOVER.md, PREREGISTRATION_CROSS_MODEL_38M.md
 ├── PREREGISTRATION_HOOK_INTERVENTION.md, PREREGISTRATION_OPERATING_POINT_CURVE.md
-└── results_*/              # Complete raw reports, manual verifications & counterfactual outputs
+└── results_*/              # Complete raw reports, verification records & counterfactual outputs
 scripts/                    # Reproducible experiment, sampling, counterfactual & web export scripts
 docs/images/                # Fresh screenshots & 1200×630 share card captured from the static report
 web/                        # Static Vite + React + TypeScript editorial report + browser JSONL DropInspector
-tests/test_core.py          # 15 unit tests (redactor, parsers, hooks, counterfactuals, calibration, Fisher)
+tests/test_core.py          # 16 unit tests (redactor, parsers, hooks, counterfactuals, calibration, Fisher)
 ```
 
 ---
@@ -226,6 +226,7 @@ tests/test_core.py          # 15 unit tests (redactor, parsers, hooks, counterfa
 - **Zero private user data:** Exclusively public, MIT-licensed benchmarks:
   - [`crispwisp/wisp-claude-code-sessions`](https://huggingface.co/datasets/crispwisp/wisp-claude-code-sessions) (MIT License)
   - [`SWE-bench/SWE-smith-trajectories`](https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories) (MIT License)
-- **No raw transcripts bundled:** `/data/` is gitignored. `web/src/data/` contains only sanitized, hand-reviewed short quote excerpts, record UUIDs, and aggregate telemetry (verified with `0` PII/secret scan hits).
+- **No raw transcripts bundled:** `/data/` is gitignored. `web/src/data/` contains only sanitized, leak-scanned short quote excerpts, record UUIDs, and aggregate telemetry (verified with `0` PII/secret scan hits).
+- **No model training:** No model was trained, fine-tuned or distilled with Savant or Snap output in this project. The audits only read and flag existing public trajectories.
 - **Trademarks & Non-Endorsement:** Uncompact is an independent open-source project under the [MIT License](LICENSE). References to Subquadratic, SubQ, Savant, Snap, Claude Code, Anthropic, Codex CLI, OpenAI, SWE-bench, SWE-smith, or Hugging Face identify APIs, public datasets, or compatible log formats only and do not imply sponsorship, affiliation, or endorsement.
-- **Commit hashes:** The history was rewritten once, on Dec 14, 2026, to change the commit author email. File contents, commit messages and commit dates are unchanged; the freeze commits quoted above are the rewritten ones.
+- **Commit hashes:** The history was rewritten on Dec 14, 2026, to change the commit author email and to store commit times in UTC. File contents, commit messages and the moment of each commit are unchanged; the freeze commits quoted above are the rewritten ones.

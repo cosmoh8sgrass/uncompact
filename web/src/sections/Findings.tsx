@@ -231,7 +231,7 @@ export const Findings: React.FC<{ audit: AuditReport; wall: Wall }> = ({ audit, 
           {cross
             ? ` The one long-range finding, ${cross.id}, spans ${fmtTok(cross.token_distance)} tokens and ${cross.compaction_crossings} compactions; its quotes are real, and Snap rejected it at ${fmtPct(cross.snap?.supported_prob ?? 0, 1)} because two bare quotes do not carry the context.`
             : ''}{' '}
-          Only 3 of these overlap the 24 hand-verified items, which is why <a href={pageHref('benchmark')}>the benchmark</a>{' '}
+          Only 3 of these overlap the 24 verified items, which is why <a href={pageHref('benchmark')}>the benchmark</a>{' '}
           exists; its long-range questions are the arcs on <a href={figHref('overview', 1)}>the tape</a>.
         </p>
       </Caveat>
