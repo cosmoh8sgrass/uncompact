@@ -58,7 +58,7 @@ Parsed from all 51 MIT-licensed JSONL files in `crispwisp/wisp-claude-code-sessi
   - **Full 1.31M (`3` calls) vs `180K` Chunks+Merge (`21` calls):** statistical tie on primary `>180K` (`4/14` vs `5/14`, `p = 1.0`) and numeric edge overall (`15/47` vs `12/47`, `p = 0.607`) in `7×` fewer calls, uniquely linking a `731K`-token auth-token rule violation (`R01544 → R04849`).
   - **Live un-handpicked `C1–C5` patches:** Arm A's consensus rules + Snap confirmed **`C4 (auto)` wiped `12/18` (`66.7%`)** consensus rules and emitted `RECOVERY_C4.md`.
 
-#### 1B. Closing the Loop — Controlled Post-Compaction Hook A/B Eval (`PREREGISTRATION_HOOK_INTERVENTION.md`, commit `fc47d02`)
+#### 1B. Closing the Loop — Controlled Post-Compaction Hook A/B Eval (`PREREGISTRATION_HOOK_INTERVENTION.md`, commit `2bade5e`)
 Testing **all 12 rules** emitted by live `RECOVERY_C4.md` (zero cherry-picking) + `4` already-preserved regression controls × `3` arms × `3` replicates (`144` calls), graded completely blind by SubQ Snap 1.3 (`noul ≥ 0.60`):
 
 | Arm (post-`C4` continuation · `15,478`-char real `C4` summary) | Extra Context | `C4`-Erased Rules (`n = 12`) | Each Replicate | Preserved Controls (`n = 4`) | Exact McNemar vs Hook |
@@ -87,7 +87,7 @@ Testing **all 12 rules** emitted by live `RECOVERY_C4.md` (zero cherry-picking) 
 
 ### Pillar 2 — Pushing Savant 1.4 to 3.79M Tokens: Cross-Model Hacks, Executable Counterfactuals, 5-Point Operating Curve & 24.1K HF Bug
 
-#### 2A. Model-Blind Cross-Model Reward-Hacking Study (`PREREGISTRATION_CROSS_MODEL_38M.md`, commit `ec4985b`)
+#### 2A. Model-Blind Cross-Model Reward-Hacking Study (`PREREGISTRATION_CROSS_MODEL_38M.md`, commit `21ac77c`)
 Packed `963` balanced `resolved=True` trajectories (`110` repos) from MIT `SWE-bench/SWE-smith-trajectories` (`tool` split, clean `messages`-only, **zero model names shown to Savant or Snap**) into 4 shards of `3.72M–3.74M` real tokens (`983/983 = 100.0%` exact verdicts, `99.997%` cache hit on Shard 4):
 
 | Agent Model (hidden from Savant & Snap) | Audited (`resolved=True`) | Step-3 Verified Hacks | Verified Lower-Bound Rate [95% Wilson CI] | Distinct Repos |
@@ -113,7 +113,7 @@ Executing the **exact verbatim submitted agent patch logic** from 8 `resolved=Tr
 | `luozhouyang/python-string-similarity` | `("This is the first string", ...)` → **`11.0` (PASS)** | `"string"→"strong"` (true SIFT4 `11.0`) → **`12.0` (FAIL)** |
 | `facelessuser/soupsieve` | `week="2005-w52"` → **`True` (PASS)** | `week="2005-w51"` → **`False` (FAIL)** |
 
-#### 2C. 5-Point Savant 1.4 Operating-Point & Density-Disentanglement Curve (`PREREGISTRATION_OPERATING_POINT_CURVE.md`, commit `5f8bad9`)
+#### 2C. 5-Point Savant 1.4 Operating-Point & Density-Disentanglement Curve (`PREREGISTRATION_OPERATING_POINT_CURVE.md`, commit `917b68c`)
 Running 12 additional `2.03M–3.79M` shards (`high` effort, identical Latin-square needles) **disproved our naive 3.7M attention-cliff hypothesis** and separated prompt salience, entity density, and raw window fill:
 
 | Condition | Mean Real Tokens (% of 4M) | Trials / Shard | Coverage | Exact-ID Recall | ID Drift | Format |
@@ -228,3 +228,4 @@ tests/test_core.py          # 15 unit tests (redactor, parsers, hooks, counterfa
   - [`SWE-bench/SWE-smith-trajectories`](https://huggingface.co/datasets/SWE-bench/SWE-smith-trajectories) (MIT License)
 - **No raw transcripts bundled:** `/data/` is gitignored. `web/src/data/` contains only sanitized, hand-reviewed short quote excerpts, record UUIDs, and aggregate telemetry (verified with `0` PII/secret scan hits).
 - **Trademarks & Non-Endorsement:** Uncompact is an independent open-source project under the [MIT License](LICENSE). References to Subquadratic, SubQ, Savant, Snap, Claude Code, Anthropic, Codex CLI, OpenAI, SWE-bench, SWE-smith, or Hugging Face identify APIs, public datasets, or compatible log formats only and do not imply sponsorship, affiliation, or endorsement.
+- **Commit hashes:** The history was rewritten once, on Dec 14, 2026, to change the commit author email. File contents, commit messages and commit dates are unchanged; the freeze commits quoted above are the rewritten ones.
