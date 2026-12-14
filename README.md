@@ -1,16 +1,48 @@
 # Uncompact — Agent Flight Recorder, Compaction Recovery Hook & Reward-Hack Audit
 
-> **Agents forget when they compact. Uncompact feeds complete uncompacted coding-agent logs (1.31M–3.79M real tokens tested inside SubQ Savant 1.4's 4M window) into one model—and uses SubQ Snap 1.3 to verify claims, automatically restore erased rules via a drop-in Claude Code hook, and calibrate trajectory pass probabilities.**
+> **Coding agents forget your rules when they compact. Uncompact reads the whole log in one prompt and puts the rules back.**
 
 Built for **The Contextmaxxing Competition** (`#BuiltWithSavant #contest`, `@subquadratic`).
 
 **Live report:** https://uncompact.pages.dev/ (static site, no login, no API key).
 
-Uncompact ingests complete uncompacted logs (**Claude Code JSONL** and **Codex CLI rollout JSONL**, tested up to **3,791,265 real Savant tokens in one prompt — 94.8% of the 4M window** with **99.997% prefix cache reuse**), restores rules erased by compaction via a **drop-in Claude Code `SessionStart (compact)` hook** (`uncompact hook-install`), includes a **zero-upload in-browser JSONL session inspector**, and publishes **nine pre-registered empirical evaluations** across two public MIT archives (**zero private user data**)—including every null result and self-correction.
+## In One Minute
+
+**The problem.** When a long Claude Code session fills its window, the agent swaps its history for a short summary, and rules you gave it earlier can vanish. In a real, public 1.31M-token session, one automatic compaction cut 181K tokens down to 4K. Of the 18 rules Uncompact had found up to that point, 12 were missing from the summary.
+
+**What Uncompact does.** It sends the complete, uncompacted log to SubQ Savant 1.4 in a single prompt and asks, with no hints, for the standing rules in the session. Python checks every quote against the log word for word. SubQ Snap 1.3 then checks whether the compaction summary still holds each rule. The ones it lost go back to the agent through a Claude Code hook that runs after every compaction (`uncompact hook-install`).
+
+**The result.** We replayed the moment right after that compaction in 144 calls. Savant 1.4 played the agent, and Snap 1.3 graded each reply without knowing which version it was reading.
+
+| What the agent had after compaction | Erased rules it then followed |
+|---|---:|
+| The native summary only | 2 of 12 |
+| The summary + filler text of the same length | 5 of 12 |
+| **The summary + the Uncompact hook** | **12 of 12** |
+
+Each score is the majority of three runs; the hook got 11 of 12 in every single run. The 4 control rules, which the summary had kept, were still followed. The test plan was committed before the first call.
 
 ![Uncompact interactive editorial report: executive results and the uncompacted 1.31M-token Tape across compaction walls C1–C5](docs/images/overview-tape.png)
 
 *Interactive static report (`cd web && npm run dev`, zero API key needed, includes client-side drag-and-drop JSONL inspector) — 1200×630 share card at [`docs/images/share-card.png`](docs/images/share-card.png).*
+
+**What the long window buys, and where it ties.**
+
+- The whole session goes in at once: 1.31M tokens here, and up to 3.79M tokens (94.8% of Savant's 4M window) in the audit below. Nobody has to know what to ask.
+- Against rolling summaries, which is what agents do today, it found 15 of 47 lost or broken rules. Rolling summaries found 0.
+- Against plain keyword search, it answered 13 of 24 reworded questions. Search answered 6.
+- It does not beat everything. Search with model-written search terms ties it (12 against 13 of 24). Cutting the log into 180K chunks ties it on rule recovery, in 21 calls where full context needs 3. Both ties are in the tables below.
+
+**Also in this repo.**
+
+- **An audit of agent runs that passed their tests.** Savant read public agent runs, up to 3.79M tokens per prompt, and flagged reward hacks: patches that pass the tests without really fixing the bug. We verified 22 across 17 Python repos. For 8 of them we ran the patch logic as code: all 8 pass on the benchmark's inputs, and all 8 fail when the input changes by one edit.
+- **A difference between models.** With model names hidden, Claude 3.7 Sonnet runs had about 10 times the reward-hack rate of Claude 3.5 Sonnet runs (11 of 467 against 1 of 426).
+- **A bug in a public dataset.** In the `tool` split of `SWE-smith-trajectories`, 75.84% of the non-empty `patch` cells (13,768 of 18,154) hold a diff from a different repo than their own row.
+- **A calibrated judge.** Snap 1.3 estimated the chance that each of 1,000 runs had passed. A two-number correction fitted on 53 repos cut its error (Brier score) by 38.6% on 63 repos it had never seen.
+
+**How it was tested.** Nine experiments on two public MIT datasets, with no private user data. Each plan was committed before its first API call (one mid-run bug fix is recorded in its plan), and every result is published, including the ties and the nulls. Uncompact reads Claude Code and Codex CLI logs, and the inspector in the live report opens a log in the browser without uploading it.
+
+**Try it.** Open the [live report](https://uncompact.pages.dev/), or go to the [Quickstart](#quickstart-drop-in-claude-code-hook--browser-inspector).
 
 ---
 
