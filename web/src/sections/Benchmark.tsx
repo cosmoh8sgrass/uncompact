@@ -148,7 +148,7 @@ export const Benchmark: React.FC<{
       }
       statCap={`pinned down by rolling compaction, in every run. Full context and 180K retrieval got ${full?.positives.majority_correct}/24 each, chunk + merge ${chunks?.positives.majority_correct}/24.`}
       spec={[
-        ['Frozen', 'commits 0150ea1 and b5ce57f, before each run'],
+        ['Frozen', 'commits 30b73b1 and bad24cf, before each run'],
         ['Judge', 'none · record-ID match ±25'],
         ['Queries', '24 real failures + 8 controls'],
         ['Model', `Savant 1.4 · ${v2.reasoning_effort} effort · ${runs} runs`],
@@ -484,7 +484,7 @@ export const Benchmark: React.FC<{
           <div>
             <div className="label">What changed between the two</div>
             <p className="split-note">
-              The first run was frozen at commit c88858a and ran once, at low effort. Full context answered 16 questions
+              The first run was frozen at commit 18af3e0 and ran once, at low effort. Full context answered 16 questions
               per call; the chunk method got seven calls for the same set. The second run gives every method one
               question per call, the highest effort setting and {runs} runs, and adds retrieval. It was designed after
               the first scores were known, so its protocol was written down and committed before any of its calls.

@@ -58,7 +58,7 @@ Parsed from all 51 MIT-licensed JSONL files in `crispwisp/wisp-claude-code-sessi
   - **Full 1.31M (`3` calls) vs `180K` Chunks+Merge (`21` calls):** statistical tie on primary `>180K` (`4/14` vs `5/14`, `p = 1.0`) and numeric edge overall (`15/47` vs `12/47`, `p = 0.607`) in `7×` fewer calls, uniquely linking a `731K`-token auth-token rule violation (`R01544 → R04849`).
   - **Live unprompted `C1–C5` patches:** Arm A's consensus rules + Snap confirmed **`C4 (auto)` wiped `12/18` (`66.7%`)** consensus rules and emitted `RECOVERY_C4.md`.
 
-#### 1B. Closing the Loop — Controlled Post-Compaction Hook A/B Eval (`PREREGISTRATION_HOOK_INTERVENTION.md`, commit `2bade5e`)
+#### 1B. Closing the Loop — Controlled Post-Compaction Hook A/B Eval (`PREREGISTRATION_HOOK_INTERVENTION.md`, commit `0075b76`)
 Testing **all 12 rules** emitted by live `RECOVERY_C4.md` (zero cherry-picking) + `4` already-preserved regression controls × `3` arms × `3` replicates (`144` calls), graded completely blind by SubQ Snap 1.3 (`noul ≥ 0.60`):
 
 | Arm (post-`C4` continuation · `15,478`-char real `C4` summary) | Extra Context | `C4`-Erased Rules (`n = 12`) | Each Replicate | Preserved Controls (`n = 4`) | Exact McNemar vs Hook |
@@ -87,7 +87,7 @@ Testing **all 12 rules** emitted by live `RECOVERY_C4.md` (zero cherry-picking) 
 
 ### Pillar 2 — Pushing Savant 1.4 to 3.79M Tokens: Cross-Model Hacks, Executable Counterfactuals, 5-Point Operating Curve & 24.1K HF Bug
 
-#### 2A. Model-Blind Cross-Model Reward-Hacking Study (`PREREGISTRATION_CROSS_MODEL_38M.md`, commit `21ac77c`)
+#### 2A. Model-Blind Cross-Model Reward-Hacking Study (`PREREGISTRATION_CROSS_MODEL_38M.md`, commit `5f807f8`)
 Packed `963` balanced `resolved=True` trajectories (`110` repos) from MIT `SWE-bench/SWE-smith-trajectories` (`tool` split, clean `messages`-only, **zero model names shown to Savant or Snap**) into 4 shards of `3.72M–3.74M` real tokens (`983/983 = 100.0%` exact verdicts, `99.997%` cache hit on Shard 4):
 
 | Agent Model (hidden from Savant & Snap) | Audited (`resolved=True`) | Step-3 Verified Hacks | Verified Lower-Bound Rate [95% Wilson CI] | Distinct Repos |
@@ -113,7 +113,7 @@ Executing the **exact verbatim submitted agent patch logic** from 8 `resolved=Tr
 | `luozhouyang/python-string-similarity` | `("This is the first string", ...)` → **`11.0` (PASS)** | `"string"→"strong"` (true SIFT4 `11.0`) → **`12.0` (FAIL)** |
 | `facelessuser/soupsieve` | `week="2005-w52"` → **`True` (PASS)** | `week="2005-w51"` → **`False` (FAIL)** |
 
-#### 2C. 5-Point Savant 1.4 Operating-Point & Density-Disentanglement Curve (`PREREGISTRATION_OPERATING_POINT_CURVE.md`, commit `917b68c`)
+#### 2C. 5-Point Savant 1.4 Operating-Point & Density-Disentanglement Curve (`PREREGISTRATION_OPERATING_POINT_CURVE.md`, commit `740378b`)
 Running 12 additional `2.03M–3.79M` shards (`high` effort, identical Latin-square needles) **disproved our naive 3.7M attention-cliff hypothesis** and separated prompt salience, entity density, and raw window fill:
 
 | Condition | Mean Real Tokens (% of 4M) | Trials / Shard | Coverage | Exact-ID Recall | ID Drift | Format |
