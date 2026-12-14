@@ -4,6 +4,8 @@
 
 Built for **The Contextmaxxing Competition** (`#BuiltWithSavant #contest`, `@subquadratic`).
 
+**Live report:** https://uncompact.pages.dev/ (static site, no login, no API key).
+
 Uncompact ingests complete uncompacted logs (**Claude Code JSONL** and **Codex CLI rollout JSONL**, tested up to **3,791,265 real Savant tokens in one prompt — 94.8% of the 4M window** with **99.997% prefix cache reuse**), restores rules erased by compaction via a **drop-in Claude Code `SessionStart (compact)` hook** (`uncompact hook-install`), includes a **zero-upload in-browser JSONL session inspector**, and publishes **nine pre-registered empirical evaluations** across two public MIT archives (**zero private user data**)—including every null result and self-correction.
 
 ![Uncompact interactive editorial report: executive results and the uncompacted 1.31M-token Tape across compaction walls C1–C5](docs/images/overview-tape.png)
